@@ -1,0 +1,26 @@
+{
+  "name": "perplexicode-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PerplexiCode Desktop — a native desktop agent workbench (Chat, Cowork, Code) for macOS, Windows and Linux on the PerplexiCode Kilo core",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/MRX7999/PerplexiCode-Desktop.git" },
+  "workspaces": ["packages/*", "app"],
+  "engines": { "node": ">=20.11" },
+  "scripts": {
+    "core:verify": "node scripts/sync-core.mjs --verify",
+    "build:sidecar": "npm run build --workspace=@pcd/sidecar",
+    "build:app": "npm run build --workspace=@pcd/app",
+    "dev:sidecar": "npm run dev --workspace=@pcd/sidecar",
+    "dev:app": "npm run dev --workspace=@pcd/app",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "typescript": "^5.9.0"
+  }
+}

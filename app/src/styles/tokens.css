@@ -1,0 +1,278 @@
+/**
+ * Design tokens of PerplexiCode Desktop.
+ *
+ * Visual language: "Obsidian & Opal Liquid Glass", inherited from the PerKilo fork (diilka/PerKilo,
+ * docs/design/DESIGN-SYSTEM.md) and extended with a light theme ("Porcelain & Opal").
+ *
+ * Three optical layers:
+ *   0  canvas  — the window background (obsidian / porcelain), no borders.
+ *   1  glass   — navigation and controls that float: sidebar, composer, popovers, palette, dialogs.
+ *   2  matte   — content: messages, code, diffs, cards. Never blurred, AA contrast.
+ *
+ * Use the variables (or the Tailwind names from @theme below); never hard-code colours in components.
+ * The theme is `<html data-theme="dark|light">`; `data-reduced-transparency="true"` removes blur.
+ */
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Layer 0 */
+  --pc-canvas: #090a0f;
+  --pc-canvas-elevated: #0d1017;
+  --pc-canvas-glow: radial-gradient(1200px 520px at 50% -10%, rgba(99, 114, 229, 0.16), transparent 62%),
+    radial-gradient(900px 420px at 85% 110%, rgba(56, 189, 248, 0.07), transparent 60%);
+
+  /* Layer 1 */
+  --pc-glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.028) 42%, rgba(255, 255, 255, 0.018) 74%, rgba(255, 255, 255, 0.055) 100%),
+    rgba(22, 25, 36, 0.56);
+  --pc-glass-bg-strong: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%), rgba(19, 22, 32, 0.86);
+  --pc-glass-solid: #151824;
+  --pc-glass-pill: rgba(255, 255, 255, 0.055);
+  --pc-glass-pill-hover: rgba(255, 255, 255, 0.11);
+  --pc-glass-pill-active: rgba(255, 255, 255, 0.14);
+  --pc-glass-border: rgba(255, 255, 255, 0.15);
+  --pc-glass-border-subtle: rgba(255, 255, 255, 0.085);
+  --pc-glass-specular: inset 0 1px 0 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 0 rgba(255, 255, 255, 0.09), inset 1px 0 0 0 rgba(255, 255, 255, 0.11),
+    inset -1px 0 0 0 rgba(255, 255, 255, 0.11);
+  --pc-glass-blur: blur(32px) saturate(190%);
+  --pc-glass-shadow: 0 22px 54px rgba(0, 0, 0, 0.62), 0 4px 16px rgba(0, 0, 0, 0.38);
+  --pc-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+
+  /* Layer 2 */
+  --pc-matte-card: #12141c;
+  --pc-matte-code: #101219;
+  --pc-matte-header: #161822;
+  --pc-matte-border: rgba(255, 255, 255, 0.075);
+  --pc-matte-hover: rgba(255, 255, 255, 0.04);
+
+  /* Text */
+  --pc-text-primary: #f4f6fb;
+  --pc-text-secondary: #9da6b8;
+  --pc-text-muted: #677084;
+  --pc-text-on-accent: #10131c;
+  --pc-link: #a5b4fc;
+
+  /* Opal accent */
+  --pc-opal-gradient: linear-gradient(96deg, #bdc8ff 0%, #e4eaff 38%, #f2f7ff 58%, #c7f7e4 100%);
+  --pc-opal-gradient-hover: linear-gradient(96deg, #ccd5ff 0%, #eef2ff 40%, #ffffff 60%, #d4fbe9 100%);
+  --pc-opal-orb: radial-gradient(circle at 30% 28%, #ffffff 0%, #d8d4ff 35%, #9ca9ff 68%, #6372e5 100%);
+  --pc-opal-glow: 0 0 28px rgba(188, 202, 255, 0.36), 0 0 16px rgba(190, 248, 224, 0.24);
+  --pc-accent: #9ca9ff;
+  --pc-accent-soft: rgba(156, 169, 255, 0.16);
+
+  /* Status */
+  --pc-focus: #93c5fd;
+  --pc-success: #4ade80;
+  --pc-success-soft: rgba(74, 222, 128, 0.14);
+  --pc-warning: #facc15;
+  --pc-warning-soft: rgba(250, 204, 21, 0.14);
+  --pc-danger: #f87171;
+  --pc-danger-soft: rgba(248, 113, 113, 0.14);
+  --pc-info: #7dd3fc;
+
+  /* Diff */
+  --pc-diff-add-bg: rgba(34, 197, 94, 0.13);
+  --pc-diff-add-fg: #86efac;
+  --pc-diff-del-bg: rgba(239, 68, 68, 0.13);
+  --pc-diff-del-fg: #fca5a5;
+  --pc-diff-hunk-fg: #7dd3fc;
+
+  /* Syntax */
+  --pc-tok-keyword: #c4a7e7;
+  --pc-tok-type: #9ccfd8;
+  --pc-tok-fn: #89b4fa;
+  --pc-tok-string: #a6e3a1;
+  --pc-tok-number: #f6c177;
+  --pc-tok-macro: #74c7ec;
+  --pc-tok-comment: #636b7e;
+  --pc-tok-op: #94a3b8;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --pc-canvas: #f4f5f8;
+  --pc-canvas-elevated: #ffffff;
+  --pc-canvas-glow: radial-gradient(1200px 520px at 50% -10%, rgba(129, 140, 248, 0.14), transparent 62%),
+    radial-gradient(900px 420px at 85% 110%, rgba(52, 211, 153, 0.08), transparent 60%);
+
+  --pc-glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.66) 100%), rgba(246, 247, 251, 0.72);
+  --pc-glass-bg-strong: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.9) 100%), rgba(250, 250, 253, 0.94);
+  --pc-glass-solid: #ffffff;
+  --pc-glass-pill: rgba(15, 23, 42, 0.045);
+  --pc-glass-pill-hover: rgba(15, 23, 42, 0.08);
+  --pc-glass-pill-active: rgba(15, 23, 42, 0.12);
+  --pc-glass-border: rgba(15, 23, 42, 0.12);
+  --pc-glass-border-subtle: rgba(15, 23, 42, 0.07);
+  --pc-glass-specular: inset 0 1px 0 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 0 rgba(15, 23, 42, 0.04);
+  --pc-glass-blur: blur(28px) saturate(170%);
+  --pc-glass-shadow: 0 18px 44px rgba(15, 23, 42, 0.14), 0 3px 10px rgba(15, 23, 42, 0.08);
+  --pc-shadow-sm: 0 1px 4px rgba(15, 23, 42, 0.1);
+
+  --pc-matte-card: #ffffff;
+  --pc-matte-code: #f6f7fa;
+  --pc-matte-header: #eef0f5;
+  --pc-matte-border: rgba(15, 23, 42, 0.09);
+  --pc-matte-hover: rgba(15, 23, 42, 0.035);
+
+  --pc-text-primary: #10131c;
+  --pc-text-secondary: #4b5567;
+  --pc-text-muted: #7b8496;
+  --pc-text-on-accent: #10131c;
+  --pc-link: #4338ca;
+
+  --pc-opal-gradient: linear-gradient(96deg, #aab7ff 0%, #d5ddff 38%, #e6edff 58%, #b3f0d6 100%);
+  --pc-opal-gradient-hover: linear-gradient(96deg, #99a8ff 0%, #c8d2ff 40%, #dde6ff 60%, #a2ebcb 100%);
+  --pc-opal-orb: radial-gradient(circle at 30% 28%, #ffffff 0%, #c7c2ff 35%, #818cf8 68%, #4f46e5 100%);
+  --pc-opal-glow: 0 0 22px rgba(129, 140, 248, 0.28), 0 0 12px rgba(52, 211, 153, 0.18);
+  --pc-accent: #4f46e5;
+  --pc-accent-soft: rgba(79, 70, 229, 0.1);
+
+  --pc-focus: #2563eb;
+  --pc-success: #15803d;
+  --pc-success-soft: rgba(21, 128, 61, 0.1);
+  --pc-warning: #a16207;
+  --pc-warning-soft: rgba(161, 98, 7, 0.1);
+  --pc-danger: #b91c1c;
+  --pc-danger-soft: rgba(185, 28, 28, 0.08);
+  --pc-info: #0369a1;
+
+  --pc-diff-add-bg: rgba(22, 163, 74, 0.12);
+  --pc-diff-add-fg: #166534;
+  --pc-diff-del-bg: rgba(220, 38, 38, 0.1);
+  --pc-diff-del-fg: #991b1b;
+  --pc-diff-hunk-fg: #0369a1;
+
+  --pc-tok-keyword: #7c3aed;
+  --pc-tok-type: #0f766e;
+  --pc-tok-fn: #1d4ed8;
+  --pc-tok-string: #15803d;
+  --pc-tok-number: #b45309;
+  --pc-tok-macro: #0e7490;
+  --pc-tok-comment: #8a93a5;
+  --pc-tok-op: #475569;
+}
+
+:root {
+  --pc-font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', 'Segoe UI', 'Noto Sans', Roboto, sans-serif;
+  --pc-font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Cascadia Code', Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+
+  --pc-radius-pill: 999px;
+  --pc-radius-capsule: 26px;
+  --pc-radius-card: 14px;
+  --pc-radius-control: 10px;
+  --pc-radius-chip: 7px;
+
+  --pc-sidebar-width: 272px;
+  --pc-titlebar-height: 44px;
+  --pc-content-max: 820px;
+
+  --pc-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --pc-duration: 160ms;
+}
+
+/* High-contrast fallback: solid surfaces instead of blur. */
+[data-reduced-transparency='true'] {
+  --pc-glass-bg: var(--pc-glass-solid);
+  --pc-glass-bg-strong: var(--pc-glass-solid);
+  --pc-glass-blur: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --pc-glass-bg: var(--pc-glass-solid);
+    --pc-glass-bg-strong: var(--pc-glass-solid);
+    --pc-glass-blur: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --pc-duration: 0ms;
+  }
+}
+
+/* Tailwind names for the tokens: bg-canvas, bg-card, text-secondary, border-matte, rounded-card, font-mono ... */
+@theme inline {
+  --color-canvas: var(--pc-canvas);
+  --color-canvas-elevated: var(--pc-canvas-elevated);
+  --color-card: var(--pc-matte-card);
+  --color-code: var(--pc-matte-code);
+  --color-header: var(--pc-matte-header);
+  --color-matte: var(--pc-matte-border);
+  --color-hover: var(--pc-matte-hover);
+  --color-pill: var(--pc-glass-pill);
+  --color-pill-hover: var(--pc-glass-pill-hover);
+  --color-pill-active: var(--pc-glass-pill-active);
+  --color-glass-border: var(--pc-glass-border);
+  --color-glass-border-subtle: var(--pc-glass-border-subtle);
+  --color-primary: var(--pc-text-primary);
+  --color-secondary: var(--pc-text-secondary);
+  --color-muted: var(--pc-text-muted);
+  --color-on-accent: var(--pc-text-on-accent);
+  --color-accent: var(--pc-accent);
+  --color-accent-soft: var(--pc-accent-soft);
+  --color-link: var(--pc-link);
+  --color-focus: var(--pc-focus);
+  --color-success: var(--pc-success);
+  --color-success-soft: var(--pc-success-soft);
+  --color-warning: var(--pc-warning);
+  --color-warning-soft: var(--pc-warning-soft);
+  --color-danger: var(--pc-danger);
+  --color-danger-soft: var(--pc-danger-soft);
+  --color-info: var(--pc-info);
+  --font-sans: var(--pc-font-sans);
+  --font-mono: var(--pc-font-mono);
+  --radius-pill: var(--pc-radius-pill);
+  --radius-capsule: var(--pc-radius-capsule);
+  --radius-card: var(--pc-radius-card);
+  --radius-control: var(--pc-radius-control);
+  --radius-chip: var(--pc-radius-chip);
+}
+
+/* Layer 1 surface. Add `pc-glass` to anything that floats. */
+.pc-glass {
+  background: var(--pc-glass-bg);
+  backdrop-filter: var(--pc-glass-blur);
+  -webkit-backdrop-filter: var(--pc-glass-blur);
+  border: 1px solid var(--pc-glass-border-subtle);
+  box-shadow: var(--pc-glass-specular), var(--pc-glass-shadow);
+}
+
+.pc-glass-strong {
+  background: var(--pc-glass-bg-strong);
+  backdrop-filter: var(--pc-glass-blur);
+  -webkit-backdrop-filter: var(--pc-glass-blur);
+  border: 1px solid var(--pc-glass-border);
+  box-shadow: var(--pc-glass-specular), var(--pc-glass-shadow);
+}
+
+/* Layer 2 surface. */
+.pc-matte {
+  background: var(--pc-matte-card);
+  border: 1px solid var(--pc-matte-border);
+  border-radius: var(--pc-radius-card);
+}
+
+/* The one primary action of a view (Send, Approve). */
+.pc-opal {
+  background: var(--pc-opal-gradient);
+  color: var(--pc-text-on-accent);
+  box-shadow: var(--pc-opal-glow);
+}
+
+.pc-opal:hover {
+  background: var(--pc-opal-gradient-hover);
+}
+
+/* Window dragging (Tauri). */
+.pc-drag {
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+
+.pc-no-drag {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@pcd/sidecar",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PerplexiCode Desktop sidecar: runs the vendored PerplexiCode Kilo core and serves the RPC contract over stdio (packaged app) or a loopback WebSocket (development)",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs && node dist/sidecar.cjs --dev-ws 47821",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node build.mjs && node --test test/"
+  },
+  "dependencies": {
+    "@pcd/protocol": "0.1.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/vscode": "^1.150.0",
+    "@types/ws": "^8.5.13",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.0"
+  }
+}
