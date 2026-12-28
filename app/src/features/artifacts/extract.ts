@@ -119,7 +119,7 @@ interface ParsedFence {
  * Extracts top-level fenced code blocks (supports 3+ backticks or tildes).
  * Tolerant of nested shorter fences inside markdown artifacts.
  */
-function parseFencedBlocks(markdown: string): ParsedFence[] {
+function parseFencedBlocks(markdown: string, allowEofClose = true): ParsedFence[] {
   const blocks: ParsedFence[] = [];
   const lines = markdown.replace(/\r\n/g, '\n').split('\n');
 
@@ -157,6 +157,11 @@ function parseFencedBlocks(markdown: string): ParsedFence[] {
     }
 
     buf.push(line);
+  }
+
+  // CommonMark closes open fenced blocks at EOF; accept on finalized (non-partial) messages.
+  if (openChar && allowEofClose && buf.length > 0) {
+    blocks.push({ lang, infoRest, content: buf.join('\n') });
   }
 
   return blocks;

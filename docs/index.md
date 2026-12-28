@@ -37,6 +37,12 @@ features:
 
 <div class="pc-landing-section">
 
+<div class="pc-shot-frame">
+  <img class="pc-img-dark" src="/screenshots/code-dark.png" alt="PerplexiCode Desktop Code workspace showing an inline diff approval card and file tree in dark mode" />
+  <img class="pc-img-light" src="/screenshots/code-light.png" alt="PerplexiCode Desktop Code workspace showing an inline diff approval card and file tree in light mode" />
+  <div class="pc-shot-caption">Code workspace — inline diff approval card, session progress, and live repository workbench (Obsidian &amp; Opal dark / Porcelain &amp; Opal light).</div>
+</div>
+
 ## Install in One Command
 
 <p class="pc-landing-lead">Prebuilt installers for macOS (Apple Silicon and Intel), Windows, and Linux verify SHA-256 checksums against GitHub Releases before installing.</p>

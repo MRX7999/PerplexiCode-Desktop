@@ -2,6 +2,11 @@
 
 The **Library** (`library.*` and `skills.*` RPC methods) manages three reusable building blocks shared across `~/.perplexicode` and your project folders: **Subagents**, **Skills**, and **Task Presets**.
 
+<div class="pc-shot-frame">
+  <img class="pc-img-dark" src="/screenshots/library-dark.png" alt="PerplexiCode Desktop Library view showing subagents in dark mode" />
+  <img class="pc-img-light" src="/screenshots/library-light.png" alt="PerplexiCode Desktop Library view showing subagents in light mode" />
+</div>
+
 ## Built-In vs. User vs. Project Scopes
 
 Every item in the Library (`LibraryItem`) belongs to one of three scopes (`LibraryScope`):

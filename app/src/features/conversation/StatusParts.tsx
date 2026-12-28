@@ -91,9 +91,8 @@ export const TodoProgress = memo(function TodoProgress({ todos }: { todos: TodoI
           type="button"
           data-testid="todo-progress"
           className="pc-glass flex h-8 max-w-[min(520px,100%)] items-center gap-2 rounded-pill px-3 text-[12.5px] text-primary shadow-[var(--pc-shadow-sm)]"
-          aria-label={t('todoProgress', { done, total })}
         >
-          <ListTodo size={14} className="shrink-0 text-accent" />
+          <ListTodo size={14} className="shrink-0 text-accent" aria-hidden="true" />
           <span className="shrink-0 font-medium tabular-nums">
             {done}/{total}
           </span>
@@ -101,7 +100,9 @@ export const TodoProgress = memo(function TodoProgress({ todos }: { todos: TodoI
             <span className="absolute inset-y-0 left-0 rounded-full bg-accent" style={{ width: `${ratio * 100}%` }} />
           </span>
           {current && <span className="min-w-0 truncate text-secondary">{current.text}</span>}
-          <ChevronDown size={13} className="shrink-0 text-muted" />
+          {/* The accessible name starts with the visible text (WCAG 2.5.3), then the context. */}
+          <span className="sr-only">{t('todoProgress', { done, total })}</span>
+          <ChevronDown size={13} className="shrink-0 text-muted" aria-hidden="true" />
         </button>
       </PopoverTrigger>
       <PopoverContent align="center" className="w-[min(420px,90vw)] p-3">

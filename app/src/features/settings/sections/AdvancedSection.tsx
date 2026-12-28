@@ -187,7 +187,9 @@ export function AdvancedSection({
                   <div className="mt-0.5 text-[var(--pc-text-secondary)]">{c.detail}</div>
                 </div>
               </div>
-              <StatusBadge tone={c.ok ? 'success' : 'danger'}>{c.ok ? 'OK' : 'FAIL'}</StatusBadge>
+              <StatusBadge tone={c.ok ? 'success' : 'danger'}>
+                {c.ok ? t('advanced.statusOk') : t('advanced.statusFail')}
+              </StatusBadge>
             </div>
           ))
         )}
@@ -200,14 +202,14 @@ export function AdvancedSection({
         actions={
           <>
             <SelectInput
-              ariaLabel="Log level"
+              ariaLabel={t('advanced.logLevel')}
               value={logLevel}
               options={[
-                { value: 'all', label: 'All' },
-                { value: 'error', label: 'Error' },
-                { value: 'warn', label: 'Warn' },
-                { value: 'info', label: 'Info' },
-                { value: 'debug', label: 'Debug' },
+                { value: 'all', label: t('advanced.logLevel.all') },
+                { value: 'error', label: t('advanced.logLevel.error') },
+                { value: 'warn', label: t('advanced.logLevel.warn') },
+                { value: 'info', label: t('advanced.logLevel.info') },
+                { value: 'debug', label: t('advanced.logLevel.debug') },
               ]}
               onChange={(v) => setLogLevel(v as 'all' | LogEntry['level'])}
             />

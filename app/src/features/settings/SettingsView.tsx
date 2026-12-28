@@ -426,41 +426,38 @@ export function SettingsView({
           </div>
         </div>
 
-        <nav className="flex-1 overflow-y-auto p-2" role="tablist" aria-orientation="vertical">
+        <nav className="flex-1 space-y-0.5 overflow-y-auto p-2" role="tablist" aria-orientation="vertical">
           {filteredNavItems.length === 0 ? (
             <div className="px-3 py-6 text-center text-xs text-[var(--pc-text-muted)]">
               {t('settings.noSearchMatches')}
             </div>
           ) : (
-            <ul className="space-y-0.5">
-              {filteredNavItems.map((item, idx) => {
-                const Icon = item.icon;
-                const active = activeSection === item.id;
-                return (
-                  <li key={item.id}>
-                    <button
-                      ref={(el) => {
-                        navButtonRefs.current[item.id] = el;
-                      }}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      data-testid={`settings-nav-${item.id}`}
-                      onClick={() => selectSection(item.id)}
-                      onKeyDown={(e) => handleNavKeyDown(e, idx)}
-                      className={`flex w-full cursor-pointer items-center gap-2.5 rounded-[var(--pc-radius-control)] px-2.5 py-2 text-left text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[var(--pc-focus)] ${
-                        active
-                          ? 'bg-[var(--pc-accent-soft)] text-[var(--pc-accent)]'
-                          : 'text-[var(--pc-text-secondary)] hover:bg-[var(--pc-glass-hover)] hover:text-[var(--pc-text-primary)]'
-                      }`}
-                    >
-                      <Icon className="h-4 w-4 shrink-0" />
-                      <span className="truncate">{t(`nav.${item.id}`)}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+            filteredNavItems.map((item, idx) => {
+              const Icon = item.icon;
+              const active = activeSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  ref={(el) => {
+                    navButtonRefs.current[item.id] = el;
+                  }}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  data-testid={`settings-nav-${item.id}`}
+                  onClick={() => selectSection(item.id)}
+                  onKeyDown={(e) => handleNavKeyDown(e, idx)}
+                  className={`flex w-full cursor-pointer items-center gap-2.5 rounded-[var(--pc-radius-control)] px-2.5 py-2 text-left text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[var(--pc-focus)] ${
+                    active
+                      ? 'bg-[var(--pc-accent-soft)] text-[var(--pc-accent)]'
+                      : 'text-[var(--pc-text-secondary)] hover:bg-[var(--pc-glass-hover)] hover:text-[var(--pc-text-primary)]'
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span className="truncate">{t(`nav.${item.id}`)}</span>
+                </button>
+              );
+            })
           )}
         </nav>
       </aside>

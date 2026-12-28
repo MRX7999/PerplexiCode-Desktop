@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { DeepPartial, DesktopSettings, Project, ProjectSpaceStatus } from '@pcd/protocol';
 import { ExternalLink, RefreshCw, RotateCcw } from 'lucide-react';
 import { rpc, RpcCallError } from '../../../lib/rpc';
-import type { TranslateFn } from '../shared/i18n';
+import { formatLocalizedDateTime, type TranslateFn } from '../shared/i18n';
 import {
   ActionButton,
   NumberInput,
@@ -166,7 +166,9 @@ export function ProjectSpaceSection({
                       <span>{t('space.uploadedFiles', { count: st?.uploadedFiles ?? 0 })}</span>
                       <span>
                         {st?.lastSyncAt
-                          ? t('space.lastSync', { time: new Date(st.lastSyncAt).toLocaleString() })
+                          ? t('space.lastSync', {
+                              time: formatLocalizedDateTime(st.lastSyncAt, settings.ui.language),
+                            })
                           : t('space.neverSynced')}
                       </span>
                     </div>

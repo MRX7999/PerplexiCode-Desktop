@@ -46,6 +46,8 @@ PCD_SMOKE_TEST=1 src-tauri/target/debug/perplexicode-desktop
 
 On Windows use a fresh temporary directory and set the environment variables via PowerShell. In debug builds only, `PCD_SMOKE_TEST=1` disables native credential access and exits three seconds after the first successful protocol handshake. Check stderr for `[pcd] app.hello OK` and `[pcd] webview RPC handshake OK`. The first proves the child responded; the second proves a webview made a successful bootstrap or hello request. The CLI build, even with `--debug`, uses the packaged Node binary rather than looking up Node on PATH.
 
+Use `PCD_SMOKE_TEST=quick` in an interactive debug session to exercise Quick Entry. This opens and focuses the 680 × 180 window, then refocuses the main window and checks that Quick Entry hides. Keep the app in the foreground for this test.
+
 ## Runtime boundaries
 
 - **Local UI:** capabilities apply to main and quick-entry only. Main owns dialogs, credential commands, updates, and preferences. The application does not expose a filesystem or shell execution plugin. The native opener accepts only HTTP, HTTPS and mailto. Deep links support `perplexicode://new?prompt=...` and `perplexicode://session/<id>`; treat prompts as drafts, never authorization to execute.

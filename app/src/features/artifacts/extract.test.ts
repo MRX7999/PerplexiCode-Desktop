@@ -163,4 +163,27 @@ describe('extractArtifacts', () => {
       ['markdown', 'Architecture Spec'],
     ]);
   });
+
+  it('extracts an EOF-terminated fenced block on finalized non-partial messages', () => {
+    const messages: UiMessage[] = [
+      {
+        id: 'm-eof',
+        ts: 600,
+        type: 'text',
+        partial: false,
+        text: 'Here is the preview.\n\n```html\n<h1>Offline preview</h1>',
+      },
+      {
+        id: 'm-partial',
+        ts: 601,
+        type: 'text',
+        partial: true,
+        text: 'Streaming...\n\n```html\n<h1>Still streaming</h1>',
+      },
+    ];
+    const artifacts = extractArtifacts(messages);
+    expect(artifacts).toHaveLength(1);
+    expect(artifacts[0]!.kind).toBe('html');
+    expect(artifacts[0]!.versions[0]!.content).toBe('<h1>Offline preview</h1>');
+  });
 });

@@ -11,11 +11,14 @@ import {
   DropdownMenuTrigger,
   Field,
   Input,
+  usePlatform,
 } from '@/components/ui';
 import { common } from '@/i18n/common';
 import { isTauri, pickFolder } from '@/lib/shell';
 import { folderName, useProjects, useUi, type Tab } from '@/stores';
 import { startStrings } from './startStrings';
+
+const PATH_EXAMPLE = { darwin: '/Users/me/projects/app', win32: 'C:\\Users\\me\\projects\\app', linux: '/home/me/projects/app' } as const;
 
 const RECENT_KEY = 'pcd.recentFolders.v1';
 
@@ -38,6 +41,7 @@ export function rememberFolder(path: string): void {
 
 /** Asks for a folder: native dialog in the app, a path field in a plain browser. */
 export function useChooseFolder(): { choose(): Promise<string | null>; dialog: React.ReactNode } {
+  const platform = usePlatform();
   const t = startStrings.useT();
   const tc = common.useT();
   const [resolver, setResolver] = useState<((path: string | null) => void) | null>(null);
@@ -76,7 +80,7 @@ export function useChooseFolder(): { choose(): Promise<string | null>; dialog: R
         }}
       >
         <Field label={t('enterPath')} hint={t('enterPathHint')}>
-          <Input value={value} onChange={(e) => setValue(e.target.value)} placeholder="/Users/me/projects/app" autoComplete="off" spellCheck={false} data-testid="folder-path-input" />
+          <Input value={value} onChange={(e) => setValue(e.target.value)} placeholder={PATH_EXAMPLE[platform]} autoComplete="off" spellCheck={false} data-testid="folder-path-input" />
         </Field>
       </form>
     </Dialog>

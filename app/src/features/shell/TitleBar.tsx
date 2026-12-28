@@ -1,4 +1,4 @@
-import { Code2, Command, MessageSquare, PanelLeft, PanelRight, SquarePen, Users } from 'lucide-react';
+import { Code2, MessageSquare, PanelLeft, PanelRight, Search, SquarePen, Users } from 'lucide-react';
 import { IconButton, SegmentedControl, StatusDot, Tooltip, usePlatform } from '@/components/ui';
 import { isTauri } from '@/lib/shell';
 import { useApp, useUi, type Tab } from '@/stores';
@@ -72,7 +72,7 @@ export function TitleBar({ rightPanelAvailable }: { rightPanelAvailable: boolean
 
       <div className="pc-no-drag flex items-center gap-0.5">
         <ConnectionPill />
-        <IconButton label={t('commandPalette')} shortcut="mod+k" icon={<Command size={15} />} onClick={() => setPaletteOpen(true)} tooltipSide="bottom" data-testid="open-palette" />
+        <IconButton label={t('commandPalette')} shortcut="mod+k" icon={<Search size={15} />} onClick={() => setPaletteOpen(true)} tooltipSide="bottom" data-testid="open-palette" />
         {rightPanelAvailable && (
           <IconButton label={t('toggleRightPanel')} shortcut="mod+\" icon={<PanelRight size={16} />} onClick={() => toggleRightPanel()} active={rightPanelOpen} tooltipSide="bottom" data-testid="toggle-right-panel" />
         )}

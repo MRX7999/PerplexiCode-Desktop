@@ -113,13 +113,18 @@ fn accept_link(url: &Url) -> bool {
         && url.port().is_none()
         && url.as_str().len() <= 16384
         && match url.host_str() {
-            Some("new") => matches!(url.path(), "" | "/"),
-            Some("session") => url.path().strip_prefix('/').is_some_and(|id| {
-                !id.is_empty()
-                    && id
-                        .bytes()
-                        .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
-            }),
+            Some("new" | "connectors" | "onboarding" | "chat" | "cowork" | "code") => {
+                matches!(url.path(), "" | "/")
+            }
+            Some("settings" | "library") if matches!(url.path(), "" | "/") => true,
+            Some("session" | "settings" | "library") => {
+                url.path().strip_prefix('/').is_some_and(|id| {
+                    !id.is_empty()
+                        && id
+                            .bytes()
+                            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+                })
+            }
             _ => false,
         }
 }
@@ -394,6 +399,13 @@ mod tests {
         for url in [
             "perplexicode://new?prompt=hello",
             "perplexicode://session/id-1",
+            "perplexicode://settings/models",
+            "perplexicode://library/skills",
+            "perplexicode://connectors",
+            "perplexicode://onboarding",
+            "perplexicode://chat",
+            "perplexicode://cowork",
+            "perplexicode://code",
         ] {
             assert!(accept_link(&Url::parse(url).unwrap()));
         }
@@ -402,6 +414,9 @@ mod tests {
             "perplexicode://run",
             "perplexicode://session/a/b",
             "perplexicode://session/%2f",
+            "perplexicode://settings/advanced/run",
+            "perplexicode://library/%zz",
+            "perplexicode://chat/unknown",
         ] {
             assert!(!accept_link(&Url::parse(url).unwrap()));
         }

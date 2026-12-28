@@ -65,6 +65,14 @@ const SETTINGS_ITEMS: Array<{
   { id: 'about', labelKey: 'settingsAbout', keywords: ['about', 'version', 'о приложении'] },
 ];
 
+function formatSessionPath(cwd?: string): string | null {
+  if (!cwd) return null;
+  if (cwd.includes('/.perplexicode') || cwd.includes('\\.perplexicode')) return null;
+  const parts = cwd.split(/[\\/]/).filter(Boolean);
+  if (parts.length <= 2) return cwd;
+  return parts.slice(-2).join('/');
+}
+
 function KindIcon({ kind }: { kind: SessionKind }) {
   if (kind === 'cowork') return <Briefcase className="h-3.5 w-3.5 shrink-0 text-secondary" aria-hidden="true" />;
   if (kind === 'code') return <Code2 className="h-3.5 w-3.5 shrink-0 text-secondary" aria-hidden="true" />;
@@ -160,7 +168,7 @@ export function CommandPalette() {
                 value={query}
                 onValueChange={setQuery}
                 placeholder={t('placeholder')}
-                className="w-full bg-transparent text-[14px] text-primary placeholder:text-muted outline-none"
+                className="w-full bg-transparent text-[14px] text-primary placeholder:text-muted outline-none focus:outline-none focus-visible:outline-none !outline-none"
               />
               <Kbd keys="Escape" />
             </div>
@@ -188,10 +196,8 @@ export function CommandPalette() {
                             <KindIcon kind={session.kind} />
                             <span className="truncate">{title}</span>
                           </span>
-                          {session.cwd && (
-                            <span className="max-w-[180px] shrink-0 truncate font-mono text-[11px] text-muted">
-                              {session.cwd}
-                            </span>
+                          {formatSessionPath(session.cwd) && (
+                            <span className="max-w-[160px] shrink-0 truncate font-mono text-[11px] text-muted">{formatSessionPath(session.cwd)}</span>
                           )}
                         </Command.Item>
                       );
@@ -227,11 +233,7 @@ export function CommandPalette() {
                         <FolderKanban className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
                         <span className="truncate">{project.name}</span>
                       </span>
-                      {project.path && (
-                        <span className="max-w-[200px] shrink-0 truncate font-mono text-[11px] text-muted">
-                          {project.path}
-                        </span>
-                      )}
+                      {project.path && <span className="max-w-[200px] shrink-0 truncate font-mono text-[11px] text-muted">{project.path}</span>}
                     </Command.Item>
                   ))}
                 </Command.Group>
@@ -422,8 +424,8 @@ export function CommandPalette() {
             <div className="flex items-center justify-between border-t border-matte bg-header px-3.5 py-1.5 text-[11px] text-muted">
               <div className="flex items-center gap-3">
                 <span className="inline-flex items-center gap-1">
-                  <Kbd keys="ArrowUp" />
-                  <Kbd keys="ArrowDown" />
+                  <Kbd keys="↑" />
+                  <Kbd keys="↓" />
                   <span>{t('footerNavigate')}</span>
                 </span>
                 <span className="inline-flex items-center gap-1">

@@ -87,6 +87,7 @@ export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
     fontSize: 14,
     showReasoning: true,
     reducedTransparency: false,
+    autoTitle: true,
   },
   agent: {
     autoApprove: {

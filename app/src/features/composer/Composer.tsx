@@ -14,9 +14,10 @@ import { filesToAttachments, isLargePaste, pastedTextAttachment, toWire, type Dr
 import { useComposerBridge } from './bridge';
 import { ContextInspector, ContextMeter } from './ContextInspector';
 import { draftKey, loadDraft, loadHistory, pushHistory, saveDraft } from './drafts';
-import { ComputePicker, ModelPicker, ModePicker, PermissionPicker, WebToggle, WorktreeToggle, type ComposerConfig, type ConfigPatch } from './pickers';
+import { ComputePicker, ModelPicker, ModePicker, PermissionPicker, WebToggle, WorktreeToggle, type ComposerConfig, type ConfigPatch, useOpenAiProvider } from './pickers';
 import { buildSlashItems, matchSlash, parsePromptArgs, type SlashAction, type SlashItem } from './slash';
 import { strings } from './strings';
+import './composer.css';
 import { SuggestPopup, type Suggestion } from './SuggestPopup';
 
 export interface ComposerProps {
@@ -91,6 +92,7 @@ export function Composer({ sessionId, kind, cwd, projectId, onSessionCreated, au
   const status = useSessionStatus(sessionId);
   const sendOnEnter = useSettingsValue((s) => s.ui.sendOnEnter) ?? true;
   const allModes = useCatalog((s) => s.modes);
+  const openAi = useOpenAiProvider();
   const [localConfig, patchLocal] = useNewSessionConfig(kind);
   const key = draftKey(sessionId, kind);
   const [text, setText] = useState(() => loadDraft(key));
@@ -223,8 +225,8 @@ export function Composer({ sessionId, kind, cwd, projectId, onSessionCreated, au
   }, [slashOpen, root]);
 
   const slashItems = useMemo(
-    () => buildSlashItems({ hasSession: Boolean(sessionId), modes: modesForKind(allModes, kind), checkpoints: view?.checkpoints ?? [], library, mcp }).filter((item) => !item.needsSession || sessionId),
-    [sessionId, allModes, kind, view?.checkpoints, library, mcp]
+    () => buildSlashItems({ hasSession: Boolean(sessionId), modes: modesForKind(allModes, kind), checkpoints: view?.checkpoints ?? [], library, mcp }).filter((item) => (!item.needsSession || sessionId) && !(openAi && item.id === 'web')),
+    [sessionId, allModes, kind, view?.checkpoints, library, mcp, openAi]
   );
 
   // -- mention search ----------------------------------------------------------------------------
@@ -633,9 +635,8 @@ export function Composer({ sessionId, kind, cwd, projectId, onSessionCreated, au
       )}
       <div
         className={clsx(
-          'pc-glass relative rounded-[22px] border transition-shadow',
-          dragging ? 'border-[var(--pc-focus)] shadow-[0_0_0_3px_var(--pc-accent-soft)]' : 'border-glass-border',
-          'focus-within:border-[color-mix(in_srgb,var(--pc-focus)_60%,transparent)]'
+          'pc-glass pc-composer-card relative rounded-[22px] border border-glass-border transition-[box-shadow,border-color]',
+          dragging && 'pc-composer-drop'
         )}
       >
         {popup && (suggestions.length > 0 || popup.kind === 'mention') && (
@@ -715,7 +716,7 @@ export function Composer({ sessionId, kind, cwd, projectId, onSessionCreated, au
           onSelect={(event) => popup && refreshPopup(event.currentTarget.value, event.currentTarget.selectionStart ?? 0)}
           onBlur={() => setPopup(null)}
           className={clsx(
-            'block w-full resize-none bg-transparent px-4 text-[14.5px] leading-[1.55] text-primary outline-none placeholder:text-muted',
+            'block w-full resize-none bg-transparent px-4 focus:outline-none focus-visible:outline-none focus-visible:shadow-none text-[14.5px] leading-[1.55] text-primary outline-none placeholder:text-muted',
             variant === 'hero' ? 'min-h-[84px] pt-3.5' : 'min-h-[48px] pt-3'
           )}
         />

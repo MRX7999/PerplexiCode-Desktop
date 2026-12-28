@@ -28,6 +28,7 @@ try {
 The server listens on an ephemeral IPv4 loopback port. Its URL includes /v1. GET /v1/models advertises one model, `fixture`. It records parsed chat POST bodies in `mock.requests`, never headers. The core sends the full conversation as one user message. Each chat request consumes one turn in arrival order. Named scripts:
 
 - `plain`, `long` (slow Markdown, code, Unicode, synthetic thinking), `retry` (503 then completion).
+- `html`, `svg`: fenced artifact previews. Disable `ui.autoTitle` for single-response scripts to avoid an additional title request.
 - `read_file`, `write_to_file`, `apply_diff`: use example.txt in a temporary workspace. For the diff, seed the file with a single line "before". The write and diff produce "after".
 - `execute_command` (echo), `ask_followup_question`, `update_todo_list`, `new_task` (use Orchestrator).
 
@@ -44,4 +45,4 @@ Build the sidecar first, then run these commands from `app/`. The configuration 
 - `npx playwright test` for Chromium journeys and WebKit smoke checks.
 - `PCD_VISUAL=1 npx playwright test --project=chromium --output=test-results/visual` for the screen matrix and axe checks. In PowerShell set `$env:PCD_VISUAL='1'` before the command. Screenshots and any violation details are stored below the output directory.
 
-The development socket uses the real RPC server. Test processes set `PCD_OFFLINE=1` and configure only the loopback OpenAI fixture. The optional screenshot matrix uses the UI store to navigate directly, unlike the user-flow checks.
+The development socket uses the real RPC server. Test processes set `PCD_OFFLINE=1` and configure only the loopback OpenAI fixture. The optional screenshot matrix uses the UI store to navigate directly, unlike the user-flow checks. It covers dark/light, English/Russian and 1440×900/1024×700. Axe runs at 1440×900; both sizes check document width. Inspect individual screenshots too, since a panel can clip its own content without affecting document width.

@@ -121,7 +121,7 @@ export function WorkbenchPanel({ sessionId }: WorkbenchPanelProps) {
         role="tablist"
         aria-label={t('panelTitle')}
         onKeyDown={handleTabKeyDown}
-        className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-matte bg-header px-2 py-1.5"
+        className="@container flex shrink-0 items-center gap-1 overflow-x-auto border-b border-matte bg-header px-2 py-1.5"
       >
         {tabMeta.map(({ id, label, icon: Icon, badge }) => {
           const selected = activeTab === id;
@@ -138,13 +138,15 @@ export function WorkbenchPanel({ sessionId }: WorkbenchPanelProps) {
               data-testid={`workbench-tab-${id}`}
               aria-selected={selected}
               aria-controls={`workbench-tabpanel-${id}`}
+              aria-label={label}
+              title={label}
               onClick={() => setActiveTab(id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-chip px-2.5 py-1 text-xs font-medium transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-chip px-2 py-1 text-xs font-medium transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                 selected ? 'bg-card text-primary shadow-xs border border-matte' : 'text-secondary hover:bg-hover hover:text-primary'
               }`}
             >
               <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{label}</span>
+              <span className={selected ? 'truncate' : 'hidden @[500px]:inline truncate'}>{label}</span>
               {badge !== undefined && badge > 0 && <span className="rounded-pill bg-accent-soft px-1.5 text-[10px] font-mono text-accent">{badge}</span>}
             </button>
           );

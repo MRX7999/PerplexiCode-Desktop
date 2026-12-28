@@ -114,13 +114,12 @@ async function runAppCapture() {
    * Uses the real mock fixture routes exposed by @pcd/app.
    */
   const screens = [
-    { name: 'chat', mock: '1', hash: '#/chat/s-chat-rust', vp: { width: 1280, height: 820 } },
+    { name: 'chat', mock: '1', hash: '#/chat/s-chat-rust', vp: { width: 1280, height: 820 }, closeRightPanel: true },
     { name: 'cowork', mock: '1', hash: '#/cowork/s-cowork-report', vp: { width: 1280, height: 820 } },
     { name: 'code', mock: '1', hash: '#/code/s-code-approval', vp: { width: 1280, height: 820 } },
     { name: 'connectors', mock: '1', hash: '#/connectors', vp: { width: 1280, height: 820 } },
+    { name: 'settings', mock: '1', hash: '#/settings', vp: { width: 1280, height: 820 } },
     { name: 'library', mock: '1', hash: '#/library', vp: { width: 1280, height: 820 } },
-    { name: 'quick-entry', mock: '1', hash: '#/quick', vp: { width: 680, height: 420 } },
-    { name: 'onboarding', mock: 'onboarding', hash: '#/onboarding', vp: { width: 1280, height: 820 } },
   ];
 
   const browser = await launchBrowser();
@@ -135,7 +134,21 @@ async function runAppCapture() {
         const page = await ctx.newPage();
         const url = `${baseUrl}/?mock=${s.mock}&lang=en&theme=${theme}&platform=darwin${s.hash}`;
         await page.goto(url, { waitUntil: 'networkidle' });
-        await page.waitForTimeout(450);
+        await page.waitForFunction(
+          () => {
+            const t = (document.body.innerText || '').trim();
+            return t.length > 400 && !t.includes('Starting engine');
+          },
+          { timeout: 10000 }
+        );
+        await page.waitForTimeout(350);
+        if (s.closeRightPanel) {
+          const closeBtn = page.locator('[data-testid="right-panel"] button').last();
+          if (await closeBtn.isVisible().catch(() => false)) {
+            await closeBtn.click();
+            await page.waitForTimeout(200);
+          }
+        }
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
         const textLen = await page.evaluate(() => (document.body.innerText || '').trim().length);
         const outPath = resolve(outDir, `${s.name}-${theme}.png`);

@@ -89,7 +89,7 @@ export function Sidebar() {
               }
               if (e.key === 'ArrowDown') {
                 e.preventDefault();
-                document.querySelector<HTMLElement>('[data-testid="session-list"] [role="option"]')?.focus();
+                document.querySelector<HTMLElement>('[data-testid="session-list"] [data-session-row]')?.focus();
               }
             }}
             placeholder={t('search')}

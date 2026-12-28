@@ -2,6 +2,11 @@
 
 The **Chat** workspace is designed for everyday conversations, research, writing, and brainstorming without binding the session to a local project directory.
 
+<div class="pc-shot-frame">
+  <img class="pc-img-dark" src="/screenshots/chat-dark.png" alt="PerplexiCode Desktop Chat workspace in dark mode" />
+  <img class="pc-img-light" src="/screenshots/chat-light.png" alt="PerplexiCode Desktop Chat workspace in light mode" />
+</div>
+
 ## How Chat Sessions Work
 
 - **Scratch directory:** Each Chat session receives an isolated private scratch directory managed by the sidecar so the agent never touches your repositories unless you explicitly open Cowork or Code.

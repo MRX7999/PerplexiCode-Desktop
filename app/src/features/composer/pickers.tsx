@@ -57,6 +57,11 @@ export function PickerButton({ icon, label, title, active, warning, className, .
   );
 }
 
+/** OpenAI-compatible provider: one configured model, no Perplexity web search / compute modes. */
+export function useOpenAiProvider(): boolean {
+  return useCatalog((s) => s.models.length > 0 && s.models.every((model) => model.provider === 'openai'));
+}
+
 export function ModelPicker({ selection, onChange, openTick }: { selection: ModelSelection; onChange(patch: Partial<ModelSelection>): void; openTick?: number }) {
   const t = strings.useT();
   const models = useCatalog((s) => s.models);
@@ -64,7 +69,9 @@ export function ModelPicker({ selection, onChange, openTick }: { selection: Mode
   useEffect(() => {
     if (openTick) setOpen(true);
   }, [openTick]);
-  const current = models.find((model) => model.id === selection.baseModelId);
+  const openAi = useOpenAiProvider();
+  // With an OpenAI-compatible provider the sidecar always uses the configured model, whatever the session stored.
+  const current = models.find((model) => model.id === selection.baseModelId) ?? (openAi ? models[0] : undefined);
   const options = useMemo<Option[]>(
     () =>
       [...models]
@@ -99,7 +106,7 @@ export function ModelPicker({ selection, onChange, openTick }: { selection: Mode
           searchPlaceholder={t('modelSearch')}
           emptyText={models.length ? t('noMatches') : t('noModels')}
           options={options}
-          selected={selection.baseModelId}
+          selected={current?.id ?? selection.baseModelId}
           onSelect={(id) => {
             const model = models.find((m) => m.id === id);
             onChange({ baseModelId: id, thinking: model?.supportsThinking ? selection.thinking : false });
@@ -159,6 +166,8 @@ export function ComputePicker({ value, onChange }: { value: ComputeMode | undefi
 /** Web search: auto (mode default) → on → off. */
 export function WebToggle({ value, onChange }: { value: boolean | undefined; onChange(value: boolean | undefined): void }) {
   const t = strings.useT();
+  const openAi = useOpenAiProvider();
+  if (openAi) return null;
   const next = value === undefined ? true : value ? false : undefined;
   const label = value === undefined ? t('webAuto') : value ? t('webOn') : t('webOff');
   return (

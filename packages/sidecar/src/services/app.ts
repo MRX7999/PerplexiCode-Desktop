@@ -66,6 +66,16 @@ function coreIntegrity(ctx: ServiceContext): Check {
   }
 }
 
+/** Sessions, settings and accounts live in the data folder: it must be writable. */
+function dataFolderCheck(desktopDir: string): Check {
+  try {
+    fs.accessSync(desktopDir, fs.constants.R_OK | fs.constants.W_OK);
+    return { id: 'data', label: 'Data folder', ok: true, detail: desktopDir };
+  } catch (error) {
+    return { id: 'data', label: 'Data folder', ok: false, detail: `${desktopDir} is not writable (${(error as NodeJS.ErrnoException).code || 'error'}).` };
+  }
+}
+
 export function registerApp(
   ctx: ServiceContext,
   deps: { accounts: AccountsBackend; models: ModelsService; projects: ProjectStore; sessions: SessionManager }
@@ -109,6 +119,7 @@ export function registerApp(
     const rgPath = new NodeAgentHost(ctx.desktopDir).ripgrepPath();
     const rg = rgPath ? await toolVersion(rgPath, ['--version']) : undefined;
     checks.push({ id: 'ripgrep', label: 'ripgrep', ok: Boolean(rg), detail: rg ? `${rg} (${rgPath})` : 'rg not found: search falls back to a slower built-in scan.' });
+    checks.push(dataFolderCheck(ctx.desktopDir));
     const keychain = await probeKeychain(ctx.secrets);
     checks.push({ id: 'keychain', label: 'Secret storage', ok: keychain.ok, detail: keychain.detail });
     const settings = ctx.settings.get();

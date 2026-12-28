@@ -48,7 +48,8 @@ function SessionTitle({ sessionId, title }: { sessionId: string; title: string }
         setValue(title);
         setEditing(true);
       }}
-      aria-label={t('renameSession')}
+      aria-label={`${title || t('untitled')}, ${t('renameSession')}`}
+      title={t('renameSession')}
       data-testid="session-title"
     >
       <span className="truncate text-[13.5px] font-medium text-primary">{title || t('untitled')}</span>
@@ -66,27 +67,27 @@ function SessionHeader({ sessionId }: { sessionId: string }) {
   const waiting = needsAttention(summary);
   const showFolder = summary.kind !== 'chat';
   return (
-    <div className="flex h-11 shrink-0 items-center gap-2 border-b border-matte px-4" data-testid="session-header">
+    <div className="@container flex h-11 shrink-0 items-center gap-2 border-b border-matte px-4" data-testid="session-header">
       <SessionTitle key={summary.title} sessionId={sessionId} title={summary.title} />
       {running && (
-        <span className="inline-flex items-center gap-1.5 text-[12px] text-secondary">
-          <Spinner size={12} />
-          {t('running')}
+        <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[12px] text-secondary">
+          <Spinner size={12} label={t('running')} />
+          <span className="hidden @[620px]:inline">{t('running')}</span>
         </span>
       )}
       {waiting && (
-        <span className="inline-flex items-center gap-1.5 text-[12px] text-warning">
-          <StatusDot tone="warning" pulse />
-          {t('waiting')}
+        <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[12px] text-warning">
+          <StatusDot tone="warning" pulse label={t('waiting')} />
+          <span className="hidden @[620px]:inline">{t('waiting')}</span>
         </span>
       )}
-      <div className="ml-auto flex min-w-0 items-center gap-1.5">
-        {project && <Badge tone="accent">{project.name}</Badge>}
+      <div className="ml-auto flex min-w-0 shrink items-center gap-1.5">
+        {project && (!showFolder || project.path !== summary.cwd) && <span className="hidden @[720px]:inline-flex"><Badge tone="accent">{project.name}</Badge></span>}
         {showFolder && (
           <Tooltip content={summary.cwd}>
             <button
               type="button"
-              className="inline-flex h-6 min-w-0 items-center gap-1 rounded-pill border border-glass-border-subtle bg-pill px-2 text-[12px] text-secondary hover:bg-pill-hover hover:text-primary disabled:hover:bg-pill"
+              className="hidden h-6 min-w-0 items-center gap-1 rounded-pill @[480px]:inline-flex border border-glass-border-subtle bg-pill px-2 text-[12px] text-secondary hover:bg-pill-hover hover:text-primary disabled:hover:bg-pill"
               aria-label={`${t('folder')}: ${summary.cwd}`}
               disabled={!isTauri()}
               onClick={() => void revealInFolder(summary.cwd).catch(() => undefined)}
@@ -97,12 +98,16 @@ function SessionHeader({ sessionId }: { sessionId: string }) {
           </Tooltip>
         )}
         {showFolder && summary.branch && (
-          <span className="inline-flex h-6 min-w-0 items-center gap-1 rounded-pill border border-glass-border-subtle bg-pill px-2 text-[12px] text-secondary" aria-label={`${t('branch')}: ${summary.branch}`}>
+          <span className="hidden h-6 min-w-0 items-center gap-1 rounded-pill border @[640px]:inline-flex border-glass-border-subtle bg-pill px-2 text-[12px] text-secondary" aria-label={`${t('branch')}: ${summary.branch}`}>
             <GitBranch size={12} />
-            <span className="max-w-[160px] truncate font-mono text-[11.5px]">{summary.branch}</span>
+            <span className="max-w-[140px] truncate font-mono text-[11.5px]">{summary.branch}</span>
           </span>
         )}
-        {summary.worktree && <Badge icon={<GitFork size={11} />}>{t('worktree')}</Badge>}
+        {summary.worktree && (
+          <span className="hidden @[560px]:inline-flex">
+            <Badge icon={<GitFork size={11} />}>{t('worktree')}</Badge>
+          </span>
+        )}
       </div>
     </div>
   );

@@ -82,7 +82,11 @@ export function HooksSection({ activeCwd, t, onNotify }: HooksSectionProps) {
                       {hook.command}
                     </td>
                     <td className="px-2 py-2.5">
-                      <StatusBadge tone="neutral">{hook.scope}</StatusBadge>
+                      <StatusBadge tone="neutral">
+                        {t(`hooks.scope.${hook.scope}`) === `hooks.scope.${hook.scope}`
+                          ? hook.scope
+                          : t(`hooks.scope.${hook.scope}`)}
+                      </StatusBadge>
                     </td>
                     <td className="py-2.5 pl-2">
                       <StatusBadge tone={hook.trusted ? 'success' : 'danger'}>

@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test';
 import type { SessionKind } from '@pcd/protocol';
 import { test, expect } from './fixture';
 
-type Screen = SessionKind | 'settings' | 'connectors' | 'library' | 'palette' | 'onboarding';
+type Screen = SessionKind | 'settings' | 'connectors' | 'library' | 'palette' | 'onboarding' | 'quick';
 
 // Only the screenshot matrix uses the store to navigate; functional tests use real controls.
 async function navigate(page: Page, screen: Screen, sessionId?: string) {
@@ -14,7 +14,9 @@ async function navigate(page: Page, screen: Screen, sessionId?: string) {
     const { useUi } = await import(path);
     const state = useUi.getState();
     state.setPaletteOpen(false);
-    if (id) {
+    if (target === 'quick') {
+      location.hash = '/quick';
+    } else if (id) {
       state.openSession(target, id);
     } else if (target === 'palette') {
       state.newSession('chat');
@@ -29,9 +31,13 @@ async function navigate(page: Page, screen: Screen, sessionId?: string) {
     await expect(page.getByTestId(screen === 'code' ? 'approval-bar' : screen === 'chat' ? 'msg-text' : 'completion-card')).toBeVisible();
   } else if (['settings', 'library', 'connectors'].includes(screen)) {
     await expect(page.getByTestId(screen + '-view')).toBeVisible();
+  } else if (screen === 'quick') {
+    await expect(page.getByTestId('quick-entry-input')).toBeVisible();
   } else if (screen === 'palette') {
     await expect(page.getByRole('dialog')).toBeVisible();
-  } else if (screen !== 'onboarding') {
+  } else if (screen === 'onboarding') {
+    await expect(page.getByTestId('onboarding')).toBeVisible();
+  } else {
     await expect(page.getByTestId('start-' + screen)).toBeVisible();
     await expect(page.getByTestId('composer-input')).toBeVisible();
   }
@@ -71,13 +77,18 @@ for (const theme of ['dark', 'light'] as const) {
                 .filter((v) => v.impact === 'serious' || v.impact === 'critical')
                 .map(({ id, nodes }) => ({ id, targets: nodes.map((n) => n.target) }));
               if (serious.length) {
-                await info.attach(name + '-axe', { body: JSON.stringify(results.violations, null, 2), contentType: 'application/json' });
+                const path = info.outputPath(name + '-axe.json');
+                await writeFile(path, JSON.stringify(results.violations, null, 2));
+                await info.attach(name + '-axe', { path, contentType: 'application/json' });
               }
               expect.soft(serious, screen + ': serious/critical accessibility findings').toEqual([]);
             }
           });
         };
         const screens: Screen[] = ['chat', 'cowork', 'code', 'settings', 'connectors', 'library'];
+        await capture('quick');
+        await page.evaluate(() => { location.hash = ''; });
+        await expect(page.getByTestId('quick-entry-input')).toHaveCount(0);
         for (const screen of screens) await capture(screen);
         await writeFile(join(desktop.workspace, 'example.txt'), 'before\n');
         for (const kind of ['chat', 'cowork', 'code'] as const) {

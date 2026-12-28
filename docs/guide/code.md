@@ -2,6 +2,11 @@
 
 The **Code** workspace binds a session to a local git repository and pairs the conversation with a live workbench (file tree, CodeMirror 6 editor, git changes/diff viewer, and command output).
 
+<div class="pc-shot-frame">
+  <img class="pc-img-dark" src="/screenshots/code-dark.png" alt="PerplexiCode Desktop Code workspace with inline diff approval and repository file tree in dark mode" />
+  <img class="pc-img-light" src="/screenshots/code-light.png" alt="PerplexiCode Desktop Code workspace with inline diff approval and repository file tree in light mode" />
+</div>
+
 ## Six Agent Modes
 
 | Mode | Purpose | Allowed Tool Groups |

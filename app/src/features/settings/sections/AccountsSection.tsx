@@ -14,7 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { rpc, RpcCallError } from '../../../lib/rpc';
-import type { TranslateFn } from '../shared/i18n';
+import { formatCooldown, localizeQuotaLine, type TranslateFn } from '../shared/i18n';
 import {
   ActionButton,
   ConfirmDialog,
@@ -226,6 +226,12 @@ export function AccountsSection({
     return 'neutral';
   };
 
+  const statusLabel = (status: string): string => {
+    const key = `accounts.status.${status}`;
+    const translated = t(key);
+    return translated === key ? status : translated;
+  };
+
   return (
     <div>
       <SectionHeader title={t('accounts.title')} description={t('accounts.desc')} />
@@ -332,7 +338,7 @@ export function AccountsSection({
                         <span className="truncate text-sm font-medium text-[var(--pc-text-primary)]">{acc.alias}</span>
                       )}
                       {acc.plan && <StatusBadge tone="accent">{acc.plan.toUpperCase()}</StatusBadge>}
-                      <StatusBadge tone={statusTone(acc.status)}>{acc.status}</StatusBadge>
+                      <StatusBadge tone={statusTone(acc.status)}>{statusLabel(acc.status)}</StatusBadge>
                     </div>
 
                     <div className="flex items-center gap-2">
@@ -352,7 +358,7 @@ export function AccountsSection({
                       </div>
                       <ToggleSwitch
                         checked={acc.enabled}
-                        ariaLabel={`${acc.alias} enabled`}
+                        ariaLabel={t('accounts.toggleEnabled', { alias: acc.alias })}
                         onChange={(enabled) => void handleUpdateAccount(acc.id, { enabled })}
                       />
                       <ActionButton
@@ -387,7 +393,7 @@ export function AccountsSection({
                     )}
                     {acc.cooldownUntil && (
                       <span className="text-[var(--pc-warning)]">
-                        {t('accounts.cooldownUntil', { time: acc.cooldownUntil })}
+                        {formatCooldown(acc.cooldownUntil, settings.ui.language, t)}
                       </span>
                     )}
                   </div>
@@ -399,7 +405,7 @@ export function AccountsSection({
                           key={line}
                           className="rounded-[var(--pc-radius-chip)] bg-[var(--pc-matte-code)] px-2 py-0.5 font-mono text-[11px] text-[var(--pc-text-secondary)]"
                         >
-                          {line}
+                          {localizeQuotaLine(line, settings.ui.language)}
                         </span>
                       ))}
                     </div>

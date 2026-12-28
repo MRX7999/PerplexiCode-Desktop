@@ -1,7 +1,7 @@
 import { lazy, useEffect, useSyncExternalStore, type ComponentType } from 'react';
 import { FeatureBoundary, ToastViewport, TooltipProvider } from '@/components/ui';
 import { Shell } from '@/features/shell/Shell';
-import { startStores } from '@/stores';
+import { startStores, useUi } from '@/stores';
 
 const quickModules = import.meta.glob<Record<string, unknown>>('./features/quick-entry/QuickEntry.tsx');
 const quickLoader = quickModules['./features/quick-entry/QuickEntry.tsx'];
@@ -19,6 +19,7 @@ function useIsQuickEntry(): boolean {
 
 export function App() {
   const quick = useIsQuickEntry();
+  const overlayOpen = useUi((s) => s.paletteOpen || s.page.name === 'onboarding');
   useEffect(() => {
     startStores();
   }, []);
@@ -29,14 +30,17 @@ export function App() {
 
   return (
     <TooltipProvider>
-      {quick && QuickEntry ? (
-        <FeatureBoundary name="quick-entry">
-          <QuickEntry />
-        </FeatureBoundary>
+      {quick ? (
+        // The quick window never mounts the main shell (it must not call main-window IPC).
+        QuickEntry && (
+          <FeatureBoundary name="quick-entry">
+            <QuickEntry />
+          </FeatureBoundary>
+        )
       ) : (
         <Shell />
       )}
-      <ToastViewport />
+      <ToastViewport suspended={overlayOpen} />
     </TooltipProvider>
   );
 }

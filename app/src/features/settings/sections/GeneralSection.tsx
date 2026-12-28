@@ -237,6 +237,18 @@ export function GeneralSection({
         />
 
         <SettingRow
+          label={t('general.autoTitle')}
+          description={t('general.autoTitleDesc')}
+          control={
+            <ToggleSwitch
+              checked={settings.ui.autoTitle}
+              ariaLabel={t('general.autoTitle')}
+              onChange={(v) => void onPatch({ ui: { autoTitle: v } })}
+            />
+          }
+        />
+
+        <SettingRow
           label={t('general.quickEntry')}
           description={
             isTauriEnv()

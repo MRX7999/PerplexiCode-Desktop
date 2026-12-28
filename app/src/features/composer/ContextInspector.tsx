@@ -19,7 +19,7 @@ export function ContextMeter({ used, max, onOpen }: { used: number; max: number;
   return (
     <Tooltip content={label}>
       <button type="button" onClick={onOpen} aria-label={label} data-testid="context-meter" className="inline-flex h-7 items-center gap-1 rounded-pill px-1.5 text-[11.5px] tabular-nums text-muted hover:bg-pill hover:text-primary">
-        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
           <circle cx="9" cy="9" r={r} fill="none" stroke="var(--pc-glass-pill-active)" strokeWidth="2.2" />
           <circle cx="9" cy="9" r={r} fill="none" stroke={color} strokeWidth="2.2" strokeDasharray={`${c * ratio} ${c}`} strokeLinecap="round" transform="rotate(-90 9 9)" />
         </svg>

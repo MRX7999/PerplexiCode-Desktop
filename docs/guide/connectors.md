@@ -2,6 +2,11 @@
 
 PerplexiCode Desktop supports the **Model Context Protocol (MCP)** through the vendored core's `McpRegistry` (`core/upstream/src/core/mcp.ts`). Connect **stdio**, **HTTP**, and **SSE** servers to give the agent external tools, resources, and slash prompts.
 
+<div class="pc-shot-frame">
+  <img class="pc-img-dark" src="/screenshots/connectors-dark.png" alt="PerplexiCode Desktop Connectors (MCP) view in dark mode" />
+  <img class="pc-img-light" src="/screenshots/connectors-light.png" alt="PerplexiCode Desktop Connectors (MCP) view in light mode" />
+</div>
+
 ## Built-In Catalog & Custom Servers
 
 Open **Connectors** from the sidebar (or **Settings → Connectors**):

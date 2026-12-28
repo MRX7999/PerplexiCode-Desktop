@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { startMockOpenAI } from '../support/mock-openai.mjs';
 import { startSidecar } from '../support/sidecar-client.mjs';
 
-async function fixture(t, scenario, kind = 'chat') {
+async function fixture(t, scenario, kind = 'chat', autoTitle = false) {
   const home = await mkdtemp(join(tmpdir(), 'pcd-journey-'));
   const cwd = join(home, 'project');
   const keychain = new Map();
@@ -28,6 +28,7 @@ async function fixture(t, scenario, kind = 'chat') {
   const c = await connect();
   const patch = {
     provider: 'openai', openai: { baseUrl: mock.url, model: 'fixture' },
+    ui: { autoTitle },
     agent: {
       maxRequests: 8, autoSkills: false, fullAuto: false,
       autoApprove: { enabled: true, read: true, write: false, execute: false, retry: false, todo: true, subtasks: false },
@@ -66,6 +67,17 @@ test('chat: real provider streams an answer from a full conversation prompt', as
   assert.equal(f.mock.requests.length, 1);
   assert.equal(f.mock.requests[0].stream, true);
   assert.match(f.mock.requests[0].messages[0].content, /offline-chat-request/);
+});
+
+test('automatic title uses the first exchange and does not replace the assistant message', async (t) => {
+  const f = await fixture(t, ['Offline answer.', 'Fixture conversation'], 'chat', true);
+  await f.send('offline-title-request');
+  await f.c.waitForEvent('session.updated', (e) => e.summary.id === f.sessionId && e.summary.title === 'Fixture conversation');
+  assert.equal(f.mock.requests.length, 2);
+  assert.match(f.mock.requests[1].messages[0].content, /offline-title-request/);
+  const snapshot = await f.open();
+  assert.ok(snapshot.messages.some((m) => m.type === 'text' && m.text === 'Offline answer.'));
+  assert.ok(!snapshot.messages.some((m) => m.text === 'Fixture conversation'));
 });
 
 test('JSON fallback: session survives sidecar restart, restores history and continues', async (t) => {

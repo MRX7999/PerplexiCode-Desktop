@@ -1,0 +1,13 @@
+/* The textarea has no own outline; the whole rounded card shows focus instead (opal accent). */
+.pc-composer-card:focus-within,
+.pc-composer-card.pc-composer-drop {
+  border-color: color-mix(in srgb, var(--pc-accent) 70%, transparent);
+  box-shadow:
+    0 0 0 3px var(--pc-accent-soft),
+    var(--pc-opal-glow);
+}
+
+.pc-composer-card textarea:focus,
+.pc-composer-card textarea:focus-visible {
+  outline: none;
+}

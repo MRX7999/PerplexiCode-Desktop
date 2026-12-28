@@ -2,6 +2,11 @@
 
 PerplexiCode Desktop нативно интегрируется с macOS, Windows и Linux через Rust-оболочку Tauri 2 (`src-tauri/src/desktop.rs`).
 
+<div class="pc-shot-frame">
+  <img class="pc-img-dark" src="/screenshots/settings-dark.png" alt="Настройки General с горячей клавишей Quick Entry, треем и уведомлениями (тёмная тема)" />
+  <img class="pc-img-light" src="/screenshots/settings-light.png" alt="Настройки General с горячей клавишей Quick Entry, треем и уведомлениями (светлая тема)" />
+</div>
+
 ## Окно быстрого ввода (Quick Entry)
 
 Нажмите **`Alt+Space`** (по умолчанию; настраивается в **Настройки → Общие**, `ui.quickEntryShortcut`) из любого приложения, чтобы вызвать плавающее окно **Quick Entry**:

@@ -2,6 +2,11 @@
 
 Раздел **Библиотека** (RPC-методы `library.*` и `skills.*`) управляет тремя переиспользуемыми сущностями, общими с `~/.perplexicode` и вашими репозиториями: **субагентами**, **навыками (Skills)** и **пресетами задач**.
 
+<div class="pc-shot-frame">
+  <img class="pc-img-dark" src="/screenshots/library-dark.png" alt="Раздел Библиотека с субагентами в PerplexiCode Desktop (тёмная тема)" />
+  <img class="pc-img-light" src="/screenshots/library-light.png" alt="Раздел Библиотека с субагентами в PerplexiCode Desktop (светлая тема)" />
+</div>
+
 ## Области: встроенные, пользовательские и проектные
 
 Каждый элемент библиотеки (`LibraryItem`) относится к одной из областей (`LibraryScope`):

@@ -4,6 +4,7 @@ export const startStrings = defineStrings('start', {
   en: {
     chatTitle: 'What do you want to know?',
     chatSubtitle: 'Ask anything. Answers search the web and cite their sources.',
+    chatSubtitleLocal: 'Ask anything. Answers come from your OpenAI-compatible model.',
     coworkTitle: 'What should we get done?',
     coworkSubtitle: 'Pick a folder and describe the outcome. The agent plans, works through the steps and asks before risky actions.',
     codeTitle: 'What shall we build or check today?',
@@ -64,6 +65,7 @@ export const startStrings = defineStrings('start', {
   ru: {
     chatTitle: 'Что вы хотите узнать?',
     chatSubtitle: 'Спросите что угодно. Ответы используют поиск в интернете и ссылаются на источники.',
+    chatSubtitleLocal: 'Спросите что угодно. Отвечает ваша OpenAI-совместимая модель.',
     coworkTitle: 'Что нужно сделать?',
     coworkSubtitle: 'Выберите папку и опишите результат. Агент составит план, выполнит шаги и спросит перед рискованными действиями.',
     codeTitle: 'Что построим или проверим сегодня?',

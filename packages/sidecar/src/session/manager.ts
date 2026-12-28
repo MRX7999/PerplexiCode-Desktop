@@ -8,10 +8,12 @@ import type { PersistedTask, UiMessage as CoreUiMessage } from '@core/agent/type
 import { toolCategory } from '@core/core/permissions';
 import { CoreSession } from '@core/core/runner';
 import { loadSettings } from '@core/core/settings';
+import { type IsolatedWorktreeHandle, loadManagedWorktree, safeRealpath } from '@core/core/worktree';
 import type { CoreEvent } from '@core/core/types';
 import type {
   AgentSettings,
   Attachment,
+  CheckpointSummary,
   ConfigureSessionParams,
   CreateSessionParams,
   ModelSelection,
@@ -62,6 +64,7 @@ class LiveSession {
   lastStatusKey?: string;
   lastTodosKey?: string;
   lastSubtasksKey?: string;
+  lastCheckpointsKey?: string;
   context?: { usedChars: number; maxChars: number };
   /** Images of the first message, picked up by the root task's start(). */
   pendingImages: string[] = [];
@@ -369,6 +372,19 @@ export class SessionManager implements SessionsAccess {
     return this.snapshot(this.load(sessionId));
   }
 
+  /** Checkpoint paths are relative to the folder the task edits (the worktree, when there is one). */
+  private checkpointSummaries(session: LiveSession): CheckpointSummary[] {
+    const root = session.root;
+    const persisted = root ? undefined : session.file.root;
+    const base = session.core?.worktreeHandle?.worktreePath || root?.worktreePath || persisted?.worktreePath || session.file.summary.cwd;
+    return (root ? root.checkpoints : persisted?.checkpoints || []).map((record) => ({
+      seq: record.seq,
+      path: toPosixRelative(base, record.path),
+      ts: record.ts,
+      created: record.before === null,
+    }));
+  }
+
   private snapshot(session: LiveSession): SessionSnapshot {
     const root = session.root;
     const persistedRoot = root ? undefined : session.file.root;
@@ -377,12 +393,7 @@ export class SessionManager implements SessionsAccess {
     for (const task of session.restoredSubtasks) subtaskMessages[task.id] = task.uiMessages;
     for (const task of session.tasks.values()) if (task.parentId) subtaskMessages[task.id] = task.uiMessages;
     const messages = (root ? root.uiMessages : persistedRoot?.uiMessages || []).map((message) => this.withSubtaskId(session, message));
-    const checkpoints = (root ? root.checkpoints : persistedRoot?.checkpoints || []).map((record) => ({
-      seq: record.seq,
-      path: toPosixRelative(session.file.summary.cwd, record.path),
-      ts: record.ts,
-      created: record.before === null,
-    }));
+    const checkpoints = this.checkpointSummaries(session);
     return {
       summary: this.toSummary(session.file.summary),
       messages,
@@ -433,14 +444,13 @@ export class SessionManager implements SessionsAccess {
     if (session.core) return session.core;
     const summary = session.file.summary;
     const remote = this.ctx.providers.remote;
-    const restoredWorktree = session.file.root?.worktreePath;
     let host: AgentHost | undefined;
     if (session.file.remote) {
       host = remote?.connected() ? remote.createAgentHost() : undefined;
       if (!host) throw new RpcFailure('unsupported', 'This session runs on the remote core, which is not connected.');
     }
-    // A reopened worktree session keeps working in its worktree folder (the core cannot re-attach the handle).
-    const cwd = !host && restoredWorktree && fs.existsSync(restoredWorktree) ? restoredWorktree : summary.cwd;
+    const cwd = summary.cwd;
+    const restoredWorktree = host ? undefined : this.restoredWorktree(session);
     const trusted = host ? false : Boolean(this.ctx.providers.isTrusted?.(cwd));
     session.agentSettings = this.composeAgentSettings(session);
     const core = new CoreSession({
@@ -471,6 +481,12 @@ export class SessionManager implements SessionsAccess {
       log: (line) => this.ctx.log('debug', `[${session.id}] ${line}`),
     });
     this.instrument(session, core, Boolean(host));
+    if (restoredWorktree) {
+      // CoreSession has no public way to adopt an existing worktree, and its `worktree` option would
+      // recreate (and wipe) it. Setting the private handle before any task exists gives restored and new
+      // tasks the worktree host and isolation gate, and keeps applyWorktree/discardWorktree working.
+      core['rootWorktree'] = restoredWorktree;
+    }
     if (session.file.root) {
       const task = core.createTask({ mode: session.file.root.mode, restore: session.file.root });
       task.markResumed();
@@ -479,6 +495,18 @@ export class SessionManager implements SessionsAccess {
     }
     session.core = core;
     return core;
+  }
+
+  /** The isolated worktree of a reopened session, from core's metadata next to the worktree. */
+  private restoredWorktree(session: LiveSession): IsolatedWorktreeHandle | undefined {
+    const root = session.file.root;
+    if (!session.file.summary.worktree || !root?.worktreeName || !root.worktreePath) return undefined;
+    const handle = loadManagedWorktree(session.file.summary.cwd, root.worktreeName);
+    if (!handle || handle.removed || safeRealpath(handle.worktreePath) !== safeRealpath(root.worktreePath)) {
+      this.ctx.log('warn', `[${session.id}] worktree '${root.worktreeName}' is gone; the session continues in ${session.file.summary.cwd}.`);
+      return undefined;
+    }
+    return handle;
   }
 
   /**
@@ -583,6 +611,12 @@ export class SessionManager implements SessionsAccess {
     if (todosKey !== session.lastTodosKey) {
       session.lastTodosKey = todosKey;
       this.ctx.rpc.emit('session.todos', { sessionId: session.id, todos: root.todos });
+    }
+    const checkpoints = this.checkpointSummaries(session);
+    const checkpointsKey = JSON.stringify(checkpoints);
+    if (checkpointsKey !== (session.lastCheckpointsKey ?? '[]')) {
+      session.lastCheckpointsKey = checkpointsKey;
+      this.ctx.rpc.emit('session.checkpoints', { sessionId: session.id, checkpoints });
     }
     // Subtask states are read here, after core has updated them, rather than from the raw events.
     const subtasks = this.subtaskSummaries(session);

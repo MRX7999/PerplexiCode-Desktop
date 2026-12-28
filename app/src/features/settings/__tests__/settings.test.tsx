@@ -56,24 +56,29 @@ describe('SettingsView', () => {
       {
         id: 'sonar-pro',
         label: 'Sonar Pro',
-        provider: 'perplexity' as const,
+        category: 'search',
         description: 'Fast search model',
+        requiredPlan: 'pro' as const,
         supportsThinking: false,
+        provider: 'perplexity',
+        available: true,
       },
       {
         id: 'claude-sonnet',
         label: 'Claude Sonnet',
-        provider: 'perplexity' as const,
+        category: 'coding',
         description: 'Coding model',
+        requiredPlan: 'pro' as const,
         supportsThinking: true,
+        provider: 'perplexity',
+        available: true,
       },
     ];
 
     let routingConfig: ModelRoutingConfig = {
       enabled: true,
-      preset: 'custom',
       roles: {
-        coding: { modelId: 'sonar-pro', computeMode: 'auto' },
+        code: { modelId: 'sonar-pro' },
       },
     };
 
@@ -82,7 +87,15 @@ describe('SettingsView', () => {
         return {
           config: routingConfig,
           presets: [{ id: 'balanced', name: 'Balanced', description: 'Balanced preset', roles: {} }],
-          roles: [{ role: 'coding', label: 'Coding', description: 'Code writing & edits' }],
+          roles: [
+            {
+              role: 'code' as const,
+              label: 'Coding',
+              shortLabel: 'Code',
+              description: 'Code writing & edits',
+              category: 'mode' as const,
+            },
+          ],
         };
       }
       if (method === 'routing.set') {
@@ -117,7 +130,7 @@ describe('SettingsView', () => {
         expect.objectContaining({
           config: expect.objectContaining({
             roles: expect.objectContaining({
-              coding: expect.objectContaining({ modelId: 'claude-sonnet' }),
+              code: expect.objectContaining({ modelId: 'claude-sonnet' }),
             }),
           }),
         }),
@@ -130,6 +143,7 @@ describe('SettingsView', () => {
     let userLayer: PermissionRuleLayer = {
       scope: 'user',
       path: '~/.claude/settings.json',
+      exists: true,
       editable: true,
       allow: ['Read(*)'],
       ask: [],

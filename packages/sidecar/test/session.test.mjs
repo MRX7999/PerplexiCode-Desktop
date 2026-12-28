@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { startMockOpenAI } from '../../../tests/support/mock-openai.mjs';
 import { hello, startSidecar } from '../../../tests/support/sidecar-client.mjs';
 
@@ -60,6 +61,9 @@ test('session: create, approve a write, complete, reopen from disk, rewind', asy
         assert.ok(snapshot.messages.some((message) => message.type === 'user'));
         assert.ok(snapshot.messages.some((message) => message.type === 'completion'));
         assert.ok(snapshot.checkpoints.length >= 1, 'the write recorded a checkpoint');
+        const live = sidecar.frames.filter((frame) => frame.event === 'session.checkpoints' && frame.data.sessionId === sessionId).at(-1);
+        assert.deepEqual(live?.data.checkpoints, snapshot.checkpoints, 'session.checkpoints keeps /rewind current while live');
+        assert.equal(snapshot.checkpoints[0].path, 'example.txt');
         assert.equal(mock.requests.length, 2);
         assertNoSecretOnWire(sidecar);
       } finally {
@@ -82,9 +86,12 @@ test('session: create, approve a write, complete, reopen from disk, rewind', asy
       assert.match(exported.content, /## You/);
       assert.match(exported.content, /## Result/);
       const seq = Math.min(...reopened.checkpoints.map((checkpoint) => checkpoint.seq));
+      const beforeRewind = sidecar.frames.length;
       const rewound = await sidecar.call('sessions.rewind', { sessionId, seq });
       assert.equal(fs.readFileSync(path.join(project, 'example.txt'), 'utf8'), 'before', 'rewind restores the file');
       assert.ok(rewound.checkpoints.every((checkpoint) => checkpoint.seq < seq));
+      const after = await sidecar.waitForEvent('session.checkpoints', (data) => data.sessionId === sessionId && data.checkpoints.length === 0, { since: beforeRewind });
+      assert.deepEqual(after.checkpoints, rewound.checkpoints);
       assertNoSecretOnWire(sidecar);
     } finally {
       await sidecar.close();
@@ -224,6 +231,60 @@ test('session: the first answer triggers one automatic title', async () => {
     assert.equal(mock.requests.length, 3, 'the title is generated only once');
   } finally {
     await sidecar.close();
+    await mock.close();
+    fs.rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test('session: a worktree session survives a restart and its changes can still be applied', async () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'pcd-session-'));
+  const repo = path.join(home, 'repo');
+  fs.mkdirSync(repo);
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', ...args], { cwd: repo, stdio: 'pipe' });
+  git('init', '-q');
+  fs.writeFileSync(path.join(repo, 'example.txt'), 'before');
+  git('add', 'example.txt');
+  git('commit', '-q', '-m', 'init');
+  const keychain = new Map();
+  const mock = await startMockOpenAI({ scenario: 'write_to_file' });
+  try {
+    let sessionId;
+    let worktreePath;
+    {
+      const sidecar = await startSidecar({ home, keychain, timeout: 30000 });
+      try {
+        await configureOpenAI(sidecar, mock.url);
+        const { summary } = await sidecar.call('sessions.create', { kind: 'code', cwd: repo, worktree: true, permissionMode: 'acceptEdits' });
+        sessionId = summary.id;
+        const since = sidecar.frames.length;
+        await sidecar.call('sessions.send', { sessionId, text: 'Write after into example.txt' });
+        for (;;) {
+          const status = await sidecar.waitForEvent('session.status', (data) => data.sessionId === sessionId && (data.status.state === 'completed' || Boolean(data.status.askId)), { since });
+          if (status.status.state === 'completed') {
+            worktreePath = status.status.worktreeCard?.worktreePath;
+            break;
+          }
+          await sidecar.call('sessions.respond', { sessionId, askId: status.status.askId, response: 'yes' });
+        }
+        assert.ok(worktreePath, 'the completed status carries the worktree card');
+        assert.equal(fs.readFileSync(path.join(worktreePath, 'example.txt'), 'utf8'), 'after');
+        assert.equal(fs.readFileSync(path.join(repo, 'example.txt'), 'utf8'), 'before', 'the main checkout is untouched');
+      } finally {
+        await sidecar.close();
+      }
+    }
+    const sidecar = await startSidecar({ home, keychain, timeout: 30000 });
+    try {
+      await sidecar.call('app.hello', hello);
+      const info = await sidecar.call('sessions.open', { sessionId });
+      assert.equal(info.summary.worktree, true);
+      const status = await sidecar.call('sessions.worktree', { sessionId, action: 'apply' });
+      assert.equal(status.worktreeCard?.state, 'applied');
+      assert.equal(fs.readFileSync(path.join(repo, 'example.txt'), 'utf8'), 'after', 'apply works after a restart');
+    } finally {
+      await sidecar.close();
+    }
+  } finally {
     await mock.close();
     fs.rmSync(home, { recursive: true, force: true });
   }

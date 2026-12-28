@@ -14,11 +14,11 @@ export function SectionHeader({
 }) {
   return (
     <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-      <div className="min-w-0 flex-1">
+      <div className="min-w-[220px] flex-1">
         <h2 className="text-lg font-semibold tracking-tight text-[var(--pc-text-primary)]">{title}</h2>
         {description && <p className="mt-1 text-sm text-[var(--pc-text-secondary)]">{description}</p>}
       </div>
-      {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }
@@ -44,15 +44,15 @@ export function SectionCard({
       style={{ borderRadius: 'var(--pc-radius-card)' }}
     >
       {(title || description || actions) && (
-        <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[var(--pc-matte-border)] bg-[var(--pc-matte-header)] px-4 py-3">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-start justify-between gap-2.5 border-b border-[var(--pc-matte-border)] bg-[var(--pc-matte-header)] px-4 py-3">
+          <div className="min-w-[200px] flex-1">
+            <div className="flex flex-wrap items-center gap-2">
               {title && <h3 className="text-sm font-semibold text-[var(--pc-text-primary)]">{title}</h3>}
               {badge}
             </div>
             {description && <p className="mt-0.5 text-xs text-[var(--pc-text-secondary)]">{description}</p>}
           </div>
-          {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+          {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </div>
       )}
       <div className="divide-y divide-[var(--pc-matte-border)] px-4">{children}</div>
@@ -76,8 +76,8 @@ export function SettingRow({
   error?: string;
 }) {
   return (
-    <div className={`py-3.5 ${vertical ? 'flex flex-col gap-2.5' : 'flex flex-wrap items-center justify-between gap-4'}`}>
-      <div className="min-w-0 flex-1">
+    <div className={`py-3.5 ${vertical ? 'flex flex-col gap-2.5' : 'flex flex-wrap items-center justify-between gap-3'}`}>
+      <div className={vertical ? 'min-w-0' : 'min-w-[200px] flex-1'}>
         {htmlFor ? (
           <label htmlFor={htmlFor} className="block text-sm font-medium text-[var(--pc-text-primary)]">
             {label}
@@ -505,10 +505,14 @@ export function ModalDialog({
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        onClose();
+      }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
   }, [open, onClose]);
 
   if (!open) return null;

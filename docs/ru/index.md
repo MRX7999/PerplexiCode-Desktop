@@ -37,6 +37,12 @@ features:
 
 <div class="pc-landing-section">
 
+<div class="pc-shot-frame">
+  <img class="pc-img-dark" src="/screenshots/code-dark.png" alt="Рабочее пространство Code в PerplexiCode Desktop с inline-diff и подтверждением правки в тёмной теме" />
+  <img class="pc-img-light" src="/screenshots/code-light.png" alt="Рабочее пространство Code в PerplexiCode Desktop с inline-diff и подтверждением правки в светлой теме" />
+  <div class="pc-shot-caption">Пространство Code — inline-diff с подтверждением правки, прогресс сессии и файловая панель репозитория (Obsidian &amp; Opal dark / Porcelain &amp; Opal light).</div>
+</div>
+
 ## Установка одной командой
 
 <p class="pc-landing-lead">Скрипты установки для macOS (Apple Silicon и Intel), Windows и Linux проверяют контрольные суммы SHA-256 из GitHub Releases перед установкой.</p>

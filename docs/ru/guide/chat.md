@@ -2,6 +2,11 @@
 
 Пространство **Chat** предназначено для повседневных диалогов, поиска информации, текстов и анализа без привязки к локальной папке проекта.
 
+<div class="pc-shot-frame">
+  <img class="pc-img-dark" src="/screenshots/chat-dark.png" alt="Пространство Chat в PerplexiCode Desktop (тёмная тема)" />
+  <img class="pc-img-light" src="/screenshots/chat-light.png" alt="Пространство Chat в PerplexiCode Desktop (светлая тема)" />
+</div>
+
 ## Как устроены сессии Chat
 
 - **Изолированная папка:** каждая сессия Chat получает собственный временный каталог под управлением сайдкара, поэтому агент не затрагивает ваши рабочие репозитории.

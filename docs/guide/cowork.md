@@ -2,6 +2,11 @@
 
 The **Cowork** workspace lets you pick any folder on your machine and delegate an outcome-driven task to the agent — preparing reports, organizing files, converting data, drafting specs, or auditing documents.
 
+<div class="pc-shot-frame">
+  <img class="pc-img-dark" src="/screenshots/cowork-dark.png" alt="PerplexiCode Desktop Cowork workspace with plan progress and subtasks in dark mode" />
+  <img class="pc-img-light" src="/screenshots/cowork-light.png" alt="PerplexiCode Desktop Cowork workspace with plan progress and subtasks in light mode" />
+</div>
+
 ## How Cowork Works
 
 1. **Pick a folder:** Select any local directory (no git repository required). File reads and writes are scoped to that folder unless you explicitly approve outside-workspace access.

@@ -13,13 +13,15 @@ const SAMPLE_TEMPLATE: McpCatalogTemplate = {
   transport: 'stdio',
   installable: true,
   risk: 'standard',
+  homepage: 'https://github.com/modelcontextprotocol/servers',
+  guide: 'Generate a GitHub PAT with repo scope.',
+  requirements: [],
   fields: [
     {
       key: 'GITHUB_TOKEN',
       label: 'Personal Access Token',
       secret: true,
       required: true,
-      placeholder: 'ghp_...',
     },
   ],
 };

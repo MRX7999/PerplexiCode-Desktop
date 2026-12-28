@@ -1,5 +1,5 @@
 import type { SessionSummary } from '@pcd/protocol';
-import { AlertCircle, Archive, ArchiveRestore, Download, FileJson, MoreHorizontal, Pencil, Pin, PinOff, Trash2 } from 'lucide-react';
+import { AlertCircle, Archive, ArchiveRestore, Download, FileJson, MoreHorizontal, Pencil, Pin, PinOff, Sparkles, Trash2 } from 'lucide-react';
 import { useCallback, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Virtuoso, type VirtuosoHandle } from 'react-virtuoso';
 import {
@@ -62,6 +62,18 @@ function SessionMenuItems({ session, api, onDialog }: { session: SessionSummary;
       <Item icon={<Pencil size={14} />} onSelect={() => onDialog({ kind: 'rename', session })}>
         {t('rename')}
       </Item>
+      <Item
+        icon={<Sparkles size={14} />}
+        disabled={session.requestCount === 0}
+        onSelect={() =>
+          void rpc
+            .call('sessions.autoTitle', { sessionId: session.id })
+            // The new title arrives with session.updated.
+            .catch((error: unknown) => toast.error(error, t('autoTitleFailed')))
+        }
+      >
+        {t('autoTitle')}
+      </Item>
       <Item icon={session.pinned ? <PinOff size={14} /> : <Pin size={14} />} onSelect={() => configure(session, { pinned: !session.pinned }, t)}>
         {session.pinned ? t('unpin') : t('pin')}
       </Item>
@@ -106,7 +118,7 @@ function SessionRow({
   index: number;
   onOpen(): void;
   onDialog(d: Dialogs): void;
-  onKeyDown(e: KeyboardEvent<HTMLDivElement>, index: number): void;
+  onKeyDown(e: KeyboardEvent<HTMLElement>, index: number): void;
 }) {
   const t = sidebarStrings.useT();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -115,16 +127,16 @@ function SessionRow({
     <div role="presentation" className="group relative mx-1">
       <ContextMenu>
         <ContextMenuTrigger asChild>
-          <div
-            role="option"
-            aria-selected={active}
+          <button
+            type="button"
+            aria-current={active ? 'page' : undefined}
             tabIndex={active || focusable ? 0 : -1}
             data-session-row={index}
             data-testid="session-row"
             data-session-id={session.id}
             onClick={onOpen}
             onKeyDown={(e) => onKeyDown(e, index)}
-            className={`flex h-8 cursor-default items-center gap-2 rounded-control pl-2.5 pr-2 text-[13px] group-hover:pr-8 group-focus-within:pr-8 outline-none transition-colors duration-[var(--pc-duration)] focus-visible:ring-2 focus-visible:ring-focus ${
+            className={`flex h-8 w-full cursor-default items-center gap-2 rounded-control pl-2.5 text-left pr-2 text-[13px] group-hover:pr-8 group-focus-within:pr-8 outline-none transition-colors duration-[var(--pc-duration)] focus-visible:ring-2 focus-visible:ring-focus ${
               active ? 'bg-pill-active text-primary' : 'text-secondary hover:bg-pill hover:text-primary'
             }`}
           >
@@ -134,7 +146,7 @@ function SessionRow({
             <span className={`flex shrink-0 items-center ${menuOpen ? 'opacity-0' : 'group-hover:opacity-0'}`}>
               <Indicator session={session} />
             </span>
-          </div>
+          </button>
         </ContextMenuTrigger>
         <ContextMenuContent>
           <SessionMenuItems session={session} api={{ Item: ContextMenuItem, Separator: ContextMenuSeparator }} onDialog={onDialog} />
@@ -229,7 +241,7 @@ export function SessionList({ tab, query, showArchived, footer }: { tab: Tab; qu
   }, []);
 
   const onKeyDown = useCallback(
-    (event: KeyboardEvent<HTMLDivElement>, rowIndex: number) => {
+    (event: KeyboardEvent<HTMLElement>, rowIndex: number) => {
       const pos = sessionIndexes.indexOf(rowIndex);
       const row = rows[rowIndex];
       let next: number | undefined;
@@ -269,7 +281,7 @@ export function SessionList({ tab, query, showArchived, footer }: { tab: Tab; qu
   }
 
   return (
-    <div ref={container} className="flex min-h-0 flex-1 flex-col" role="listbox" aria-label={t('sessions')} data-testid="session-list">
+    <div ref={container} className="flex min-h-0 flex-1 flex-col" role="region" aria-label={t('sessions')} data-testid="session-list">
       <Virtuoso<SidebarRow>
         ref={virtuoso}
         className="min-h-0 flex-1"
@@ -278,7 +290,7 @@ export function SessionList({ tab, query, showArchived, footer }: { tab: Tab; qu
         computeItemKey={(_, row) => (row.type === 'header' ? `h:${row.key}` : row.session.id)}
         itemContent={(index, row) =>
           row.type === 'header' ? (
-            <div role="presentation" className={`px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted ${index === 0 ? 'pt-1' : 'pt-3.5'}`}>
+            <div role="heading" aria-level={3} className={`px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted ${index === 0 ? 'pt-1' : 'pt-3.5'}`}>
               {t(HEADER_KEYS[row.key])}
             </div>
           ) : (

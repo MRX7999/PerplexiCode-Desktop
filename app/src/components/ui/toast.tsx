@@ -51,11 +51,28 @@ function ToastItem({ toast }: { toast: Toast }) {
   );
 }
 
-/** Mount once at the root. Push toasts with `toast.success(...)` from '@/stores'. */
-export function ToastViewport({ className }: { className?: string }) {
-  const toasts = useToasts((s) => s.toasts);
+const MAX_VISIBLE = 3;
+
+/**
+ * Mount once at the root. Push toasts with `toast.success(...)` from '@/stores'.
+ * The stack sits top-right below the title bar and session header, so it never covers
+ * the docked composer or its send button.
+ * `suspended` hides the stack while a full-window flow (onboarding, command palette)
+ * is open so toasts never cover its controls; toasts still alive show again after.
+ * At most three toasts are visible; older ones wait until the visible ones close.
+ */
+export function ToastViewport({ className, suspended = false }: { className?: string; suspended?: boolean }) {
+  const toasts = useToasts((s) => s.toasts).slice(-MAX_VISIBLE);
   return (
-    <div aria-live="polite" className={clsx('pointer-events-none fixed bottom-4 right-4 z-[80] flex flex-col items-end gap-2', className)}>
+    <div
+      aria-live="polite"
+      aria-hidden={suspended || undefined}
+      className={clsx(
+        'pointer-events-none fixed right-4 top-[96px] z-[80] flex flex-col items-end gap-2',
+        suspended && 'invisible',
+        className
+      )}
+    >
       {toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} />
       ))}

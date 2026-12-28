@@ -475,7 +475,7 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
               return (
                 <div key={key} data-testid={`mcp-server-${server.name}`} className="py-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-2">
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
                       <button
                         type="button"
                         aria-expanded={isExpanded}
@@ -486,12 +486,20 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                         {isExpanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
                       </button>
                       <Plug className="h-4 w-4 shrink-0 text-[var(--pc-accent)]" />
-                      <span className="truncate text-sm font-semibold text-[var(--pc-text-primary)]">
+                      <span className="text-sm font-semibold text-[var(--pc-text-primary)]">
                         {server.name}
                       </span>
                       <StatusBadge tone={st.tone}>{st.label}</StatusBadge>
                       <StatusBadge tone="neutral">{server.transport}</StatusBadge>
-                      <StatusBadge tone="neutral">{server.scope}</StatusBadge>
+                      <StatusBadge tone="neutral">
+                        {server.scope === 'user'
+                          ? t('scopeUserBadge')
+                          : server.scope === 'project'
+                            ? t('scopeProjectBadge')
+                            : server.scope === 'local'
+                              ? t('scopeLocalBadge')
+                              : server.scope}
+                      </StatusBadge>
                       {!server.editable && (
                         <StatusBadge tone="neutral">
                           <Lock className="h-3 w-3" />
@@ -534,7 +542,7 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
 
                       <ToggleSwitch
                         checked={server.enabled}
-                        ariaLabel={`${server.name} enabled`}
+                        ariaLabel={t('toggleEnabled', { name: server.name })}
                         onChange={(enabled) => void handleToggleEnabled(server, enabled)}
                       />
 

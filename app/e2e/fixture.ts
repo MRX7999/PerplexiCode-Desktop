@@ -9,6 +9,8 @@ import { scenarios, startMockOpenAI } from '../../tests/support/mock-openai.mjs'
 type Desktop = {
   call: RpcClient['call'];
   workspace: string;
+  providerUrl: string;
+  firstRun: () => Promise<void>;
   open: () => Promise<void>;
 };
 
@@ -58,9 +60,15 @@ export const test = base.extend<Options & { desktop: Desktop }>({
         });
         await provide({
           call, workspace,
+          providerUrl: mock.url,
+          async firstRun() {
+            await call('settings.update', { patch: { ui: { autoTitle: false } } });
+            await page.goto('/?ws=' + encodeURIComponent(String(server.url)));
+          },
           async open() {
             const settings = await call('settings.update', { patch: {
               provider: 'openai',
+              ui: { autoTitle: false },
               openai: { baseUrl: mock.url, model: 'fixture' },
               agent: { fullAuto: false, autoApprove: { write: false, execute: false } },
             } });

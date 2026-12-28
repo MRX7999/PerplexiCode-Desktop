@@ -29,6 +29,7 @@ Controls theme, language, desktop integration, and editor/composer ergonomics.
 | `launchAtLogin` | `boolean` | Yes | — |
 | `closeToTray` | `boolean` | Yes | — |
 | `notifications` | `boolean` | Yes | — |
+| `autoTitle` | `boolean` | Yes | Name a session with one short model request after its first answer. |
 | `sendOnEnter` | `boolean` | Yes | Send with Enter (true) or with Cmd/Ctrl+Enter (false). |
 | `fontSize` | `number` | Yes | — |
 | `showReasoning` | `boolean` | Yes | — |

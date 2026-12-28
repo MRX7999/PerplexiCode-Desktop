@@ -17,6 +17,14 @@
 
 ---
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/code-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/public/screenshots/code-light.png" />
+    <img src="docs/public/screenshots/code-dark.png" alt="Пространство Code в PerplexiCode Desktop с inline-diff и деревом файлов репозитория" width="100%" />
+  </picture>
+</p>
+
 PerplexiCode Desktop объединяет три рабочих пространства — **Chat** (диалоги с веб-поиском и песочницей артефактов), **Cowork** (задачи в выбранной папке со списком дел и подзадачами) и **Code** (сессии в git-репозиториях с inline-diff, контрольными точками и изолированными worktrees) — поверх вашей подписки Perplexity или любой локальной OpenAI-совместимой модели (Ollama, LM Studio, vLLM). Построено на **Tauri 2** (Rust + системный WebView), **React 19** и встроенном сайдкаре **Node.js 24.24.0** с побайтовой копией ядра PerplexiCode Kilo v4.6.0.
 
 ## Основные возможности

@@ -69,7 +69,8 @@ export type SessionEventName =
   | 'session.messageRemoved'
   | 'session.status'
   | 'session.todos'
-  | 'session.subtasks';
+  | 'session.subtasks'
+  | 'session.checkpoints';
 
 export const SESSION_EVENTS: SessionEventName[] = [
   'session.updated',
@@ -79,6 +80,7 @@ export const SESSION_EVENTS: SessionEventName[] = [
   'session.status',
   'session.todos',
   'session.subtasks',
+  'session.checkpoints',
 ];
 
 const EMPTY_LIST: MessageList = { ids: [], byId: {} };
@@ -203,6 +205,11 @@ export const useSessions = create<SessionsState>((set, get) => {
               },
             });
           }
+          return;
+        }
+        case 'session.checkpoints': {
+          const { sessionId, checkpoints } = data as RpcEvents['session.checkpoints'];
+          patchView(sessionId, (view) => ({ ...view, checkpoints }));
           return;
         }
         case 'session.todos': {

@@ -76,6 +76,7 @@ export function mockSettings(language: 'en' | 'ru', theme: 'dark' | 'light' | 's
       fontSize: 14,
       showReasoning: true,
       reducedTransparency: false,
+      autoTitle: true,
     },
     agent: { ...agentDefaults, language },
     defaults: {

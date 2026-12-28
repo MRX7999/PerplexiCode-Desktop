@@ -13,7 +13,7 @@ export const onboardingStrings = defineStrings('onboarding', {
     connectTitle: 'Connect a model provider',
     connectBody: 'Credentials stay on this computer, in the system keychain.',
     signInTitle: 'Sign in to Perplexity',
-    signInBody: 'Opens a separate, isolated window. Recommended.',
+    signInBody: 'Opens a separate, isolated window.',
     signInButton: 'Sign in',
     signInWaiting: 'Finish signing in in the window that opened…',
     signInDesktopOnly: 'Available in the desktop app.',
@@ -64,6 +64,7 @@ export const onboardingStrings = defineStrings('onboarding', {
     skip: 'Skip for now',
     close: 'Close setup',
     or: 'or',
+    recommended: 'Recommended',
   },
   ru: {
     stepOf: 'Шаг {n} из {total}',
@@ -77,7 +78,7 @@ export const onboardingStrings = defineStrings('onboarding', {
     connectTitle: 'Подключите поставщика моделей',
     connectBody: 'Учётные данные остаются на этом компьютере, в системной связке ключей.',
     signInTitle: 'Войти в Perplexity',
-    signInBody: 'Откроется отдельное изолированное окно. Рекомендуется.',
+    signInBody: 'Откроется отдельное изолированное окно.',
     signInButton: 'Войти',
     signInWaiting: 'Завершите вход в открывшемся окне…',
     signInDesktopOnly: 'Доступно в настольном приложении.',
@@ -128,5 +129,6 @@ export const onboardingStrings = defineStrings('onboarding', {
     skip: 'Пропустить',
     close: 'Закрыть настройку',
     or: 'или',
+    recommended: 'Рекомендуется',
   },
 });

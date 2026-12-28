@@ -17,6 +17,14 @@
 
 ---
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/code-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/public/screenshots/code-light.png" />
+    <img src="docs/public/screenshots/code-dark.png" alt="PerplexiCode Desktop Code workspace with inline diff approval and repository file tree" width="100%" />
+  </picture>
+</p>
+
 PerplexiCode Desktop brings a three-workspace desktop experience — **Chat** (folderless conversations with live web search and sandboxed artifacts), **Cowork** (folder-scoped tasks with live todo progress and subtasks), and **Code** (repository sessions with inline diffs, checkpoints, and isolated git worktrees) — to your Perplexity subscription or any OpenAI-compatible local model (Ollama, LM Studio, vLLM). Built with **Tauri 2** (Rust + system WebView), **React 19**, and a bundled **Node.js 24.24.0** sidecar running the byte-identical PerplexiCode Kilo v4.6.0 core.
 
 ## Feature Highlights

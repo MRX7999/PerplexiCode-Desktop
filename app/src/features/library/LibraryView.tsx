@@ -397,9 +397,35 @@ export function LibraryView({ cwd, section }: LibraryViewProps) {
                       {item.details.title || item.name}
                     </span>
                     <code className="font-mono text-[11px] text-[var(--pc-text-muted)]">{item.name}</code>
-                    <StatusBadge tone="neutral">{item.scope}</StatusBadge>
+                    <StatusBadge tone="neutral">
+                      {item.scope === 'builtin'
+                        ? t('scopeBuiltin')
+                        : item.scope === 'user'
+                          ? t('scopeUser')
+                          : item.scope === 'project'
+                            ? t('scopeProject')
+                            : item.scope}
+                    </StatusBadge>
                     {item.installed && <StatusBadge tone="success">{t('installedBadge')}</StatusBadge>}
-                    {item.details.mode && <StatusBadge tone="accent">{item.details.mode}</StatusBadge>}
+                    {item.details.mode && (
+                      <StatusBadge tone="accent">
+                        {item.details.mode === 'code'
+                          ? t('mode.code')
+                          : item.details.mode === 'review'
+                            ? t('mode.review')
+                            : item.details.mode === 'debug'
+                              ? t('mode.debug')
+                              : item.details.mode === 'plan'
+                                ? t('mode.plan')
+                                : item.details.mode === 'ask'
+                                  ? t('mode.ask')
+                                  : item.details.mode === 'chat'
+                                    ? t('mode.chat')
+                                    : item.details.mode === 'cowork'
+                                      ? t('mode.cowork')
+                                      : item.details.mode}
+                      </StatusBadge>
+                    )}
                     {item.details.agent && <StatusBadge tone="info">@{item.details.agent}</StatusBadge>}
                   </div>
                   <p className="mt-1 text-xs leading-relaxed text-[var(--pc-text-secondary)]">{item.description}</p>
@@ -792,7 +818,13 @@ export function LibraryView({ cwd, section }: LibraryViewProps) {
                                   : 'info'
                             }
                           >
-                            {f.severity}
+                            {f.severity === 'high'
+                              ? t('severity.high')
+                              : f.severity === 'medium'
+                                ? t('severity.medium')
+                                : f.severity === 'info'
+                                  ? t('severity.info')
+                                  : t('severity.low')}
                           </StatusBadge>
                         </td>
                         <td className="px-3 py-2 font-mono text-[var(--pc-text-primary)]">{f.rule}</td>

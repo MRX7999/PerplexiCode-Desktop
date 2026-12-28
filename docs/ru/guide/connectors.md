@@ -2,6 +2,11 @@
 
 PerplexiCode Desktop поддерживает **Model Context Protocol (MCP)** через реестр `McpRegistry` из вендорного ядра (`core/upstream/src/core/mcp.ts`). Подключайте **stdio**, **HTTP** и **SSE**-серверы, чтобы дать агенту доступ к внешним инструментам, ресурсам и промптам.
 
+<div class="pc-shot-frame">
+  <img class="pc-img-dark" src="/screenshots/connectors-dark.png" alt="Раздел Коннекторы (MCP) в PerplexiCode Desktop (тёмная тема)" />
+  <img class="pc-img-light" src="/screenshots/connectors-light.png" alt="Раздел Коннекторы (MCP) в PerplexiCode Desktop (светлая тема)" />
+</div>
+
 ## Встроенный каталог и пользовательские серверы
 
 Откройте **Коннекторы** в боковой панели (или **Настройки → Коннекторы**):

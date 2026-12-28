@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Layers, RefreshCw, Sparkles } from 'lucide-react';
 import type { ContextItem, ContextReport } from '@pcd/protocol';
 import { rpc } from '@/lib/rpc';
-import { useSessionSummary } from '@/stores/sessions';
+import { useSessionStatus } from '@/stores/sessions';
 import { toast } from '@/stores/toasts';
 import { workbenchStrings } from './strings';
 
@@ -20,7 +20,7 @@ function formatChars(count: number): string {
 
 export function ContextTab({ sessionId }: ContextTabProps) {
   const t = workbenchStrings.useT();
-  const sessionStatus = useSessionSummary(sessionId)?.status;
+  const sessionStatus = useSessionStatus(sessionId)?.state;
 
   const [report, setReport] = useState<ContextReport | null>(null);
   const [loading, setLoading] = useState(false);

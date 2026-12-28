@@ -3,6 +3,23 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from './fixture';
 
+test('@smoke onboarding configures the local endpoint and streams a first chat', async ({ desktop, page }) => {
+  await desktop.firstRun();
+  await page.getByTestId('onboarding-start').click();
+  await page.getByTestId('onboarding-openai-open').click();
+  await page.getByTestId('onboarding-openai-url').fill(desktop.providerUrl);
+  await page.getByTestId('onboarding-openai-submit').click();
+  await page.getByTestId('onboarding-openai-use').click();
+  await expect(page.getByTestId('onboarding')).toHaveAttribute('data-step', 'folder');
+  await page.getByTestId('onboarding-next').click();
+  await page.getByTestId('onboarding-finish').click();
+  const settings = await desktop.call('settings.get', {});
+  expect(settings).toMatchObject({ provider: 'openai', openai: { baseUrl: desktop.providerUrl, model: 'fixture' } });
+  await page.getByTestId('composer-input').fill('My first offline chat');
+  await page.getByTestId('composer-send').click();
+  await expect(page.getByTestId('msg-text')).toContainText('Hello from the offline fixture.');
+});
+
 test('@smoke keyboard-only chat sends a prompt and receives a real answer', async ({ desktop, page }) => {
   await desktop.open();
   const input = page.getByTestId('composer-input');

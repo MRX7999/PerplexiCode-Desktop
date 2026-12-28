@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 import { Sidebar } from '@/features/sidebar/Sidebar';
 import { RIGHT_MAX, RIGHT_MIN, SIDEBAR_MAX, SIDEBAR_MIN, rightPanelFor, useApp, useSessionSummary, useUi, type RightPanelView, type Tab } from '@/stores';
 import { KeychainBanner, OfflineScreen, UpdateBanner } from './Banners';
-import { useGlobalShortcuts, useHashRoute, useNativeEvents, useSessionNotifications } from './hooks';
+import { useFirstReady, useGlobalShortcuts, useHashRoute, useNativeEvents, useSessionNotifications } from './hooks';
 import { Resizer } from './Resizer';
 import { ArtifactsPanel, ConnectorsView, CoworkPanel, LibraryView, SettingsView, WorkbenchPanel, hasFeature } from './slots';
 import { shellStrings } from './strings';
@@ -21,6 +21,14 @@ function local(path: string, name: string): ComponentType | null {
 
 const Onboarding = local('../onboarding/Onboarding.tsx', 'Onboarding');
 const CommandPalette = local('../palette/CommandPalette.tsx', 'CommandPalette');
+
+function onboardedFlag(): boolean {
+  try {
+    return localStorage.getItem('pcd.onboarded.v1') === '1';
+  } catch {
+    return false;
+  }
+}
 
 const PANEL_FEATURE: Record<RightPanelView, string> = { workbench: 'workbench', artifacts: 'artifacts', cowork: 'cowork' };
 
@@ -133,6 +141,7 @@ export function Shell() {
   useGlobalShortcuts();
   useNativeEvents();
   useSessionNotifications();
+  useFirstReady(() => Onboarding !== null && !onboardedFlag());
 
   const connection = useApp((s) => s.connection);
   const everReady = useApp((s) => s.info !== undefined);

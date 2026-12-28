@@ -1,0 +1,1728 @@
+{
+ "plain": {
+  "summary": {
+   "id": "ca3b3ca6-4641-41db-8391-c7bd8f7c6a67",
+   "kind": "chat",
+   "title": "Please process the fixture.",
+   "cwd": "/workspace",
+   "mode": "ask",
+   "selection": {
+    "baseModelId": "turbo",
+    "thinking": false,
+    "webSearch": true
+   },
+   "permissionMode": "default",
+   "fullAuto": false,
+   "worktree": false,
+   "state": "idle",
+   "pinned": false,
+   "archived": false,
+   "createdAt": 1798453677337,
+   "updatedAt": 1798453677385,
+   "requestCount": 1,
+   "preview": "Hello from the offline fixture.",
+   "live": true
+  },
+  "messages": [
+   {
+    "id": "mmy74vup22mqmf",
+    "ts": 1798453677350,
+    "type": "user",
+    "text": "Please process the fixture.",
+    "images": []
+   },
+   {
+    "id": "mmy74vup83wt36",
+    "ts": 1798453677356,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {
+     "account": "127.0.0.1:4010",
+     "model": "fixture",
+     "citations": [],
+     "promptChars": 11383,
+     "followUp": false,
+     "durationMs": 11,
+     "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+    }
+   },
+   {
+    "id": "mmy74vupp5drjb",
+    "ts": 1798453677373,
+    "type": "text",
+    "text": "Hello from the offline fixture.",
+    "meta": {
+     "citations": []
+    }
+   }
+  ],
+  "subtaskMessages": {},
+  "subtasks": [],
+  "todos": [],
+  "status": {
+   "state": "idle",
+   "requestCount": 1,
+   "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+  },
+  "checkpoints": [],
+  "context": {
+   "usedChars": 11383,
+   "maxChars": 38500
+  }
+ },
+ "long": {
+  "summary": {
+   "id": "fc334e09-5a73-4a0f-bc1f-291ff512f304",
+   "kind": "chat",
+   "title": "Please process the fixture.",
+   "cwd": "/workspace",
+   "mode": "ask",
+   "selection": {
+    "baseModelId": "turbo",
+    "thinking": false,
+    "webSearch": true
+   },
+   "permissionMode": "default",
+   "fullAuto": false,
+   "worktree": false,
+   "state": "idle",
+   "pinned": false,
+   "archived": false,
+   "createdAt": 1798453677583,
+   "updatedAt": 1798453679871,
+   "requestCount": 1,
+   "preview": "## Streaming example **Offline** Markdown with Unicode: Привет, мир! ```typescript const square = (x: number) => x * x; ``` 1. The square of 0 is `0`. 2. The sq",
+   "live": true
+  },
+  "messages": [
+   {
+    "id": "mmy74vuvy2c9ez",
+    "ts": 1798453677598,
+    "type": "user",
+    "text": "Please process the fixture.",
+    "images": []
+   },
+   {
+    "id": "mmy74vuw437h4e",
+    "ts": 1798453677604,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {
+     "account": "127.0.0.1:4010",
+     "model": "fixture",
+     "citations": [],
+     "promptChars": 11383,
+     "followUp": false,
+     "durationMs": 2236,
+     "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+    }
+   },
+   {
+    "id": "mmy74vwmi62i1w",
+    "ts": 1798453679850,
+    "type": "reasoning",
+    "text": "Inspect the example before summarizing it."
+   },
+   {
+    "id": "mmy74vwmi71xyc",
+    "ts": 1798453679850,
+    "type": "text",
+    "text": "## Streaming example\n\n**Offline** Markdown with Unicode: Привет, мир!\n\n```typescript\nconst square = (x: number) => x * x;\n```\n\n1. The square of 0 is `0`.\n2. The square of 1 is `1`.\n3. The square of 2 is `4`.\n4. The square of 3 is `9`.\n5. The square of 4 is `16`.\n6. The square of 5 is `25`.\n7. The square of 6 is `36`.\n8. The square of 7 is `49`.\n9. The square of 8 is `64`.\n10. The square of 9 is `81`.\n11. The square of 10 is `100`.\n12. The square of 11 is `121`.\n13. The square of 12 is `144`.\n14. The square of 13 is `169`.\n15. The square of 14 is `196`.\n16. The square of 15 is `225`.\n17. The square of 16 is `256`.\n18. The square of 17 is `289`.\n19. The square of 18 is `324`.\n20. The square of 19 is `361`.\n21. The square of 20 is `400`.\n22. The square of 21 is `441`.\n23. The square of 22 is `484`.\n24. The square of 23 is `529`.\n25. The square of 24 is `576`.\n26. The square of 25 is `625`.\n27. The square of 26 is `676`.\n28. The square of 27 is `729`.\n29. The square of 28 is `784`.\n30. The square of 29 is `841`.\n31. The square of 30 is `900`.\n32. The square of 31 is `961`.\n\nEnd of stream.",
+    "meta": {
+     "citations": []
+    }
+   }
+  ],
+  "subtaskMessages": {},
+  "subtasks": [],
+  "todos": [],
+  "status": {
+   "state": "idle",
+   "requestCount": 1,
+   "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+  },
+  "checkpoints": [],
+  "context": {
+   "usedChars": 11383,
+   "maxChars": 38500
+  }
+ },
+ "read": {
+  "summary": {
+   "id": "6952f64d-0f36-4ef6-9cae-88c0b8330be9",
+   "kind": "code",
+   "title": "Please process the fixture.",
+   "cwd": "/workspace",
+   "mode": "code",
+   "selection": {
+    "baseModelId": "turbo",
+    "thinking": false
+   },
+   "permissionMode": "default",
+   "fullAuto": false,
+   "worktree": false,
+   "state": "completed",
+   "pinned": false,
+   "archived": false,
+   "createdAt": 1798453680093,
+   "updatedAt": 1798453680189,
+   "requestCount": 2,
+   "preview": "Fixture complete.",
+   "live": true
+  },
+  "messages": [
+   {
+    "id": "mmy74vwu22kh0y",
+    "ts": 1798453680122,
+    "type": "user",
+    "text": "Please process the fixture.",
+    "images": []
+   },
+   {
+    "id": "mmy74vwu936fjw",
+    "ts": 1798453680129,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {
+     "account": "127.0.0.1:4010",
+     "model": "fixture",
+     "citations": [],
+     "promptChars": 14752,
+     "followUp": false,
+     "durationMs": 6,
+     "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+    }
+   },
+   {
+    "id": "mmy74vwup5k21y",
+    "ts": 1798453680145,
+    "type": "tool",
+    "tool": {
+     "name": "read_file",
+     "path": "example.txt",
+     "outsideWorkspace": false,
+     "title": "Read example.txt",
+     "content": "1 | before\n2 | "
+    },
+    "status": "done",
+    "ask": {
+     "kind": "tool",
+     "resolved": true,
+     "autoApproved": true
+    }
+   },
+   {
+    "id": "mmy74vwux6hzyk",
+    "ts": 1798453680153,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {
+     "account": "127.0.0.1:4010",
+     "model": "fixture",
+     "citations": [],
+     "promptChars": 14886,
+     "followUp": false,
+     "durationMs": 1,
+     "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+    }
+   },
+   {
+    "id": "mmy74vwv588fw6",
+    "ts": 1798453680161,
+    "type": "completion",
+    "text": "Fixture complete.",
+    "ask": {
+     "kind": "completion_result",
+     "resolved": true,
+     "response": "yes"
+    }
+   }
+  ],
+  "subtaskMessages": {},
+  "subtasks": [],
+  "todos": [],
+  "status": {
+   "state": "completed",
+   "requestCount": 2,
+   "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+  },
+  "checkpoints": [],
+  "context": {
+   "usedChars": 14886,
+   "maxChars": 38500
+  }
+ },
+ "write_pending": {
+  "summary": {
+   "id": "343b4cad-e5bc-4574-badc-1b61393a9e9f",
+   "kind": "code",
+   "title": "Please process the fixture.",
+   "cwd": "/workspace",
+   "mode": "code",
+   "selection": {
+    "baseModelId": "turbo",
+    "thinking": false
+   },
+   "permissionMode": "default",
+   "fullAuto": false,
+   "worktree": false,
+   "state": "waiting",
+   "pinned": false,
+   "archived": false,
+   "createdAt": 1798453680385,
+   "updatedAt": 1798453680445,
+   "requestCount": 1,
+   "askKind": "tool",
+   "live": true
+  },
+  "messages": [
+   {
+    "id": "mmy74vx282es2e",
+    "ts": 1798453680416,
+    "type": "user",
+    "text": "Please process the fixture.",
+    "images": []
+   },
+   {
+    "id": "mmy74vx2d3ow50",
+    "ts": 1798453680421,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {
+     "account": "127.0.0.1:4010",
+     "model": "fixture",
+     "citations": [],
+     "promptChars": 14752,
+     "followUp": false,
+     "durationMs": 6,
+     "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+    }
+   },
+   {
+    "id": "mmy74vx2v5lezn",
+    "ts": 1798453680439,
+    "type": "tool",
+    "tool": {
+     "name": "write_to_file",
+     "path": "example.txt",
+     "outsideWorkspace": false,
+     "isNewFile": false,
+     "title": "Edit example.txt",
+     "diff": [
+      {
+       "type": "@",
+       "text": "@@ -1,2 +1,2 @@"
+      },
+      {
+       "type": "-",
+       "text": "before"
+      },
+      {
+       "type": "+",
+       "text": "after"
+      },
+      {
+       "type": " ",
+       "text": ""
+      }
+     ],
+     "added": 1,
+     "removed": 1
+    },
+    "status": "pending",
+    "ask": {
+     "kind": "tool",
+     "resolved": false
+    }
+   }
+  ],
+  "subtaskMessages": {},
+  "subtasks": [],
+  "todos": [],
+  "status": {
+   "state": "waiting",
+   "requestCount": 1,
+   "askId": "mmy74vx2v5lezn",
+   "askKind": "tool",
+   "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested",
+   "banner": {
+    "phase": "waiting_approval",
+    "label": "waiting for approval",
+    "reason": "Waiting for approval: Edit example.txt",
+    "rule": "autoApprove.write=false"
+   }
+  },
+  "checkpoints": [],
+  "context": {
+   "usedChars": 14752,
+   "maxChars": 38500
+  }
+ },
+ "write": {
+  "summary": {
+   "id": "343b4cad-e5bc-4574-badc-1b61393a9e9f",
+   "kind": "code",
+   "title": "Please process the fixture.",
+   "cwd": "/workspace",
+   "mode": "code",
+   "selection": {
+    "baseModelId": "turbo",
+    "thinking": false
+   },
+   "permissionMode": "default",
+   "fullAuto": false,
+   "worktree": false,
+   "state": "completed",
+   "pinned": false,
+   "archived": false,
+   "createdAt": 1798453680385,
+   "updatedAt": 1798453680490,
+   "requestCount": 2,
+   "preview": "Fixture complete.",
+   "live": true
+  },
+  "messages": [
+   {
+    "id": "mmy74vx282es2e",
+    "ts": 1798453680416,
+    "type": "user",
+    "text": "Please process the fixture.",
+    "images": []
+   },
+   {
+    "id": "mmy74vx2d3ow50",
+    "ts": 1798453680421,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {
+     "account": "127.0.0.1:4010",
+     "model": "fixture",
+     "citations": [],
+     "promptChars": 14752,
+     "followUp": false,
+     "durationMs": 6,
+     "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+    }
+   },
+   {
+    "id": "mmy74vx2v5lezn",
+    "ts": 1798453680439,
+    "type": "tool",
+    "tool": {
+     "name": "write_to_file",
+     "path": "example.txt",
+     "outsideWorkspace": false,
+     "isNewFile": false,
+     "title": "Edit example.txt",
+     "diff": [
+      {
+       "type": "@",
+       "text": "@@ -1,2 +1,2 @@"
+      },
+      {
+       "type": "-",
+       "text": "before"
+      },
+      {
+       "type": "+",
+       "text": "after"
+      },
+      {
+       "type": " ",
+       "text": ""
+      }
+     ],
+     "added": 1,
+     "removed": 1
+    },
+    "status": "done",
+    "ask": {
+     "kind": "tool",
+     "resolved": true,
+     "response": "yes"
+    }
+   },
+   {
+    "id": "mmy74vx336vooo",
+    "ts": 1798453680447,
+    "type": "checkpoint",
+    "checkpoint": {
+     "seq": 1
+    },
+    "text": "example.txt"
+   },
+   {
+    "id": "mmy74vx3a7ow0v",
+    "ts": 1798453680454,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {
+     "account": "127.0.0.1:4010",
+     "model": "fixture",
+     "citations": [],
+     "promptChars": 14993,
+     "followUp": false,
+     "durationMs": 1,
+     "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+    }
+   },
+   {
+    "id": "mmy74vx3j98vf2",
+    "ts": 1798453680463,
+    "type": "completion",
+    "text": "Fixture complete.",
+    "ask": {
+     "kind": "completion_result",
+     "resolved": true,
+     "response": "yes"
+    }
+   }
+  ],
+  "subtaskMessages": {},
+  "subtasks": [],
+  "todos": [],
+  "status": {
+   "state": "completed",
+   "requestCount": 2,
+   "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+  },
+  "checkpoints": [
+   {
+    "seq": 1,
+    "path": "example.txt",
+    "ts": 1798453680446,
+    "created": false
+   }
+  ],
+  "context": {
+   "usedChars": 14993,
+   "maxChars": 38500
+  }
+ },
+ "diff": {
+  "summary": {
+   "id": "427d4762-abeb-45f9-ad6e-77d154d00547",
+   "kind": "code",
+   "title": "Please process the fixture.",
+   "cwd": "/workspace",
+   "mode": "code",
+   "selection": {
+    "baseModelId": "turbo",
+    "thinking": false
+   },
+   "permissionMode": "default",
+   "fullAuto": false,
+   "worktree": false,
+   "state": "completed",
+   "pinned": false,
+   "archived": false,
+   "createdAt": 1798453680689,
+   "updatedAt": 1798453680808,
+   "requestCount": 3,
+   "preview": "Fixture complete.",
+   "live": true
+  },
+  "messages": [
+   {
+    "id": "mmy74vxam2flsu",
+    "ts": 1798453680718,
+    "type": "user",
+    "text": "Please process the fixture.",
+    "images": []
+   },
+   {
+    "id": "mmy74vxas3e3lw",
+    "ts": 1798453680724,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {
+     "account": "127.0.0.1:4010",
+     "model": "fixture",
+     "citations": [],
+     "promptChars": 14752,
+     "followUp": false,
+     "durationMs": 6,
+     "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+    }
+   },
+   {
+    "id": "mmy74vxb85hhyp",
+    "ts": 1798453680740,
+    "type": "tool",
+    "tool": {
+     "name": "read_file",
+     "path": "example.txt",
+     "outsideWorkspace": false,
+     "title": "Read example.txt",
+     "content": "1 | before\n2 | "
+    },
+    "status": "done",
+    "ask": {
+     "kind": "tool",
+     "resolved": true,
+     "autoApproved": true
+    }
+   },
+   {
+    "id": "mmy74vxbg63cgc",
+    "ts": 1798453680748,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {
+     "account": "127.0.0.1:4010",
+     "model": "fixture",
+     "citations": [],
+     "promptChars": 14886,
+     "followUp": false,
+     "durationMs": 1,
+     "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+    }
+   },
+   {
+    "id": "mmy74vxbq8vv1a",
+    "ts": 1798453680758,
+    "type": "tool",
+    "tool": {
+     "name": "apply_diff",
+     "path": "example.txt",
+     "outsideWorkspace": false,
+     "isNewFile": false,
+     "title": "Edit example.txt",
+     "diff": [
+      {
+       "type": "@",
+       "text": "@@ -1,2 +1,2 @@"
+      },
+      {
+       "type": "-",
+       "text": "before"
+      },
+      {
+       "type": "+",
+       "text": "after"
+      },
+      {
+       "type": " ",
+       "text": ""
+      }
+     ],
+     "added": 1,
+     "removed": 1
+    },
+    "status": "done",
+    "ask": {
+     "kind": "tool",
+     "resolved": true,
+     "response": "yes"
+    }
+   },
+   {
+    "id": "mmy74vxbx9ptvv",
+    "ts": 1798453680765,
+    "type": "checkpoint",
+    "checkpoint": {
+     "seq": 1
+    },
+    "text": "example.txt"
+   },
+   {
+    "id": "mmy74vxc4aqyeh",
+    "ts": 1798453680772,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {
+     "account": "127.0.0.1:4010",
+     "model": "fixture",
+     "citations": [],
+     "promptChars": 15134,
+     "followUp": false,
+     "durationMs": 2,
+     "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+    }
+   },
+   {
+    "id": "mmy74vxcdc48s0",
+    "ts": 1798453680781,
+    "type": "completion",
+    "text": "Fixture complete.",
+    "ask": {
+     "kind": "completion_result",
+     "resolved": true,
+     "response": "yes"
+    }
+   }
+  ],
+  "subtaskMessages": {},
+  "subtasks": [],
+  "todos": [],
+  "status": {
+   "state": "completed",
+   "requestCount": 3,
+   "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+  },
+  "checkpoints": [
+   {
+    "seq": 1,
+    "path": "example.txt",
+    "ts": 1798453680764,
+    "created": false
+   }
+  ],
+  "context": {
+   "usedChars": 15134,
+   "maxChars": 38500
+  }
+ },
+ "deny": {
+  "summary": {
+   "id": "93ad5a6e-427c-40e3-9b06-12762dd8aef8",
+   "kind": "code",
+   "title": "Please process the fixture.",
+   "cwd": "/workspace",
+   "mode": "code",
+   "selection": {
+    "baseModelId": "turbo",
+    "thinking": false
+   },
+   "permissionMode": "default",
+   "fullAuto": false,
+   "worktree": false,
+   "state": "completed",
+   "pinned": false,
+   "archived": false,
+   "createdAt": 1798453681006,
+   "updatedAt": 1798453681107,
+   "requestCount": 2,
+   "preview": "Fixture complete.",
+   "live": true
+  },
+  "messages": [
+   {
+    "id": "mmy74vxjg2w4zn",
+    "ts": 1798453681036,
+    "type": "user",
+    "text": "Please process the fixture.",
+    "images": []
+   },
+   {
+    "id": "mmy74vxjm306ge",
+    "ts": 1798453681042,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {
+     "account": "127.0.0.1:4010",
+     "model": "fixture",
+     "citations": [],
+     "promptChars": 14752,
+     "followUp": false,
+     "durationMs": 6,
+     "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+    }
+   },
+   {
+    "id": "mmy74vxk2582f3",
+    "ts": 1798453681058,
+    "type": "tool",
+    "tool": {
+     "name": "write_to_file",
+     "path": "example.txt",
+     "outsideWorkspace": false,
+     "isNewFile": false,
+     "title": "Edit example.txt",
+     "diff": [
+      {
+       "type": "@",
+       "text": "@@ -1,2 +1,2 @@"
+      },
+      {
+       "type": "-",
+       "text": "before"
+      },
+      {
+       "type": "+",
+       "text": "after"
+      },
+      {
+       "type": " ",
+       "text": ""
+      }
+     ],
+     "added": 1,
+     "removed": 1
+    },
+    "status": "rejected",
+    "ask": {
+     "kind": "tool",
+     "resolved": true,
+     "response": "no"
+    }
+   },
+   {
+    "id": "mmy74vxkf6k68e",
+    "ts": 1798453681071,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {
+     "account": "127.0.0.1:4010",
+     "model": "fixture",
+     "citations": [],
+     "promptChars": 14965,
+     "followUp": false,
+     "durationMs": 1,
+     "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+    }
+   },
+   {
+    "id": "mmy74vxkn87vo9",
+    "ts": 1798453681079,
+    "type": "completion",
+    "text": "Fixture complete.",
+    "ask": {
+     "kind": "completion_result",
+     "resolved": true,
+     "response": "yes"
+    }
+   }
+  ],
+  "subtaskMessages": {},
+  "subtasks": [],
+  "todos": [],
+  "status": {
+   "state": "completed",
+   "requestCount": 2,
+   "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+  },
+  "checkpoints": [],
+  "context": {
+   "usedChars": 14965,
+   "maxChars": 38500
+  }
+ },
+ "command_pending": {
+  "summary": {
+   "id": "28573d75-12c0-436d-80cc-e81f73cb3fe4",
+   "kind": "code",
+   "title": "Please process the fixture.",
+   "cwd": "/workspace",
+   "mode": "code",
+   "selection": {
+    "baseModelId": "turbo",
+    "thinking": false
+   },
+   "permissionMode": "default",
+   "fullAuto": false,
+   "worktree": false,
+   "state": "waiting",
+   "pinned": false,
+   "archived": false,
+   "createdAt": 1798453681301,
+   "updatedAt": 1798453681357,
+   "requestCount": 1,
+   "askKind": "command",
+   "live": true
+  },
+  "messages": [
+   {
+    "id": "mmy74vxrm2kgjc",
+    "ts": 1798453681330,
+    "type": "user",
+    "text": "Please process the fixture.",
+    "images": []
+   },
+   {
+    "id": "mmy74vxrs3nxhx",
+    "ts": 1798453681336,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {
+     "account": "127.0.0.1:4010",
+     "model": "fixture",
+     "citations": [],
+     "promptChars": 14752,
+     "followUp": false,
+     "durationMs": 6,
+     "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+    }
+   },
+   {
+    "id": "mmy74vxs75ygq4",
+    "ts": 1798453681351,
+    "type": "command",
+    "command": {
+     "command": "echo fixture-output"
+    },
+    "status": "pending",
+    "ask": {
+     "kind": "command",
+     "resolved": false
+    }
+   }
+  ],
+  "subtaskMessages": {},
+  "subtasks": [],
+  "todos": [],
+  "status": {
+   "state": "waiting",
+   "requestCount": 1,
+   "askId": "mmy74vxs75ygq4",
+   "askKind": "command",
+   "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested",
+   "banner": {
+    "phase": "waiting_approval",
+    "label": "waiting for approval",
+    "reason": "Running this command requires approval: echo fixture-output",
+    "rule": "autoApprove.execute=false"
+   }
+  },
+  "checkpoints": [],
+  "context": {
+   "usedChars": 14752,
+   "maxChars": 38500
+  }
+ },
+ "command": {
+  "summary": {
+   "id": "28573d75-12c0-436d-80cc-e81f73cb3fe4",
+   "kind": "code",
+   "title": "Please process the fixture.",
+   "cwd": "/workspace",
+   "mode": "code",
+   "selection": {
+    "baseModelId": "turbo",
+    "thinking": false
+   },
+   "permissionMode": "default",
+   "fullAuto": false,
+   "worktree": false,
+   "state": "completed",
+   "pinned": false,
+   "archived": false,
+   "createdAt": 1798453681301,
+   "updatedAt": 1798453681415,
+   "requestCount": 2,
+   "preview": "Fixture complete.",
+   "live": true
+  },
+  "messages": [
+   {
+    "id": "mmy74vxrm2kgjc",
+    "ts": 1798453681330,
+    "type": "user",
+    "text": "Please process the fixture.",
+    "images": []
+   },
+   {
+    "id": "mmy74vxrs3nxhx",
+    "ts": 1798453681336,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {
+     "account": "127.0.0.1:4010",
+     "model": "fixture",
+     "citations": [],
+     "promptChars": 14752,
+     "followUp": false,
+     "durationMs": 6,
+     "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+    }
+   },
+   {
+    "id": "mmy74vxs75ygq4",
+    "ts": 1798453681351,
+    "type": "command",
+    "command": {
+     "command": "echo fixture-output",
+     "running": false,
+     "output": "fixture-output\n",
+     "exitCode": 0
+    },
+    "status": "done",
+    "ask": {
+     "kind": "command",
+     "resolved": true,
+     "response": "yes"
+    }
+   },
+   {
+    "id": "mmy74vxt06cix9",
+    "ts": 1798453681380,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {
+     "account": "127.0.0.1:4010",
+     "model": "fixture",
+     "citations": [],
+     "promptChars": 14970,
+     "followUp": false,
+     "durationMs": 1,
+     "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+    }
+   },
+   {
+    "id": "mmy74vxt78979b",
+    "ts": 1798453681387,
+    "type": "completion",
+    "text": "Fixture complete.",
+    "ask": {
+     "kind": "completion_result",
+     "resolved": true,
+     "response": "yes"
+    }
+   }
+  ],
+  "subtaskMessages": {},
+  "subtasks": [],
+  "todos": [],
+  "status": {
+   "state": "completed",
+   "requestCount": 2,
+   "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+  },
+  "checkpoints": [],
+  "context": {
+   "usedChars": 14970,
+   "maxChars": 38500
+  }
+ },
+ "followup_pending": {
+  "summary": {
+   "id": "82c4efe4-0266-4d9a-b35e-a26b3fd149c8",
+   "kind": "code",
+   "title": "Please process the fixture.",
+   "cwd": "/workspace",
+   "mode": "code",
+   "selection": {
+    "baseModelId": "turbo",
+    "thinking": false
+   },
+   "permissionMode": "default",
+   "fullAuto": false,
+   "worktree": false,
+   "state": "waiting",
+   "pinned": false,
+   "archived": false,
+   "createdAt": 1798453681607,
+   "updatedAt": 1798453681664,
+   "requestCount": 1,
+   "askKind": "followup",
+   "live": true
+  },
+  "messages": [
+   {
+    "id": "mmy74vy052qyta",
+    "ts": 1798453681637,
+    "type": "user",
+    "text": "Please process the fixture.",
+    "images": []
+   },
+   {
+    "id": "mmy74vy0c3hkdq",
+    "ts": 1798453681644,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {
+     "account": "127.0.0.1:4010",
+     "model": "fixture",
+     "citations": [],
+     "promptChars": 14752,
+     "followUp": false,
+     "durationMs": 6,
+     "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+    }
+   },
+   {
+    "id": "mmy74vy0q46x1p",
+    "ts": 1798453681658,
+    "type": "followup",
+    "text": "Which color?",
+    "suggestions": [
+     {
+      "text": "Blue"
+     },
+     {
+      "text": "Green"
+     }
+    ],
+    "ask": {
+     "kind": "followup",
+     "resolved": false
+    }
+   }
+  ],
+  "subtaskMessages": {},
+  "subtasks": [],
+  "todos": [],
+  "status": {
+   "state": "waiting",
+   "requestCount": 1,
+   "askId": "mmy74vy0q46x1p",
+   "askKind": "followup",
+   "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested",
+   "banner": {
+    "phase": "needs_attention",
+    "label": "needs attention",
+    "reason": "Which color?",
+    "rule": "ask_followup_question"
+   }
+  },
+  "checkpoints": [],
+  "context": {
+   "usedChars": 14752,
+   "maxChars": 38500
+  }
+ },
+ "followup": {
+  "summary": {
+   "id": "82c4efe4-0266-4d9a-b35e-a26b3fd149c8",
+   "kind": "code",
+   "title": "Please process the fixture.",
+   "cwd": "/workspace",
+   "mode": "code",
+   "selection": {
+    "baseModelId": "turbo",
+    "thinking": false
+   },
+   "permissionMode": "default",
+   "fullAuto": false,
+   "worktree": false,
+   "state": "completed",
+   "pinned": false,
+   "archived": false,
+   "createdAt": 1798453681607,
+   "updatedAt": 1798453681707,
+   "requestCount": 2,
+   "preview": "Fixture complete.",
+   "live": true
+  },
+  "messages": [
+   {
+    "id": "mmy74vy052qyta",
+    "ts": 1798453681637,
+    "type": "user",
+    "text": "Please process the fixture.",
+    "images": []
+   },
+   {
+    "id": "mmy74vy0c3hkdq",
+    "ts": 1798453681644,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {
+     "account": "127.0.0.1:4010",
+     "model": "fixture",
+     "citations": [],
+     "promptChars": 14752,
+     "followUp": false,
+     "durationMs": 6,
+     "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+    }
+   },
+   {
+    "id": "mmy74vy0q46x1p",
+    "ts": 1798453681658,
+    "type": "followup",
+    "text": "Which color?",
+    "suggestions": [
+     {
+      "text": "Blue"
+     },
+     {
+      "text": "Green"
+     }
+    ],
+    "ask": {
+     "kind": "followup",
+     "resolved": true,
+     "response": "message"
+    }
+   },
+   {
+    "id": "mmy74vy0w5sptg",
+    "ts": 1798453681664,
+    "type": "user",
+    "text": "Blue"
+   },
+   {
+    "id": "mmy74vy126teyk",
+    "ts": 1798453681670,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {
+     "account": "127.0.0.1:4010",
+     "model": "fixture",
+     "citations": [],
+     "promptChars": 15223,
+     "followUp": false,
+     "durationMs": 2,
+     "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+    }
+   },
+   {
+    "id": "mmy74vy1c8o3gw",
+    "ts": 1798453681680,
+    "type": "completion",
+    "text": "Fixture complete.",
+    "ask": {
+     "kind": "completion_result",
+     "resolved": true,
+     "response": "yes"
+    }
+   }
+  ],
+  "subtaskMessages": {},
+  "subtasks": [],
+  "todos": [],
+  "status": {
+   "state": "completed",
+   "requestCount": 2,
+   "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+  },
+  "checkpoints": [],
+  "context": {
+   "usedChars": 15223,
+   "maxChars": 38500
+  }
+ },
+ "todo": {
+  "summary": {
+   "id": "b14a9b6c-4198-4a20-8846-292a569de1b4",
+   "kind": "code",
+   "title": "Please process the fixture.",
+   "cwd": "/workspace",
+   "mode": "code",
+   "selection": {
+    "baseModelId": "turbo",
+    "thinking": false
+   },
+   "permissionMode": "default",
+   "fullAuto": false,
+   "worktree": false,
+   "state": "completed",
+   "pinned": false,
+   "archived": false,
+   "createdAt": 1798453681904,
+   "updatedAt": 1798453681997,
+   "requestCount": 2,
+   "preview": "Fixture complete.",
+   "live": true
+  },
+  "messages": [
+   {
+    "id": "mmy74vy8f2lcp9",
+    "ts": 1798453681935,
+    "type": "user",
+    "text": "Please process the fixture.",
+    "images": []
+   },
+   {
+    "id": "mmy74vy8l3oops",
+    "ts": 1798453681941,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {
+     "account": "127.0.0.1:4010",
+     "model": "fixture",
+     "citations": [],
+     "promptChars": 14752,
+     "followUp": false,
+     "durationMs": 6,
+     "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+    }
+   },
+   {
+    "id": "mmy74vy8z526h5",
+    "ts": 1798453681955,
+    "type": "tool",
+    "tool": {
+     "name": "update_todo_list",
+     "title": "Updated todo list",
+     "content": "[x] Plan\n[-] Test\n[ ] Report"
+    },
+    "status": "done"
+   },
+   {
+    "id": "mmy74vy966oyey",
+    "ts": 1798453681962,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {
+     "account": "127.0.0.1:4010",
+     "model": "fixture",
+     "citations": [],
+     "promptChars": 14925,
+     "followUp": false,
+     "durationMs": 1,
+     "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+    }
+   },
+   {
+    "id": "mmy74vy9f8xd6g",
+    "ts": 1798453681971,
+    "type": "completion",
+    "text": "Fixture complete.",
+    "ask": {
+     "kind": "completion_result",
+     "resolved": true,
+     "response": "yes"
+    }
+   }
+  ],
+  "subtaskMessages": {},
+  "subtasks": [],
+  "todos": [
+   {
+    "text": "Plan",
+    "status": "completed"
+   },
+   {
+    "text": "Test",
+    "status": "in_progress"
+   },
+   {
+    "text": "Report",
+    "status": "pending"
+   }
+  ],
+  "status": {
+   "state": "completed",
+   "requestCount": 2,
+   "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+  },
+  "checkpoints": [],
+  "context": {
+   "usedChars": 14925,
+   "maxChars": 38500
+  }
+ },
+ "retry_pending": {
+  "summary": {
+   "id": "48c4b2c3-9f87-4ec1-badf-48c977465aa1",
+   "kind": "code",
+   "title": "Please process the fixture.",
+   "cwd": "/workspace",
+   "mode": "code",
+   "selection": {
+    "baseModelId": "turbo",
+    "thinking": false
+   },
+   "permissionMode": "default",
+   "fullAuto": false,
+   "worktree": false,
+   "state": "waiting",
+   "pinned": false,
+   "archived": false,
+   "createdAt": 1798453682195,
+   "updatedAt": 1798453682249,
+   "requestCount": 0,
+   "askKind": "api_failed",
+   "live": true
+  },
+  "messages": [
+   {
+    "id": "mmy74vygi26b2y",
+    "ts": 1798453682226,
+    "type": "user",
+    "text": "Please process the fixture.",
+    "images": []
+   },
+   {
+    "id": "mmy74vygp33sty",
+    "ts": 1798453682233,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {},
+    "status": "error"
+   },
+   {
+    "id": "mmy74vyh04w25b",
+    "ts": 1798453682244,
+    "type": "error",
+    "text": "HTTP 503 from 127.0.0.1:4010: {\"error\":{\"message\":\"Temporary fixture failure\"}}",
+    "ask": {
+     "kind": "api_failed",
+     "resolved": false
+    }
+   }
+  ],
+  "subtaskMessages": {},
+  "subtasks": [],
+  "todos": [],
+  "status": {
+   "state": "waiting",
+   "requestCount": 0,
+   "askId": "mmy74vyh04w25b",
+   "askKind": "api_failed",
+   "banner": {
+    "phase": "needs_attention",
+    "label": "needs attention",
+    "reason": "HTTP 503 from 127.0.0.1:4010: {\"error\":{\"message\":\"Temporary fixture failure\"}}",
+    "rule": "transport.api_failed"
+   }
+  },
+  "checkpoints": [],
+  "context": {
+   "usedChars": 14752,
+   "maxChars": 38500
+  }
+ },
+ "retry": {
+  "summary": {
+   "id": "48c4b2c3-9f87-4ec1-badf-48c977465aa1",
+   "kind": "code",
+   "title": "Please process the fixture.",
+   "cwd": "/workspace",
+   "mode": "code",
+   "selection": {
+    "baseModelId": "turbo",
+    "thinking": false
+   },
+   "permissionMode": "default",
+   "fullAuto": false,
+   "worktree": false,
+   "state": "completed",
+   "pinned": false,
+   "archived": false,
+   "createdAt": 1798453682195,
+   "updatedAt": 1798453682289,
+   "requestCount": 1,
+   "preview": "Recovered.",
+   "live": true
+  },
+  "messages": [
+   {
+    "id": "mmy74vygi26b2y",
+    "ts": 1798453682226,
+    "type": "user",
+    "text": "Please process the fixture.",
+    "images": []
+   },
+   {
+    "id": "mmy74vygp33sty",
+    "ts": 1798453682233,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {},
+    "status": "error"
+   },
+   {
+    "id": "mmy74vyh04w25b",
+    "ts": 1798453682244,
+    "type": "error",
+    "text": "HTTP 503 from 127.0.0.1:4010: {\"error\":{\"message\":\"Temporary fixture failure\"}}",
+    "ask": {
+     "kind": "api_failed",
+     "resolved": true,
+     "response": "yes"
+    }
+   },
+   {
+    "id": "mmy74vyh752ev0",
+    "ts": 1798453682251,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {
+     "account": "127.0.0.1:4010",
+     "model": "fixture",
+     "citations": [],
+     "promptChars": 14752,
+     "followUp": false,
+     "durationMs": 3,
+     "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+    }
+   },
+   {
+    "id": "mmy74vyhi7z4cu",
+    "ts": 1798453682262,
+    "type": "completion",
+    "text": "Recovered.",
+    "ask": {
+     "kind": "completion_result",
+     "resolved": true,
+     "response": "yes"
+    }
+   }
+  ],
+  "subtaskMessages": {},
+  "subtasks": [],
+  "todos": [],
+  "status": {
+   "state": "completed",
+   "requestCount": 1,
+   "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+  },
+  "checkpoints": [],
+  "context": {
+   "usedChars": 14752,
+   "maxChars": 38500
+  }
+ },
+ "subtask_pending": {
+  "summary": {
+   "id": "c21427bc-3542-4b52-9139-c3581c0ac1e8",
+   "kind": "code",
+   "title": "Please process the fixture.",
+   "cwd": "/workspace",
+   "mode": "orchestrator",
+   "selection": {
+    "baseModelId": "turbo",
+    "thinking": false
+   },
+   "permissionMode": "default",
+   "fullAuto": false,
+   "worktree": false,
+   "state": "waiting",
+   "pinned": false,
+   "archived": false,
+   "createdAt": 1798453682498,
+   "updatedAt": 1798453682571,
+   "requestCount": 1,
+   "askKind": "new_task",
+   "live": true
+  },
+  "messages": [
+   {
+    "id": "mmy74vyp0236xq",
+    "ts": 1798453682532,
+    "type": "user",
+    "text": "Please process the fixture.",
+    "images": []
+   },
+   {
+    "id": "mmy74vyp734wxt",
+    "ts": 1798453682539,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {
+     "account": "127.0.0.1:4010",
+     "model": "fixture",
+     "citations": [],
+     "promptChars": 9371,
+     "followUp": false,
+     "durationMs": 6,
+     "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+    }
+   },
+   {
+    "id": "mmy74vypt5lr4g",
+    "ts": 1798453682561,
+    "type": "tool",
+    "tool": {
+     "name": "new_task",
+     "title": "New subtask in Ask mode",
+     "mode": "ask",
+     "content": "Summarize the fixture."
+    },
+    "status": "pending",
+    "ask": {
+     "kind": "new_task",
+     "resolved": false
+    }
+   }
+  ],
+  "subtaskMessages": {},
+  "subtasks": [],
+  "todos": [],
+  "status": {
+   "state": "waiting",
+   "requestCount": 1,
+   "askId": "mmy74vypt5lr4g",
+   "askKind": "new_task",
+   "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested",
+   "banner": {
+    "phase": "waiting_approval",
+    "label": "waiting for approval",
+    "reason": "Waiting for approval: New subtask in Ask mode",
+    "rule": "autoApprove.subtasks=false"
+   }
+  },
+  "checkpoints": [],
+  "context": {
+   "usedChars": 9371,
+   "maxChars": 38500
+  }
+ },
+ "subtask": {
+  "summary": {
+   "id": "c21427bc-3542-4b52-9139-c3581c0ac1e8",
+   "kind": "code",
+   "title": "Please process the fixture.",
+   "cwd": "/workspace",
+   "mode": "orchestrator",
+   "selection": {
+    "baseModelId": "turbo",
+    "thinking": false
+   },
+   "permissionMode": "default",
+   "fullAuto": false,
+   "worktree": false,
+   "state": "completed",
+   "pinned": false,
+   "archived": false,
+   "createdAt": 1798453682498,
+   "updatedAt": 1798453682672,
+   "requestCount": 2,
+   "preview": "Parent finished.",
+   "live": true
+  },
+  "messages": [
+   {
+    "id": "mmy74vyp0236xq",
+    "ts": 1798453682532,
+    "type": "user",
+    "text": "Please process the fixture.",
+    "images": []
+   },
+   {
+    "id": "mmy74vyp734wxt",
+    "ts": 1798453682539,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {
+     "account": "127.0.0.1:4010",
+     "model": "fixture",
+     "citations": [],
+     "promptChars": 9371,
+     "followUp": false,
+     "durationMs": 6,
+     "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+    }
+   },
+   {
+    "id": "mmy74vypt5lr4g",
+    "ts": 1798453682561,
+    "type": "tool",
+    "tool": {
+     "name": "new_task",
+     "title": "New subtask in Ask mode",
+     "mode": "ask",
+     "content": "Summarize the fixture."
+    },
+    "status": "approved",
+    "ask": {
+     "kind": "new_task",
+     "resolved": true,
+     "response": "yes"
+    }
+   },
+   {
+    "id": "mmy74vyq46au33",
+    "ts": 1798453682572,
+    "type": "subtask",
+    "text": "Summarize the fixture.",
+    "tool": {
+     "name": "new_task",
+     "title": "Ask",
+     "mode": "ask",
+     "content": "Child finished."
+    },
+    "status": "done",
+    "subtaskId": "tmy74vyq470h8w"
+   },
+   {
+    "id": "mmy74vyrjchz45",
+    "ts": 1798453682623,
+    "type": "api_req",
+    "text": "fixture",
+    "partial": false,
+    "meta": {
+     "account": "127.0.0.1:4010",
+     "model": "fixture",
+     "citations": [],
+     "promptChars": 9802,
+     "followUp": false,
+     "durationMs": 1,
+     "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+    }
+   },
+   {
+    "id": "mmy74vyrsea197",
+    "ts": 1798453682632,
+    "type": "completion",
+    "text": "Parent finished.",
+    "ask": {
+     "kind": "completion_result",
+     "resolved": true,
+     "response": "yes"
+    }
+   }
+  ],
+  "subtaskMessages": {
+   "tmy74vyq470h8w": [
+    {
+     "id": "mmy74vyq58dqwb",
+     "ts": 1798453682573,
+     "type": "user",
+     "text": "Summarize the fixture.",
+     "images": []
+    },
+    {
+     "id": "mmy74vyq79tee8",
+     "ts": 1798453682575,
+     "type": "api_req",
+     "text": "fixture",
+     "partial": false,
+     "meta": {
+      "account": "127.0.0.1:4010",
+      "model": "fixture",
+      "citations": [],
+      "promptChars": 11227,
+      "followUp": false,
+      "durationMs": 2,
+      "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+     }
+    },
+    {
+     "id": "mmy74vyqkbg3hl",
+     "ts": 1798453682588,
+     "type": "completion",
+     "text": "Child finished."
+    }
+   ]
+  },
+  "subtasks": [
+   {
+    "taskId": "tmy74vyq470h8w",
+    "parentId": "tmy74vyoz14jsf",
+    "title": "ask: Summarize the fixture.",
+    "mode": "ask",
+    "state": "completed"
+   }
+  ],
+  "todos": [],
+  "status": {
+   "state": "completed",
+   "requestCount": 2,
+   "routeLine": "Search (Standard) (fixture) → Search (Standard) (not reported), as requested"
+  },
+  "checkpoints": [],
+  "context": {
+   "usedChars": 9802,
+   "maxChars": 38500
+  }
+ }
+}

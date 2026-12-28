@@ -29,6 +29,7 @@
 | `launchAtLogin` | `boolean` | Да | — |
 | `closeToTray` | `boolean` | Да | — |
 | `notifications` | `boolean` | Да | — |
+| `autoTitle` | `boolean` | Да | Name a session with one short model request after its first answer. |
 | `sendOnEnter` | `boolean` | Да | Send with Enter (true) or with Cmd/Ctrl+Enter (false). |
 | `fontSize` | `number` | Да | — |
 | `showReasoning` | `boolean` | Да | — |

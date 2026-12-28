@@ -270,7 +270,28 @@ async fn serve(
                 );
                 broadcast(&handle, "pcd://sidecar", json!("ready"));
                 #[cfg(debug_assertions)]
-                if std::env::var_os("PCD_SMOKE_TEST").is_some() {
+                if let Some(mode) = std::env::var_os("PCD_SMOKE_TEST") {
+                    if mode == "quick" {
+                        sleep(Duration::from_secs(1)).await;
+                        crate::desktop::show_quick_entry(handle.clone());
+                        sleep(Duration::from_secs(3)).await;
+                        let Some(window) = handle.get_webview_window("quick-entry") else {
+                            return handle.exit(1);
+                        };
+                        let size = window
+                            .inner_size()
+                            .ok()
+                            .zip(window.scale_factor().ok())
+                            .map(|(size, scale)| size.to_logical::<u32>(scale));
+                        let focused = window.is_focused().unwrap_or_default();
+                        crate::desktop::focus(&handle, None);
+                        sleep(Duration::from_millis(500)).await;
+                        let hidden = matches!(window.is_visible(), Ok(false));
+                        eprintln!("[pcd] Quick Entry size={size:?} focused={focused} hidden-on-blur={hidden}");
+                        let passed =
+                            size == Some(tauri::LogicalSize::new(680, 180)) && focused && hidden;
+                        return handle.exit(i32::from(!passed));
+                    }
                     sleep(Duration::from_secs(3)).await;
                     handle.exit(0);
                 }

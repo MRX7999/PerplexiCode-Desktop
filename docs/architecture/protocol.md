@@ -22,7 +22,7 @@ PerplexiCode Desktop uses a single typed JSON-RPC contract defined in `packages/
 
 ## Error Codes
 
-`RpcErrorCode`: `bad_request`, `not_found`, `no_account`, `not_trusted`, `denied`, `busy`, `unsupported`, `internal`.
+`RpcErrorCode`: `bad_request`, `not_found`, `no_account`, `not_trusted`, `denied`, `busy`, `unsupported`, `keychain_unavailable`, `too_large`, `internal`.
 
 ## Core Methods (`CoreMethods`)
 
@@ -31,7 +31,7 @@ Implemented in `packages/sidecar/src/services/` and exported in `packages/protoc
 | Method | Params | Result | Description |
 | --- | --- | --- | --- |
 | `app.hello` | `{ clientVersion: string; protocolVersion: number }` | `AppInfo` | — |
-| `app.bootstrap` | `Record<string, never>` | `{ info: AppInfo; settings: DesktopSettings; accounts: AccountSummary[]; sessions: SessionSummary[]; projects: Project[]; models: ModelInfo[]; computeModes: ComputeModeOption[]; modes: ModeInfo[]; }` | One-shot bootstrap for the UI: everything the first paint needs. |
+| `app.bootstrap` | `Record<string, never>` | `{ info: AppInfo; settings: DesktopSettings; accounts: AccountSummary[]; sessions: SessionSummary[]; projects: Project[]; models: ModelInfo[]; computeModes: ComputeModeOption[]; modes: ModeInfo[]; /** Problems the first paint must surface (e.g. keychain_unavailable: accounts could not be read). */ issues: RpcError[]; }` | One-shot bootstrap for the UI: everything the first paint needs. |
 | `app.doctor` | `Record<string, never>` | `{ checks: Array<{ id: string; label: string; ok: boolean; detail: string }> }` | — |
 | `settings.get` | `Record<string, never>` | `DesktopSettings` | — |
 | `settings.update` | `{ patch: DeepPartial<DesktopSettings> }` | `DesktopSettings` | — |
@@ -66,7 +66,7 @@ Implemented in `packages/sidecar/src/services/` and exported in `packages/protoc
 | `sessions.autoTitle` | `{ sessionId: string }` | `{ title: string }` | Generates a short title from the first exchange. |
 | `projects.list` | `Record<string, never>` | `Project[]` | — |
 | `projects.create` | `{ name: string; path?: string; instructions?: string; icon?: string; color?: string }` | `Project` | — |
-| `projects.update` | `{ id: string; patch: Partial<Pick<Project, 'name' \| 'path' \| 'instructions' \| 'icon' \| 'color' \| 'pinned' \| 'trusted'>> }` | `Project` | — |
+| `projects.update` | `{ id: string; patch: Partial<Pick<Project, 'name' \| 'path' \| 'instructions' \| 'icon' \| 'color' \| 'pinned'>> }` | `Project` | — |
 | `projects.delete` | `{ id: string; deleteSessions?: boolean }` | `{ ok: true }` | — |
 | `fs.list` | `{ root: string; path?: string; depth?: number }` | `{ entries: FsEntry[] }` | — |
 | `fs.read` | `{ root: string; path: string; maxBytes?: number }` | `{ content: string; truncated: boolean; binary: boolean; size: number }` | — |
@@ -84,7 +84,7 @@ Implemented in `packages/sidecar/src/services/` and exported in `packages/protoc
 | `mcp.list` | `{ cwd?: string }` | `{ servers: McpServerSummary[] }` | — |
 | `mcp.catalog` | `Record<string, never>` | `{ templates: McpCatalogTemplate[] }` | — |
 | `mcp.install` | `{ templateId: string; values: Record<string, string>; scope: McpScope; cwd?: string }` | `{ servers: McpServerSummary[] }` | — |
-| `mcp.add` | `{ name: string; transport: McpTransportKind; command?: string; args?: string[]; url?: string; env?: Record<string, string>; headers?: Record<string, string>; scope: McpScope; cwd?: string }` | `{ servers: McpServerSummary[] }` | — |
+| `mcp.add` | `{ name: string; transport: McpTransportKind; command?: string; args?: string[]; url?: string; env?: Record<string, string>; headers?: Record<string, string>; scope: McpScope; cwd?: string; }` | `{ servers: McpServerSummary[] }` | — |
 | `mcp.remove` | `{ name: string; scope: McpScope; cwd?: string }` | `{ servers: McpServerSummary[] }` | — |
 | `mcp.setEnabled` | `{ name: string; enabled: boolean; cwd?: string }` | `{ servers: McpServerSummary[] }` | — |
 | `mcp.connect` | `{ name: string; cwd?: string }` | `McpServerSummary` | Connects (or reconnects) and lists tools: the "Test" button. |
@@ -114,7 +114,7 @@ Implemented in `packages/sidecar/src/services/` and exported in `packages/protoc
 
 ## Core Events (`CoreEvents`)
 
-Server-pushed events emitted by the session layer. Total: **14** events.
+Server-pushed events emitted by the session layer. Total: **16** events.
 
 | Event | Payload | Description |
 | --- | --- | --- |
@@ -122,6 +122,7 @@ Server-pushed events emitted by the session layer. Total: **14** events.
 | `app.log` | `{ level: 'debug' \| 'info' \| 'warn' \| 'error'; line: string; ts: number }` | A log line for the diagnostics drawer (never contains secrets). |
 | `settings.changed` | `{ settings: DesktopSettings }` | — |
 | `accounts.changed` | `{ accounts: AccountSummary[] }` | — |
+| `accounts.loginResult` | `{ ok: true; account: AccountSummary } \| { ok: false; code: RpcErrorCode; message: string }` | Outcome of a sign-in window capture (shell.loginCookies). Never carries the cookie. |
 | `models.changed` | `{ models: ModelInfo[] }` | — |
 | `session.updated` | `{ summary: SessionSummary }` | Created, renamed, state change, pin, archive... |
 | `session.deleted` | `{ sessionId: string }` | — |
@@ -130,6 +131,7 @@ Server-pushed events emitted by the session layer. Total: **14** events.
 | `session.status` | `{ sessionId: string; status: TaskStatus; context?: { usedChars: number; maxChars: number } }` | — |
 | `session.todos` | `{ sessionId: string; todos: TodoItem[] }` | — |
 | `session.subtasks` | `{ sessionId: string; subtasks: SubtaskSummary[] }` | — |
+| `session.checkpoints` | `{ sessionId: string; checkpoints: CheckpointSummary[] }` | The root task's checkpoints (for /rewind) whenever they change: after an edit and after a rewind. |
 | `session.event` | `{ sessionId: string; event: TimedCoreEvent }` | Raw structured core event (journal entry) for the activity timeline and notifications. |
 | `projects.changed` | `{ projects: Project[] }` | — |
 

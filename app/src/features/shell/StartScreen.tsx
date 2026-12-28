@@ -80,7 +80,7 @@ export function StartScreen({ tab }: { tab: Tab }) {
 
   const onCreated = (snapshot: SessionSnapshot) => openSession(tab, snapshot.summary.id);
   const title = tab === 'chat' ? t('chatTitle') : tab === 'cowork' ? t('coworkTitle') : t('codeTitle');
-  const subtitle = tab === 'chat' ? t('chatSubtitle') : tab === 'cowork' ? t('coworkSubtitle') : t('codeSubtitle');
+  const subtitle = tab === 'chat' ? t(provider === 'openai' ? 'chatSubtitleLocal' : 'chatSubtitle') : tab === 'cowork' ? t('coworkSubtitle') : t('codeSubtitle');
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-y-auto" data-testid={`start-${tab}`}>

@@ -21,6 +21,7 @@ import type {
   AgentSettings,
   AppInfo,
   Attachment,
+  CheckpointSummary,
   ComputeModeOption,
   DesktopSettings,
   FsEntry,
@@ -244,6 +245,8 @@ export interface CoreEvents {
   'session.status': { sessionId: string; status: TaskStatus; context?: { usedChars: number; maxChars: number } };
   'session.todos': { sessionId: string; todos: TodoItem[] };
   'session.subtasks': { sessionId: string; subtasks: SubtaskSummary[] };
+  /** The root task's checkpoints (for /rewind) whenever they change: after an edit and after a rewind. */
+  'session.checkpoints': { sessionId: string; checkpoints: CheckpointSummary[] };
   /** Raw structured core event (journal entry) for the activity timeline and notifications. */
   'session.event': { sessionId: string; event: TimedCoreEvent };
   'projects.changed': { projects: Project[] };

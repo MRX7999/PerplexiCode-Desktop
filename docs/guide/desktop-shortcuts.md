@@ -2,6 +2,11 @@
 
 PerplexiCode Desktop integrates natively with macOS, Windows, and Linux through the Tauri 2 Rust shell (`src-tauri/src/desktop.rs`).
 
+<div class="pc-shot-frame">
+  <img class="pc-img-dark" src="/screenshots/settings-dark.png" alt="PerplexiCode Desktop General settings showing Quick Entry shortcut, system tray, and notifications in dark mode" />
+  <img class="pc-img-light" src="/screenshots/settings-light.png" alt="PerplexiCode Desktop General settings showing Quick Entry shortcut, system tray, and notifications in light mode" />
+</div>
+
 ## Quick Entry Window
 
 Press **`Alt+Space`** (default; customizable in **Settings → General**, `ui.quickEntryShortcut`) from any application to summon the floating **Quick Entry** window:

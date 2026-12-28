@@ -2,8 +2,8 @@ import type { TaskState } from '@pcd/protocol';
 import { useEffect } from 'react';
 import { detectPlatform, matchesShortcut } from '@/components/ui';
 import { useLanguage } from '@/i18n';
-import { onDeepLink, onMenu, onOpenSession, setMenuLanguage } from '@/lib/shell';
-import { needsAttention, toast, useApp, useSessions, useUi, type Tab } from '@/stores';
+import { onDeepLink, onMenu, onOpenSession, setCloseToTray, setMenuLanguage, setQuickEntryShortcut } from '@/lib/shell';
+import { hasUsableProvider, needsAttention, toast, useApp, useCatalog, useSessions, useSettings, useToasts, useUi, type Tab } from '@/stores';
 import { formatRoute, parseDeepLink, parseRoute, type Route } from './routes';
 import { shellStrings } from './strings';
 
@@ -118,13 +118,52 @@ export function useNativeEvents(): void {
           return ui.toggleSidebar();
       }
     });
-    const offSession = onOpenSession((id) => openSessionById(id));
-    const offLink = onDeepLink((raw) => handleDeepLink(raw));
+    const offSession = onOpenSession((id) => whenReady(() => openSessionById(id)));
+    const offLink = onDeepLink((raw) => whenReady(() => handleDeepLink(raw)));
     return () => {
       offMenu();
       offSession();
       offLink();
     };
+  }, []);
+}
+
+/** Runs `fn` once the first bootstrap finished (session summaries are needed to resolve links). */
+function whenReady(fn: () => void): void {
+  if (useApp.getState().connection === 'ready') {
+    fn();
+    return;
+  }
+  const off = useApp.subscribe((state) => {
+    if (state.connection !== 'ready') return;
+    off();
+    fn();
+  });
+}
+
+/**
+ * After the first bootstrap of the main window: re-applies the persisted native preferences
+ * (global quick-entry shortcut, close to tray) and opens onboarding when nothing can answer yet.
+ */
+export function useFirstReady(shouldOnboard: () => boolean): void {
+  useEffect(() => {
+    let done = false;
+    const run = () => {
+      if (done || useApp.getState().connection !== 'ready') return;
+      done = true;
+      const settings = useSettings.getState().settings;
+      if (settings) {
+        void setQuickEntryShortcut(settings.ui.quickEntryShortcut).catch(() => undefined);
+        void setCloseToTray(settings.ui.closeToTray).catch(() => undefined);
+      }
+      const { accounts } = useCatalog.getState();
+      const ui = useUi.getState();
+      if (!hasUsableProvider(accounts, settings?.provider, settings?.openai.model) && shouldOnboard() && ui.page.name === 'workspace') ui.setPage({ name: 'onboarding' });
+    };
+    run();
+    const off = useApp.subscribe(run);
+    return off;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 }
 
@@ -155,27 +194,72 @@ export function handleDeepLink(raw: string): void {
 
 const FINISHED: TaskState[] = ['completed', 'idle', 'error'];
 
-/** In-app notice when a background session finishes, fails, or starts waiting for the user. */
+/** true when the user is looking at this session right now (visible tab, focused window). */
+function isWatching(sessionId: string): boolean {
+  const ui = useUi.getState();
+  return ui.page.name === 'workspace' && ui.activeSession[ui.tab] === sessionId && !document.hidden && document.hasFocus();
+}
+
+/**
+ * In-app toasts for sessions the user is not looking at: approval requests and
+ * finished/failed runs. The check runs after a short delay so a session that the
+ * composer has just created and is about to open never toasts about itself.
+ * OS notifications are sent by the sidecar only while the window is unfocused.
+ */
 export function useSessionNotifications(): void {
-  useEffect(
-    () =>
-      useSessions.subscribe((state, prev) => {
-        if (state.summaries === prev.summaries) return;
-        const ui = useUi.getState();
-        for (const summary of Object.values(state.summaries)) {
-          const before = prev.summaries[summary.id];
-          if (!before || before === summary) continue;
-          const visible = ui.page.name === 'workspace' && ui.tab === summary.kind && ui.activeSession[summary.kind] === summary.id && !document.hidden;
-          if (visible) continue;
-          const title = summary.title || shellStrings.t('untitled');
-          const action = { label: shellStrings.t('view'), run: () => openSessionById(summary.id) };
-          if (needsAttention(summary) && !needsAttention(before)) {
-            toast.push({ kind: 'warning', title: shellStrings.t('sessionNeedsApproval', { title }), action, duration: 0 });
-          } else if (before.state === 'running' && FINISHED.includes(summary.state)) {
-            toast.push({ kind: summary.state === 'error' ? 'error' : 'success', title: shellStrings.t(summary.state === 'error' ? 'sessionFailed' : 'sessionFinished', { title }), action });
-          }
+  useEffect(() => {
+    const timers = new Set<ReturnType<typeof setTimeout>>();
+    const later = (fn: () => void) => {
+      const id = setTimeout(() => {
+        timers.delete(id);
+        fn();
+      }, 400);
+      timers.add(id);
+    };
+    // Sticky approval toasts close by themselves once the session stops waiting.
+    const approvalToasts = new Map<string, number>();
+    const unsubscribe = useSessions.subscribe((state, prev) => {
+      if (state.summaries === prev.summaries) return;
+      for (const [sessionId, toastId] of approvalToasts) {
+        const current = state.summaries[sessionId];
+        if (!current || !needsAttention(current)) {
+          useToasts.getState().dismiss(toastId);
+          approvalToasts.delete(sessionId);
         }
-      }),
-    [],
-  );
+      }
+      for (const summary of Object.values(state.summaries)) {
+        const before = prev.summaries[summary.id];
+        if (!before || before === summary) continue;
+        const attention = needsAttention(summary) && !needsAttention(before);
+        const finished = before.state === 'running' && FINISHED.includes(summary.state);
+        if (!attention && !finished) continue;
+        later(() => {
+          if (isWatching(summary.id)) return;
+          const current = useSessions.getState().summaries[summary.id];
+          if (!current) return;
+          if (attention && !needsAttention(current)) return;
+          const title = current.title || shellStrings.t('untitled');
+          const action = { label: shellStrings.t('view'), run: () => openSessionById(summary.id) };
+          if (attention) {
+            const previous = approvalToasts.get(summary.id);
+            if (previous !== undefined) useToasts.getState().dismiss(previous);
+            approvalToasts.set(summary.id, toast.push({ kind: 'warning', title: shellStrings.t('sessionNeedsApproval', { title }), action, duration: 0 }));
+          } else toast.push({ kind: summary.state === 'error' ? 'error' : 'success', title: shellStrings.t(summary.state === 'error' ? 'sessionFailed' : 'sessionFinished', { title }), action });
+        });
+      }
+    });
+    // Opening the session the toast is about makes the toast redundant.
+    const unsubscribeUi = useUi.subscribe(() => {
+      for (const [sessionId, toastId] of approvalToasts) {
+        if (!isWatching(sessionId)) continue;
+        useToasts.getState().dismiss(toastId);
+        approvalToasts.delete(sessionId);
+      }
+    });
+    return () => {
+      unsubscribe();
+      unsubscribeUi();
+      for (const id of timers) clearTimeout(id);
+    };
+  }, []);
 }
