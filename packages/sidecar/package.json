@@ -11,14 +11,14 @@
   },
   "dependencies": {
     "@pcd/protocol": "0.1.0",
-    "ignore": "^5.3.2",
+    "ignore": "^7.0.18",
     "ws": "^8.18.0"
   },
   "devDependencies": {
-    "@types/node": "^22.10.0",
+    "@types/node": "^26.6.12",
     "@types/vscode": "^1.150.0",
     "@types/ws": "^8.5.13",
-    "esbuild": "^0.25.0",
-    "typescript": "^5.9.0"
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
   }
 }
