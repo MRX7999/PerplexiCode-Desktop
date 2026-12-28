@@ -8,6 +8,7 @@ import { AccountsBackend } from './services/accounts';
 import { ModelsService } from './services/models';
 import { SessionManager } from './session/manager';
 import { DesktopProvider } from './session/provider';
+import { ensureUsableShell } from './shellEnv';
 import { ProjectStore } from './stores/projects';
 import { createFrameGuard, HostSecretStore, SecretRegistry } from './stores/secrets';
 import { SettingsStore } from './stores/settings';
@@ -26,6 +27,7 @@ const redactLog = createFrameGuard(registry, () => undefined);
  *   sidecar --methods           list the registered RPC methods and exit
  */
 async function main(): Promise<void> {
+  ensureUsableShell();
   const argv = process.argv.slice(2);
   const dataDir = resolveDataDir();
   const desktopDir = path.join(dataDir, 'desktop');

@@ -18,11 +18,11 @@ export function testEnv(home) {
 }
 
 /** Caller-owned homes and fake keychains can be reused across a restart. */
-export async function startSidecar({ node = process.execPath, sidecar = bundle, home, keychain = new Map(), timeout = 15000 } = {}) {
+export async function startSidecar({ node = process.execPath, sidecar = bundle, home, keychain = new Map(), timeout = 15000, env = {} } = {}) {
   const dir = home ?? (await mkdtemp(join(tmpdir(), 'pcd-test-')));
   const child = spawn(node, [resolve(sidecar)], {
     cwd: dir,
-    env: testEnv(dir),
+    env: { ...testEnv(dir), ...env },
     windowsHide: true,
     stdio: ['pipe', 'pipe', 'ignore'],
   });

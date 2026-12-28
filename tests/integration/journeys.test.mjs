@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { startMockOpenAI } from '../support/mock-openai.mjs';
 import { startSidecar } from '../support/sidecar-client.mjs';
 
-async function fixture(t, scenario, kind = 'chat', autoTitle = false) {
+async function fixture(t, scenario, kind = 'chat', autoTitle = false, env = {}) {
   const home = await mkdtemp(join(tmpdir(), 'pcd-journey-'));
   const cwd = join(home, 'project');
   const keychain = new Map();
@@ -18,7 +18,7 @@ async function fixture(t, scenario, kind = 'chat', autoTitle = false) {
     await rm(home, { recursive: true, force: true, maxRetries: 4 });
   });
   async function connect() {
-    const client = await startSidecar({ home, keychain, timeout: 10000 });
+    const client = await startSidecar({ home, keychain, timeout: 10000, env });
     clients.push(client);
     return client;
   }
@@ -190,6 +190,18 @@ test('approved command returns output to the model', async (t) => {
   const m = await f.message((msg) => msg.type === 'command' && msg.command?.exitCode === 0);
   assert.match(m.command.output, /fixture-output/);
   assert.match(f.mock.requests[1].messages[0].content, /fixture-output/);
+});
+
+// The core falls back to /bin/zsh, which most Linux systems do not ship; the sidecar must pick a real shell.
+test('approved command still runs when SHELL is unset or points to a missing shell', { skip: process.platform === 'win32' }, async (t) => {
+  for (const env of [{}, { SHELL: '/nonexistent/pcd-missing-shell' }]) {
+    const f = await fixture(t, 'execute_command', 'code', false, env);
+    await f.send();
+    await f.respond('command', 'yes');
+    await f.done();
+    const m = await f.message((msg) => msg.type === 'command' && msg.command?.exitCode === 0);
+    assert.match(m.command.output, /fixture-output/);
+  }
 });
 
 test('Cowork: todo list appears in events and snapshot', async (t) => {
