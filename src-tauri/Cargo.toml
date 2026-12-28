@@ -31,7 +31,7 @@ mac-notification-sys = "0.6"
 notify-rust = "4"
 
 [target.'cfg(windows)'.dependencies]
-tauri-winrt-notification = "0.8"
+tauri-winrt-notification = "0.9"
 
 [profile.dev]
 debug = 0
