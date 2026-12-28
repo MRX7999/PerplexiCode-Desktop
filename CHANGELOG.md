@@ -4,14 +4,20 @@ All notable changes to **PerplexiCode Desktop** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.1.0] - Unreleased
+## [0.1.0] - 2026-12-28
 
-Initial release candidate of **PerplexiCode Desktop** — a Claude Desktop-style native workbench built on the vendored PerplexiCode Kilo v4.6.0 core, targeting macOS (13.5+, arm64 & x64), Windows 10/11 (x64), and Linux (x64 `.deb` & `.AppImage`).
+Initial release of **PerplexiCode Desktop** — a Claude Desktop-style native workbench built on the vendored PerplexiCode Kilo v4.6.0 core, targeting macOS (13.5+, arm64 & x64), Windows 10/11 (x64), and Linux (x64 `.deb` & `.AppImage`).
 
 ### Verification Status
 
-- **Verified locally:** macOS arm64 desktop bundle, mock and OpenAI-compatible integration/UI tests, core SHA-256 verification, and bilingual VitePress docs build.
-- **Pending CI / release:** Windows and Linux installers/CI runs, signed auto-updates, macOS notarization, and live `perplexity.ai` sign-in.
+- **Verified locally (macOS arm64):** desktop bundle build, native launch with bundled Node.js 24.24.0 + core handshake, and UI flows in Chromium and WebKit against the real sidecar and a mock OpenAI-compatible endpoint.
+- **Verified in GitHub Actions (macOS, Windows, Linux):** core SHA-256 checksums, typecheck, lint, unit tests (22 sidecar + 135 app), 32 integration tests, RPC contract (74/74), debug desktop build, bundled Node + sidecar smoke test on each OS, and real WebView startup under Xvfb on Linux.
+- **Not verified:** live `perplexity.ai` sign-in, code signing / macOS notarization / signed auto-updates (v0.1.0 builds are unsigned — expect Gatekeeper/SmartScreen warnings and the auto-updater is off), manual hands-on runs of the Windows and Linux installers, and macOS x64 runtime.
+
+### Fixed
+
+- Run shell commands in a real shell when `$SHELL` is unset or missing (such as Linux desktop launchers).
+- Support the read-only Git panel on Windows.
 
 ### Added
 

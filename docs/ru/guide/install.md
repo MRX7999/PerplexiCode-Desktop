@@ -2,8 +2,8 @@
 
 Целевые платформы PerplexiCode Desktop — **macOS** (13.5+, Apple Silicon и Intel), **Windows 10/11** (x64) и **Linux** (x64 `.deb` и `.AppImage`) через [GitHub Releases](https://github.com/MRX7999/PerplexiCode-Desktop/releases).
 
-::: info Статус релизов и проверки
-Ссылки на установщики одной командой и пакеты GitHub Releases станут доступны после публикации репозитория и выпуска релиза (одного тега недостаточно — он создаёт черновик до явной публикации). На текущий момент локально проверена сборка **macOS arm64**; пакеты Windows и Linux, подписанные автообновления, нотаризация macOS и живой вход на `perplexity.ai` ожидают прогона релизного CI.
+::: info Статус релизов и проверки (v0.1.0)
+Установщики одной командой и пакеты на [GitHub Releases](https://github.com/MRX7999/PerplexiCode-Desktop/releases) доступны начиная с **v0.1.0**. Локальная сборка и сценарии UI проверены на **macOS arm64**; сборка, модульные/интеграционные/RPC-тесты и smoke-тест встроенного Node + сайдкара проверены в GitHub Actions на **macOS, Windows и Linux** (а также запуск WebView под Xvfb на Linux). **Сборки v0.1.0 не подписаны** (возможны предупреждения macOS Gatekeeper / Windows SmartScreen, автообновление отключено); живой вход на `perplexity.ai`, ручной запуск установщиков Windows/Linux и работа на macOS x64 пока не проверялись.
 :::
 
 ## Установка одной командой (рекомендуется)

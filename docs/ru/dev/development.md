@@ -84,4 +84,4 @@ npm run build:all
 - **Не редактируйте `core/upstream/`** — исправления вносятся в `MRX7999/PerplexiCode-Kilo` и переносятся через `scripts/sync-core.mjs`.
 - **Сначала протокол** — добавляйте RPC-методы в `packages/protocol/src/` и обновляйте справку командой `node docs/scripts/gen-protocol.mjs`.
 - **Токены дизайна** — используйте переменные `app/src/styles/tokens.css`, контраст WCAG AA в тёмной и светлой темах, локализацию EN + RU.
-- **Матрица CI** — push в приватные ветки запускает Windows/Linux; PR, теги, публичные push и `workflow_dispatch` запускают полную матрицу macOS + Windows + Linux.
+- **Матрица CI** — этот репозиторий публичный, поэтому каждый push запускает полную матрицу macOS + Windows + Linux (упрощённый прогон только Windows/Linux действует лишь для приватных форков).

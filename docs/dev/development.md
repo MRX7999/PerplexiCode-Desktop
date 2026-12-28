@@ -89,4 +89,4 @@ Always isolate test state with `PERPLEXICODE_HOME=$(mktemp -d)` so your personal
 - **Protocol first** — add new RPC methods/events in `packages/protocol/src/{rpc,services,wire}.ts`, then re-run `node docs/scripts/gen-protocol.mjs`.
 - **Design tokens** — use CSS variables from `app/src/styles/tokens.css` (canvas / glass / matte; opal accent only for the primary action). Both dark and light themes must meet WCAG AA contrast.
 - **i18n** — all user-facing strings ship in English and Russian.
-- **CI matrix** — pushes to private branches run Windows/Linux CI; pull requests, tags, public pushes, and manual `workflow_dispatch` runs execute the full macOS + Windows + Linux matrix.
+- **CI matrix** — this repository is public, so every push runs the full macOS + Windows + Linux matrix (the Windows/Linux-only shortcut applies only to private forks).

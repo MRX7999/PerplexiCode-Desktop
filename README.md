@@ -39,7 +39,7 @@ PerplexiCode Desktop brings a three-workspace desktop experience — **Chat** (f
 
 ## Install
 
-End users do **not** need Node.js installed — the app bundles its own Node.js 24.24.0 runtime. One-command installer URLs become active once the repository is public and a release is published; the GitHub Pages documentation site is deployed separately via GitHub Pages Actions (`.github/workflows/docs.yml`, requiring `PAGES_ENABLED=true`).
+End users do **not** need Node.js installed — the app bundles its own Node.js 24.24.0 runtime. One-command installers, GitHub Releases downloads, and the [documentation site](https://mrx7999.github.io/PerplexiCode-Desktop/) are live as of **v0.1.0**. Because v0.1.0 builds are unsigned, macOS Gatekeeper and Windows SmartScreen may show a warning on first launch (see the [Install Guide](https://mrx7999.github.io/PerplexiCode-Desktop/guide/install#unsigned-build-notes) for how to open them).
 
 **macOS (13.5+, Apple Silicon & Intel) and Linux (x64):**
 
@@ -92,11 +92,11 @@ trap 'kill "$SIDECAR_PID" 2>/dev/null || true' EXIT
 VITE_PCD_WS_URL="ws://127.0.0.1:47821/?token=$PCD_DEV_TOKEN" npm run dev:app
 ```
 
-Note on CI workflows: pushes to private branches run Windows/Linux CI; pull requests, tags, public pushes, and manual `workflow_dispatch` runs execute the full macOS + Windows + Linux matrix.
+Note on CI workflows: because this repository is public, every push runs the full macOS + Windows + Linux matrix (the Windows/Linux-only shortcut applies only to private forks).
 
 ## Status & Limitations
 
-- **Verification status (v0.1.0):** A Claude Desktop-style native workbench on the PerplexiCode Kilo core (not full feature parity). Target platforms are macOS (13.5+, arm64/x64), Windows x64, and Linux x64. Currently verified locally on **macOS arm64** with mock and OpenAI-compatible tests; Windows/Linux installers, signed auto-updates, macOS notarization, and live `perplexity.ai` sign-in are pending CI and release publishing.
+- **Verification status (v0.1.0):** A Claude Desktop-style native workbench on the PerplexiCode Kilo core (not full feature parity). Target platforms are macOS (13.5+, arm64/x64), Windows x64, and Linux x64. Verified locally on **macOS arm64** (bundle build, native launch with bundled Node 24.24.0 + core handshake, UI flows in Chromium + WebKit against the real sidecar and mock OpenAI-compatible endpoint) and in **GitHub Actions on macOS, Windows, and Linux** (core checksum, typecheck, lint, 157 unit tests, 32 integration tests, 74/74 RPC contract, debug desktop build, bundled Node + sidecar smoke on each OS, and Linux WebView startup under Xvfb). **Not verified:** live `perplexity.ai` sign-in, code signing / macOS notarization / signed auto-updates (v0.1.0 builds are unsigned — Gatekeeper/SmartScreen warnings apply and the updater is off), manual hands-on runs of the Windows and Linux installers, and macOS x64 runtime.
 - **Image attachments:** Images attached in the composer are previewed locally, but the current vendored core does not yet forward image payloads to the model.
 - **Linux keychain:** Requires an unlocked Secret Service provider (GNOME Keyring or KWallet). The packaged app fails closed (`keychain_unavailable`) unless `PCD_SECRET_BACKEND=file` is explicitly set.
 - **macOS minimum:** macOS 13.5+ (required by the bundled Node 24.24.0 binary).
