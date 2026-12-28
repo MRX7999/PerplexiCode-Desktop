@@ -1,0 +1,38 @@
+name: Upstream core drift
+on:
+  schedule:
+    - cron: '37 1 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency: upstream-drift
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare stable releases and maintain a single tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          pinned=$(jq -r .version core/UPSTREAM.json)
+          repo=MRX7999/PerplexiCode-Kilo
+          latest=$(gh api "repos/$repo/releases/latest" --jq '.tag_name')
+          latest=${latest#v}
+          [[ $latest =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && $pinned =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          title='Update the vendored PerplexiCode core'
+          issue=$(gh issue list --state open --author 'app/github-actions' --json title,number --jq '.[] | select(.title == "Update the vendored PerplexiCode core") | .number' | head -1)
+          if dpkg --compare-versions "$latest" gt "$pinned"; then
+            body="Pinned: $pinned. Latest: [$latest](https://github.com/$repo/releases/latest). Review upstream changes, sync the snapshot, and run npm run core:verify and CI."
+            if [[ -n $issue ]]; then
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$issue" -f body="$body"
+            else
+              gh issue create --title "$title" --body "$body"
+            fi
+          elif [[ -n $issue ]]; then
+            gh issue close "$issue"
+          fi

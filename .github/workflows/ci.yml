@@ -1,0 +1,62 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/node
+      - run: npm run core:verify
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+        env:
+          PERPLEXICODE_HOME: ${{ runner.temp }}/unit
+      - run: npm run build:sidecar
+      - run: node --test "tests/integration/*.test.mjs"
+        env:
+          PERPLEXICODE_HOME: ${{ runner.temp }}/integration
+
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/node
+      - uses: ./.github/actions/native
+      - run: npm run tauri -- build --debug --no-bundle
+      - name: Exercise bundled Node and sidecar over stdio
+        shell: bash
+        env:
+          PERPLEXICODE_HOME: ${{ runner.temp }}/smoke
+        run: |
+          cd src-tauri/target/debug
+          node ../../../tests/smoke/sidecar-smoke.mjs "./pcd-node${{ runner.os == 'Windows' && '.exe' || '' }}" ./sidecar/sidecar.cjs
+      - name: Start the actual Linux webview under Xvfb
+        if: runner.os == 'Linux'
+        env:
+          PERPLEXICODE_HOME: ${{ runner.temp }}/desktop
+          WEBKIT_DISABLE_DMABUF_RENDERER: '1'
+        run: |
+          status=0
+          xvfb-run -a dbus-run-session -- timeout --kill-after=5s 12s src-tauri/target/debug/perplexicode-desktop || status=$?
+          if [[ $status -ne 124 ]]; then echo "Unexpected exit: $status"; exit 1; fi

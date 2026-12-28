@@ -1,0 +1,43 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "PerplexiCode Desktop",
+  "identifier": "dev.perplexicode.desktop",
+  "version": "../package.json",
+  "build": {
+    "devUrl": "http://127.0.0.1:1420",
+    "frontendDist": "../app/dist",
+    "beforeDevCommand": "npm run build:sidecar && node scripts/prepare-sidecar.mjs && npm run dev:app",
+    "beforeBuildCommand": "npm run build:sidecar && node scripts/prepare-sidecar.mjs && npm run build:app"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "macOSPrivateApi": true,
+    "windows": [
+      {
+        "label": "main", "title": "PerplexiCode Desktop",
+        "width": 1280, "height": 840, "minWidth": 860, "minHeight": 560,
+        "titleBarStyle": "Overlay", "hiddenTitle": true, "center": true
+      },
+      {
+        "label": "quick-entry", "title": "PerplexiCode", "url": "index.html#/quick",
+        "width": 680, "height": 180, "center": true, "visible": false,
+        "decorations": false, "alwaysOnTop": true, "resizable": false,
+        "skipTaskbar": true, "focus": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src ipc: http://ipc.localhost; worker-src 'self' blob:; base-uri 'none'; form-action 'none'",
+      "devCsp": "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' ipc: http://ipc.localhost ws://127.0.0.1:1420; worker-src 'self' blob:; base-uri 'none'; form-action 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "dmg", "nsis", "appimage", "deb"],
+    "category": "DeveloperTool",
+    "externalBin": ["binaries/pcd-node"],
+    "resources": { "resources/sidecar/sidecar.cjs": "sidecar/sidecar.cjs" },
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "macOS": { "minimumSystemVersion": "12.0" }
+  },
+  "plugins": { "deep-link": { "desktop": { "schemes": ["perplexicode"] } } }
+}

@@ -1,0 +1,13 @@
+[[permission]]
+identifier = "workspace"
+description = "Trusted local workspaces can talk to the agent and control Quick Entry."
+commands.allow = ["rpc_call", "show_main", "hide_quick_entry", "show_quick_entry", "open_external"]
+
+[[permission]]
+identifier = "preferences"
+description = "Only the main UI can operate desktop settings, credentials, and dialogs."
+commands.allow = [
+  "login_start", "set_remote_token", "set_quick_entry_shortcut", "set_close_to_tray",
+  "set_menu_language", "updater_enabled", "flush_deep_links", "pick_folder",
+  "save_file", "reveal_in_folder"
+]

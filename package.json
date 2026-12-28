@@ -4,9 +4,18 @@
   "private": true,
   "description": "PerplexiCode Desktop — a native desktop agent workbench (Chat, Cowork, Code) for macOS, Windows and Linux on the PerplexiCode Kilo core",
   "license": "MIT",
-  "repository": { "type": "git", "url": "https://github.com/MRX7999/PerplexiCode-Desktop.git" },
-  "workspaces": ["packages/*", "app"],
-  "engines": { "node": ">=20.11" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MRX7999/PerplexiCode-Desktop.git"
+  },
+  "workspaces": [
+    "packages/*",
+    "app",
+    "docs"
+  ],
+  "engines": {
+    "node": ">=20.11"
+  },
   "scripts": {
     "core:verify": "node scripts/sync-core.mjs --verify",
     "build:sidecar": "npm run build --workspace=@pcd/sidecar",
@@ -17,10 +26,20 @@
     "test": "npm run test --workspaces --if-present",
     "tauri": "tauri",
     "dev": "tauri dev",
-    "build": "tauri build"
+    "build": "tauri build",
+    "lint": "eslint .",
+    "format:check": "prettier --check .",
+    "build:all": "node scripts/build-all.mjs",
+    "docs:dev": "npm run dev --workspace=@pcd/docs",
+    "docs:build": "npm run build --workspace=@pcd/docs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.1",
-    "typescript": "^5.9.0"
+    "eslint": "^9.39.1",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "prettier": "^3.7.4",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.50.0"
   }
 }

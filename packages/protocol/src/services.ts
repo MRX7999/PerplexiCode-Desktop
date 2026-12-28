@@ -2,9 +2,7 @@
  * RPC contract of the service layer: MCP connectors, the agents/skills/presets library, permissions,
  * hooks, context inspector, remote core, Perplexity Project (Space) sync.
  *
- * OWNER: the sidecar services engineer. This seed lists the method names and first-draft shapes so the
- * UI can start; the owner replaces every `unknown`/loose shape with a precise wire type (declared in
- * this file, no imports from the core) within the first working hour and announces the change.
+ * Never echo connector secrets, raw configuration or subprocess output into the UI.
  */
 import type { PermissionMode } from './wire';
 
@@ -13,7 +11,14 @@ export type McpScope = 'user' | 'project' | 'local';
 
 export interface McpToolSummary {
   name: string;
+  qualifiedName: string;
   description: string;
+}
+
+export interface McpPromptSummary {
+  name: string;
+  description?: string;
+  arguments?: Array<{ name: string; description?: string; required?: boolean }>;
 }
 
 export interface McpServerSummary {
@@ -23,13 +28,16 @@ export interface McpServerSummary {
   /** Where the definition was read from (~/.claude.json, .mcp.json, ...). */
   source: string;
   enabled: boolean;
-  status: 'disconnected' | 'connecting' | 'connected' | 'error' | 'needs_auth' | 'untrusted';
+  status: 'disconnected' | 'disabled' | 'connected' | 'error' | 'needs_auth' | 'untrusted';
   error?: string;
-  /** Command line or URL, with secrets redacted. */
+  /** Executable name or origin only. */
   target: string;
+  envKeys: string[];
+  headerKeys: string[];
+  editable: boolean;
   tools: McpToolSummary[];
-  resources: number;
-  prompts: string[];
+  resources: Array<{ name: string; description?: string; mimeType?: string }>;
+  prompts: McpPromptSummary[];
   oauth?: { supported: boolean; loggedIn: boolean };
 }
 
@@ -38,8 +46,7 @@ export interface McpCatalogField {
   label: string;
   secret: boolean;
   required: boolean;
-  placeholder?: string;
-  help?: string;
+  default?: string;
 }
 
 export interface McpCatalogTemplate {
@@ -47,11 +54,14 @@ export interface McpCatalogTemplate {
   name: string;
   category: 'general' | 'security';
   description: string;
-  transport: McpTransportKind;
-  homepage?: string;
+  transport?: McpTransportKind;
+  homepage: string;
+  installable: boolean;
+  requirements: string[];
+  risk: 'standard' | 'sensitive' | 'active';
   fields: McpCatalogField[];
   /** Markdown setup guide (security tools). */
-  guide?: string;
+  guide: string;
 }
 
 export type LibraryKind = 'agent' | 'skill' | 'preset';
@@ -66,25 +76,30 @@ export interface LibraryItem {
   path?: string;
   installed: boolean;
   /** Tools of an agent, mode/agent of a preset, etc. */
-  details: Record<string, string>;
+  details: { title?: string; tools?: string[]; mode?: string; model?: string; agent?: string; inputRequired?: boolean; tags?: string[] };
 }
 
 export interface SkillSearchResult {
   id: string;
   name: string;
   description: string;
-  registry: string;
+  registry: 'clawhub' | 'skills-sh';
   source: string;
-  stars?: number;
+  installs?: number;
+  suspicious?: boolean;
+  owner?: string;
+  url: string;
 }
 
 export interface SkillScanReport {
   verdict: 'clean' | 'review' | 'blocked';
-  findings: Array<{ rule: string; detail: string }>;
+  findings: Array<{ rule: string; severity: 'info' | 'medium' | 'high'; file: string; line?: number }>;
 }
 
 export interface PermissionRuleLayer {
-  scope: 'user' | 'project' | 'local' | 'managed';
+  scope: 'user' | 'project' | 'local';
+  /** Claude compatibility layers are shown but never rewritten. */
+  editable: boolean;
   path: string;
   exists: boolean;
   allow: string[];
@@ -94,7 +109,9 @@ export interface PermissionRuleLayer {
 }
 
 export interface HookSummary {
-  event: string;
+  event: 'PreToolUse' | 'PostToolUse' | 'UserPromptSubmit' | 'Stop' | 'SubagentStop' | 'SessionStart' | 'SessionEnd' | 'WorktreeCreate' | 'WorktreeRemove';
+  path: string;
+  timeout?: number;
   matcher: string;
   command: string;
   scope: 'user' | 'project' | 'local';
@@ -104,8 +121,14 @@ export interface HookSummary {
 export interface ContextItem {
   id: string;
   label: string;
-  kind: string;
+  kind: 'system' | 'rules' | 'mcp' | 'repo_map' | 'compacted' | 'message' | 'tool_result';
   chars: number;
+  originalChars: number;
+  status: 'included' | 'compacted' | 'omitted' | 'excluded';
+  reason: string;
+  preview: string;
+  compactionDetail?: string;
+  layer?: 'setup' | 'task';
   excluded: boolean;
   removable: boolean;
 }
@@ -113,6 +136,11 @@ export interface ContextItem {
 export interface ContextReport {
   usedChars: number;
   maxChars: number;
+  usageRatio: number;
+  autoCompactThresholdChars: number;
+  compactedCharsSaved: number;
+  excludedCount: number;
+  setup?: { messages: number; chars: number };
   items: ContextItem[];
 }
 
@@ -120,6 +148,7 @@ export interface RemoteCoreStatus {
   connected: boolean;
   endpoint?: string;
   remoteCwd?: string;
+  version?: string;
   error?: string;
 }
 
@@ -128,6 +157,7 @@ export interface ProjectSpaceStatus {
   spaceName?: string;
   spaceUrl?: string;
   uploadedFiles: number;
+  files: string[];
   lastSyncAt?: number;
   error?: string;
 }
@@ -145,17 +175,19 @@ export interface ServiceMethods {
   'mcp.setEnabled': { params: { name: string; enabled: boolean; cwd?: string }; result: { servers: McpServerSummary[] } };
   /** Connects (or reconnects) and lists tools: the "Test" button. */
   'mcp.connect': { params: { name: string; cwd?: string }; result: McpServerSummary };
+  'mcp.getPrompt': { params: { name: string; prompt: string; args: Record<string, string>; cwd?: string }; result: { text: string } };
   'mcp.oauthLogin': { params: { name: string; cwd?: string }; result: McpServerSummary };
   'mcp.oauthLogout': { params: { name: string; cwd?: string }; result: McpServerSummary };
 
   // -- Library: subagents, skills, task presets ---------------------------------------------------
   'library.list': { params: { cwd?: string }; result: { items: LibraryItem[] } };
   'library.install': { params: { kind: LibraryKind; name: string; scope: 'user' | 'project'; cwd?: string }; result: { items: LibraryItem[] } };
-  'library.create': { params: { kind: LibraryKind; name: string; description: string; body: string; scope: 'user' | 'project'; cwd?: string }; result: LibraryItem };
+  'library.create': { params: { kind: LibraryKind; name: string; description: string; body: string; scope: 'user' | 'project'; cwd?: string; details?: LibraryItem['details'] }; result: LibraryItem };
   'library.remove': { params: { kind: LibraryKind; name: string; scope: 'user' | 'project'; cwd?: string }; result: { items: LibraryItem[] } };
   'library.read': { params: { kind: LibraryKind; name: string; scope: LibraryScope; cwd?: string }; result: { content: string } };
-  'skills.search': { params: { query: string }; result: { results: SkillSearchResult[] } };
-  'skills.install': { params: { source: string; as?: string; scope: 'user' | 'project'; cwd?: string; allowRisky?: boolean }; result: { item: LibraryItem; scan: SkillScanReport } };
+  'skills.search': { params: { query: string }; result: { results: SkillSearchResult[]; errors: Array<{ registry: SkillSearchResult['registry']; message: string }> } };
+  /** No item when blocked or when review requires confirmation. Pass the returned hash on retry. */
+  'skills.install': { params: { source: string; as?: string; scope: 'user' | 'project'; cwd?: string; allowRisky?: boolean; hash?: string }; result: { item?: LibraryItem; scan: SkillScanReport; hash: string } };
 
   // -- Permissions, trust, hooks ------------------------------------------------------------------
   'permissions.get': { params: { cwd?: string }; result: { layers: PermissionRuleLayer[] } };
@@ -171,7 +203,7 @@ export interface ServiceMethods {
   // -- Remote core (pcode serve) ------------------------------------------------------------------
   'remote.status': { params: Record<string, never>; result: RemoteCoreStatus };
   /** The bearer token is read from the keychain entry the shell stored; it is never a parameter. */
-  'remote.connect': { params: { endpoint: string; remoteCwd?: string }; result: RemoteCoreStatus };
+  'remote.connect': { params: { endpoint: string }; result: RemoteCoreStatus };
   'remote.disconnect': { params: Record<string, never>; result: RemoteCoreStatus };
 
   // -- Perplexity Project (Space) mode, experimental ------------------------------------------------
@@ -181,8 +213,9 @@ export interface ServiceMethods {
 }
 
 export interface ServiceEvents {
-  'mcp.changed': { servers: McpServerSummary[] };
-  'library.changed': { items: LibraryItem[] };
+  'mcp.openAuthorization': { url: string };
+  'mcp.changed': { cwd?: string; servers: McpServerSummary[] };
+  'library.changed': { cwd?: string; items: LibraryItem[] };
   'remote.changed': { status: RemoteCoreStatus };
   'space.changed': { cwd: string; status: ProjectSpaceStatus };
 }

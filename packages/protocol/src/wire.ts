@@ -210,9 +210,20 @@ export interface AutoApproveSettings {
   web: boolean;
 }
 
-export type ModelActionRole = string;
+/** Roles of multi-model action routing (core/modelRouting.ts MODEL_ACTION_ROLES). */
+export type ModelActionRole =
+  | 'architect'
+  | 'code'
+  | 'debug'
+  | 'review'
+  | 'ask'
+  | 'orchestrator'
+  | 'subtask'
+  | 'quickEdit'
+  | 'compact';
 
 export interface ModelRouteRule {
+  /** Base model id; undefined = inherit the picker model. */
   modelId?: string;
   thinking?: boolean;
   computeMode?: ComputeMode;
@@ -220,7 +231,8 @@ export interface ModelRouteRule {
 
 export interface ModelRoutingConfig {
   enabled: boolean;
-  roles: Record<ModelActionRole, ModelRouteRule | undefined>;
+  /** Omitted roles inherit the active picker selection. */
+  roles: Partial<Record<ModelActionRole, ModelRouteRule>>;
 }
 
 export interface AgentSettings {
@@ -350,14 +362,16 @@ export interface Project {
   updatedAt: number;
 }
 
-export type AccountStatus = string;
+export type AccountStatus = 'active' | 'rate_limited' | 'expired' | 'error' | 'disabled';
+export type AccountPlan = 'free' | 'pro' | 'max' | 'enterprise' | 'unknown';
 
 export interface AccountSummary {
   id: string;
   alias: string;
   status: AccountStatus;
+  /** false when the user switched the account off (status 'disabled'). */
   enabled: boolean;
-  plan?: string;
+  plan?: AccountPlan;
   email?: string;
   color?: string;
   addedAt: string;
@@ -374,7 +388,7 @@ export interface ModelInfo {
   label: string;
   category: string;
   description: string;
-  requiredPlan: string;
+  requiredPlan: AccountPlan;
   supportsThinking: boolean;
   provider?: string | null;
   isNew?: boolean;
@@ -385,8 +399,11 @@ export interface ModelInfo {
 export interface ComputeModeOption {
   id: ComputeMode;
   label: string;
+  shortLabel: string;
   description: string;
-  requiredPlan?: string;
+  requiredPlan: AccountPlan;
+  /** false when no enabled account has the plan (always true for the OpenAI provider: not applicable). */
+  available: boolean;
 }
 
 export interface ModeInfo {
@@ -400,15 +417,19 @@ export interface ModeInfo {
 }
 
 export interface RoutingPreset {
-  id: string;
+  id: 'balanced' | 'flagship' | 'speed';
   label: string;
   description: string;
+  requiredPlan: 'pro' | 'max';
+  roles: Partial<Record<ModelActionRole, ModelRouteRule>>;
 }
 
 export interface RoutingRoleInfo {
   role: ModelActionRole;
   label: string;
+  shortLabel: string;
   description: string;
+  category: 'mode' | 'action';
 }
 
 export type ProviderKind = 'perplexity' | 'openai';

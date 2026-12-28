@@ -156,6 +156,8 @@ export interface CoreMethods {
   'settings.reset': { params: { section?: 'ui' | 'agent' | 'defaults' }; result: DesktopSettings };
   /** Stores the OpenAI-compatible API key in the keychain; '' removes it. */
   'settings.setOpenAIKey': { params: { apiKey: string }; result: OpenAIProviderConfig };
+  /** Probes the saved OpenAI-compatible endpoint (GET {baseUrl}/models with the stored key). */
+  'settings.testOpenAI': { params: Record<string, never>; result: { ok: boolean; detail: string; models: string[] } };
 
   // -- accounts (Perplexity subscription sessions; tokens never leave the sidecar/keychain) ------
   'accounts.list': { params: Record<string, never>; result: AccountSummary[] };

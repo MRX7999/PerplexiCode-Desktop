@@ -1,0 +1,27 @@
+name: Prepare Tauri
+description: Install native prerequisites, stable Rust and the optional cross target
+inputs:
+  target:
+    description: Target triple (defaults to host)
+    default: ''
+runs:
+  using: composite
+  steps:
+    - if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y build-essential curl wget file pkg-config libwebkit2gtk-4.1-dev \
+          libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev \
+          patchelf libsecret-1-dev xdg-utils xvfb xauth dbus-x11 libfuse2t64
+    - shell: bash
+      env:
+        TARGET: ${{ inputs.target }}
+      run: |
+        rustup toolchain install stable --profile minimal --no-self-update
+        rustup default stable
+        if [[ -n "$TARGET" ]]; then rustup target add "$TARGET"; fi
+    - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      with:
+        workspaces: src-tauri -> target
+        key: ${{ inputs.target }}

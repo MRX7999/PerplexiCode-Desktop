@@ -1,0 +1,13 @@
+core/
+**/node_modules/
+**/dist/
+**/target/
+**/coverage/
+**/test-results/
+**/playwright-report/
+**/package-lock.json
+.team/
+docs/.vitepress/cache/
+src-tauri/gen/
+src-tauri/resources/
+src-tauri/binaries/

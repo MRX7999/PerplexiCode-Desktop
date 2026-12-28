@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="sky" cx=".4" cy=".32" r=".72">
+      <stop stop-color="#313952"/><stop offset=".67" stop-color="#101420"/><stop offset="1" stop-color="#08090f"/>
+    </radialGradient>
+    <linearGradient id="rim" x2=".52" y2="1">
+      <stop stop-color="#7386a6"/><stop offset="1" stop-color="#18192c"/>
+    </linearGradient>
+    <linearGradient id="ice" x2=".25" y2="1">
+      <stop stop-color="#fff"/><stop offset=".52" stop-color="#ddfafa"/><stop offset="1" stop-color="#b2b0ff"/>
+    </linearGradient>
+    <linearGradient id="mint" x2="1" y2=".75">
+      <stop stop-color="#b1c0ff"/><stop offset="1" stop-color="#9bf9d9"/>
+    </linearGradient>
+  </defs>
+  <rect x="15" y="15" width="482" height="482" rx="116" fill="url(#sky)" stroke="url(#rim)" stroke-width="4"/>
+  <g transform="rotate(12 256 256)">
+    <path fill="#838ffc" d="M256 54 316 169 405 174 371 256 405 338 316 343 256 458 196 343 107 338 141 256 107 174 196 169Z"/>
+    <path fill="url(#mint)" d="M256 54 316 169 458 256 316 343 256 458 196 343 54 256 196 169Z"/>
+    <path fill="#8f90ed" d="M54 256 256 256 196 343Z"/>
+    <path fill="#e6efff" d="M54 256 196 169 256 256Z"/>
+    <path fill="#ecfff9" d="M458 256 256 256 316 169Z"/>
+    <path fill="#c3caff" d="M256 54 256 256 196 169Z"/>
+    <path fill="#7478e1" d="M256 458 256 256 316 343Z"/>
+    <path fill="url(#ice)" d="M256 130 293 219 382 256 293 293 256 382 219 293 130 256 219 219Z"/>
+    <path fill="#222744" d="M256 199 290 256 256 313 222 256Z"/>
+  </g>
+</svg>
