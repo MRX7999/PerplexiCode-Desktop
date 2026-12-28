@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" fill="none">
+  <rect width="960" height="400" rx="18" fill="#0d1017" stroke="#252b3d" stroke-width="1.5"/>
+  <text x="32" y="36" fill="#f4f6fb" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="16" font-weight="700">Security &amp; Trust Boundaries</text>
+  <text x="32" y="55" fill="#9da6b8" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12">Untrusted inputs are separated from secrets, policy enforcement, and privileged OS access.</text>
+
+  <!-- Zone 1: Untrusted Inputs -->
+  <rect x="32" y="78" width="212" height="292" rx="14" fill="rgba(248,113,113,0.06)" stroke="#f87171" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="50" y="104" fill="#fca5a5" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="11.5" font-weight="700">UNTRUSTED INPUTS</text>
+  <rect x="48" y="120" width="180" height="52" rx="10" fill="#151824" stroke="#3c262b"/>
+  <text x="60" y="142" fill="#f4f6fb" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5" font-weight="600">Repository Files</text>
+  <text x="60" y="160" fill="#9da6b8" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11">Code, AGENTS.md, diffs</text>
+
+  <rect x="48" y="186" width="180" height="52" rx="10" fill="#151824" stroke="#3c262b"/>
+  <text x="60" y="208" fill="#f4f6fb" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5" font-weight="600">Web &amp; MCP Content</text>
+  <text x="60" y="226" fill="#9da6b8" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11">web_fetch, citations, tools</text>
+
+  <rect x="48" y="252" width="180" height="52" rx="10" fill="#151824" stroke="#3c262b"/>
+  <text x="60" y="274" fill="#f4f6fb" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5" font-weight="600">Generated Artifacts</text>
+  <text x="60" y="292" fill="#9da6b8" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11">HTML/SVG in sandbox iframe</text>
+
+  <text x="48" y="340" fill="#fca5a5" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11">Prompt injection assumed</text>
+  <text x="48" y="356" fill="#9da6b8" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11">Project hooks need Trust</text>
+
+  <!-- Zone 2: Policy & Enforcement (Sidecar) -->
+  <rect x="268" y="78" width="290" height="292" rx="14" fill="rgba(156,169,255,0.06)" stroke="#9ca9ff" stroke-opacity="0.5" stroke-width="1.5"/>
+  <text x="286" y="104" fill="#a5b4fc" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="11.5" font-weight="700">SIDECAR ENFORCEMENT</text>
+
+  <text x="286" y="136" fill="#f4f6fb" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5" font-weight="600">• Layered Permissions &amp; Gate</text>
+  <text x="298" y="154" fill="#9da6b8" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11.5">allow / ask / deny; protected config paths</text>
+
+  <text x="286" y="184" fill="#f4f6fb" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5" font-weight="600">• Segment-Level Shell Parser</text>
+  <text x="298" y="202" fill="#9da6b8" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11.5">Unwraps env/bash -c; blocks injection</text>
+
+  <text x="286" y="232" fill="#f4f6fb" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5" font-weight="600">• SSRF Guard (web_fetch)</text>
+  <text x="298" y="250" fill="#9da6b8" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11.5">DNS check + IP pinning; blocks RFC1918</text>
+
+  <text x="286" y="280" fill="#f4f6fb" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5" font-weight="600">• Full Auto Refusal Rules</text>
+  <text x="298" y="298" fill="#9da6b8" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11.5">ask/deny/sudo/secret edits are refused</text>
+
+  <text x="286" y="328" fill="#f4f6fb" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5" font-weight="600">• Secret Scrubbing &amp; Core SHA-256</text>
+  <text x="298" y="346" fill="#9da6b8" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11.5">Redacted journals; core/UPSTREAM.json</text>
+
+  <!-- Zone 3: Privileged Shell & Secrets -->
+  <rect x="582" y="78" width="346" height="142" rx="14" fill="rgba(74,222,128,0.07)" stroke="#4ade80" stroke-opacity="0.55" stroke-width="1.5"/>
+  <text x="600" y="104" fill="#86efac" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="11.5" font-weight="700">KEYCHAIN &amp; SIGN-IN BOUNDARY (RUST)</text>
+  <text x="600" y="132" fill="#f4f6fb" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5" font-weight="600">• OS Keychain (keyring crate)</text>
+  <text x="612" y="150" fill="#9da6b8" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11.5">Cookies, OAuth &amp; API keys via HostRequest only</text>
+  <text x="600" y="178" fill="#f4f6fb" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5" font-weight="600">• Isolated Sign-In WebView</text>
+  <text x="612" y="196" fill="#9da6b8" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11.5">Captures session → shell.loginCookies → Sidecar</text>
+
+  <!-- Zone 4: Sandboxed UI -->
+  <rect x="582" y="236" width="346" height="134" rx="14" fill="rgba(125,211,252,0.06)" stroke="#7dd3fc" stroke-opacity="0.5" stroke-width="1.5"/>
+  <text x="600" y="262" fill="#7dd3fc" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="11.5" font-weight="700">ISOLATED UI WEBVIEW</text>
+  <text x="600" y="290" fill="#f4f6fb" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5" font-weight="600">• Strict CSP, No Node.js, No Secret APIs</text>
+  <text x="612" y="308" fill="#9da6b8" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11.5">DOMPurify on Markdown; sandboxed artifact iframe</text>
+  <text x="600" y="336" fill="#f4f6fb" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5" font-weight="600">• Scoped FS Access</text>
+  <text x="612" y="354" fill="#9da6b8" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11.5">fs.* restricted to active session cwd or project path</text>
+</svg>

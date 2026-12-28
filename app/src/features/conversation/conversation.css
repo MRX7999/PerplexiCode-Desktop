@@ -1,0 +1,110 @@
+/* Conversation view. Colours come from tokens.css; the ANSI palette is defined per theme here. */
+
+[data-theme='dark'],
+:root {
+  --pc-ansi-0: #3b3f46;
+  --pc-ansi-1: #f07178;
+  --pc-ansi-2: #a5d6a7;
+  --pc-ansi-3: #f2c879;
+  --pc-ansi-4: #82aaff;
+  --pc-ansi-5: #d6a4ff;
+  --pc-ansi-6: #7fdbe0;
+  --pc-ansi-7: #d4d7dd;
+  --pc-ansi-8: #8a909a;
+  --pc-ansi-9: #ff8a90;
+  --pc-ansi-10: #c3e88d;
+  --pc-ansi-11: #ffd98e;
+  --pc-ansi-12: #9cc0ff;
+  --pc-ansi-13: #e5bfff;
+  --pc-ansi-14: #a6f0f2;
+  --pc-ansi-15: #ffffff;
+}
+
+[data-theme='light'] {
+  --pc-ansi-0: #24292f;
+  --pc-ansi-1: #b3261e;
+  --pc-ansi-2: #1f7a35;
+  --pc-ansi-3: #8a5a00;
+  --pc-ansi-4: #1f57c3;
+  --pc-ansi-5: #8a3fb8;
+  --pc-ansi-6: #0b6f78;
+  --pc-ansi-7: #57606a;
+  --pc-ansi-8: #6e7781;
+  --pc-ansi-9: #cf222e;
+  --pc-ansi-10: #116329;
+  --pc-ansi-11: #7d4e00;
+  --pc-ansi-12: #0550ae;
+  --pc-ansi-13: #8250df;
+  --pc-ansi-14: #1b7c83;
+  --pc-ansi-15: #1f2328;
+}
+
+.pc-conv-scroller {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.pc-conv-scroller:focus-visible {
+  outline: none;
+}
+
+/* Diff viewer: fixed row height (virtualized long diffs), horizontal scroll instead of wrapping. */
+.pc-diff {
+  background: var(--pc-matte-code);
+  font-family: var(--pc-font-mono);
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--pc-text-primary);
+}
+
+.pc-diff-row {
+  display: grid;
+  grid-template-columns: 3.4em 3.4em 1.4em 1fr;
+  height: 20px;
+  white-space: pre;
+}
+
+.pc-diff-num {
+  padding-right: 0.6em;
+  text-align: right;
+  color: var(--pc-text-muted);
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.pc-diff-sign {
+  text-align: center;
+  color: var(--pc-text-muted);
+  user-select: none;
+}
+
+.pc-diff-text {
+  padding-right: 1em;
+}
+
+.pc-diff-add {
+  background: var(--pc-diff-add-bg);
+}
+
+.pc-diff-add .pc-diff-sign {
+  color: var(--pc-diff-add-fg);
+}
+
+.pc-diff-del {
+  background: var(--pc-diff-del-bg);
+}
+
+.pc-diff-del .pc-diff-sign {
+  color: var(--pc-diff-del-fg);
+}
+
+.pc-diff-hunk {
+  color: var(--pc-diff-hunk-fg);
+  background: color-mix(in srgb, var(--pc-diff-hunk-fg) 8%, transparent);
+}
+
+.pc-msg {
+  contain: layout style;
+}

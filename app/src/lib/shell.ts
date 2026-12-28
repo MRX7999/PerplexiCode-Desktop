@@ -1,5 +1,5 @@
 import type { Update } from '@tauri-apps/plugin-updater';
-import { isTauri } from './rpc';
+import { isTauri, RpcCallError } from './rpc';
 
 export { isTauri };
 export type MenuAction = 'new-chat' | 'settings' | 'search' | 'toggle-sidebar' | 'command-palette';
@@ -7,7 +7,12 @@ export type SidecarStatus = 'starting' | 'ready' | 'down';
 
 async function command<T>(name: string, fallback: T, args?: Record<string, unknown>): Promise<T> {
   if (!isTauri()) return fallback;
-  return (await import('@tauri-apps/api/core')).invoke<T>(name, args);
+  try {
+    return await (await import('@tauri-apps/api/core')).invoke<T>(name, args);
+  } catch (error) {
+    if (error === 'keychain_unavailable') throw new RpcCallError(error, 'System keychain unavailable');
+    throw error;
+  }
 }
 
 function subscribe<T>(name: string, cb: (value: T) => void): () => void {

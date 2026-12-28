@@ -66,6 +66,9 @@ export async function startMockOpenAI({ scenario = 'plain' } = {}) {
       res.writeHead(status, { 'content-type': 'application/json' });
       res.end(JSON.stringify(body));
     };
+    if (req.method === 'GET' && req.url === '/v1/models') {
+      return json(200, { object: 'list', data: [{ id: 'fixture', object: 'model', created: 1, owned_by: 'local-tests' }] });
+    }
     if (req.method !== 'POST' || req.url !== '/v1/chat/completions') {
       return json(404, { error: { message: 'Expected POST /v1/chat/completions' } });
     }

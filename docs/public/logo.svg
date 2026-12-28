@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="35%" cy="25%" r="85%">
+      <stop offset="0%" stop-color="#1d2236"/>
+      <stop offset="65%" stop-color="#0d1017"/>
+      <stop offset="100%" stop-color="#090a0f"/>
+    </radialGradient>
+    <radialGradient id="orb" cx="32%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="32%" stop-color="#dce0ff"/>
+      <stop offset="66%" stop-color="#9ca9ff"/>
+      <stop offset="100%" stop-color="#5b6be1"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#bdc8ff"/>
+      <stop offset="50%" stop-color="#eef2ff"/>
+      <stop offset="100%" stop-color="#c7f7e4"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#bg)" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+  <circle cx="64" cy="64" r="38" stroke="url(#ring)" stroke-width="2.5" stroke-opacity="0.72"/>
+  <circle cx="64" cy="64" r="24" fill="url(#orb)"/>
+  <path d="M44 82L64 38L84 82" stroke="#090a0f" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.55"/>
+  <circle cx="64" cy="64" r="5" fill="#090a0f" fill-opacity="0.65"/>
+</svg>

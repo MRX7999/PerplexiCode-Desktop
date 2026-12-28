@@ -1,0 +1,317 @@
+/* Markdown content of the conversation (matte layer). Colours come from tokens.css only. */
+
+.pc-markdown {
+  color: var(--pc-text-primary);
+  font-size: 14.5px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.pc-markdown > :first-child {
+  margin-top: 0;
+}
+
+.pc-markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.pc-markdown p,
+.pc-markdown ul,
+.pc-markdown ol,
+.pc-markdown blockquote,
+.pc-markdown table,
+.pc-markdown .pc-code {
+  margin: 0.65em 0;
+}
+
+.pc-markdown h1,
+.pc-markdown h2,
+.pc-markdown h3,
+.pc-markdown h4 {
+  margin: 1.1em 0 0.45em;
+  line-height: 1.3;
+  font-weight: 650;
+}
+
+.pc-markdown h1 {
+  font-size: 1.35em;
+}
+
+.pc-markdown h2 {
+  font-size: 1.2em;
+}
+
+.pc-markdown h3 {
+  font-size: 1.07em;
+}
+
+.pc-markdown h4 {
+  font-size: 1em;
+}
+
+.pc-markdown ul,
+.pc-markdown ol {
+  padding-left: 1.4em;
+}
+
+.pc-markdown ul {
+  list-style: disc;
+}
+
+.pc-markdown ol {
+  list-style: decimal;
+}
+
+.pc-markdown li {
+  margin: 0.2em 0;
+}
+
+.pc-markdown li > input[type='checkbox'] {
+  margin: 0 0.45em 0 -1.2em;
+  vertical-align: -1px;
+  accent-color: var(--pc-accent);
+}
+
+.pc-markdown li:has(> input[type='checkbox']) {
+  list-style: none;
+}
+
+.pc-markdown a {
+  color: var(--pc-link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--pc-link) 40%, transparent);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.pc-markdown a:hover {
+  text-decoration-color: currentColor;
+}
+
+.pc-markdown blockquote {
+  border-left: 3px solid var(--pc-matte-border);
+  padding: 0.1em 0 0.1em 0.9em;
+  color: var(--pc-text-secondary);
+}
+
+.pc-markdown hr {
+  border: 0;
+  border-top: 1px solid var(--pc-matte-border);
+  margin: 1.2em 0;
+}
+
+.pc-markdown table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.pc-markdown th,
+.pc-markdown td {
+  border: 1px solid var(--pc-matte-border);
+  padding: 0.35em 0.7em;
+  text-align: left;
+  vertical-align: top;
+}
+
+.pc-markdown th {
+  background: var(--pc-matte-header);
+  font-weight: 600;
+}
+
+.pc-markdown :not(pre) > code {
+  font-family: var(--pc-font-mono);
+  font-size: 0.88em;
+  background: var(--pc-matte-header);
+  border: 1px solid var(--pc-matte-border);
+  border-radius: 5px;
+  padding: 0.08em 0.36em;
+}
+
+.pc-markdown .pc-math {
+  font-family: var(--pc-font-mono);
+  font-size: 0.92em;
+  color: var(--pc-text-secondary);
+}
+
+.pc-markdown .pc-math-display {
+  display: block;
+  margin: 0.5em 0;
+  white-space: pre-wrap;
+}
+
+/* Citation chips */
+.pc-markdown a.pc-cite {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35em;
+  height: 1.35em;
+  padding: 0 0.3em;
+  margin: 0 0.1em;
+  border-radius: var(--pc-radius-pill);
+  background: var(--pc-accent-soft);
+  color: var(--pc-link);
+  font-size: 0.72em;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  vertical-align: 0.18em;
+}
+
+.pc-markdown a.pc-cite:hover,
+.pc-markdown a.pc-cite:focus-visible {
+  background: var(--pc-accent);
+  color: var(--pc-text-on-accent);
+}
+
+/* Code blocks */
+.pc-markdown .pc-code {
+  background: var(--pc-matte-code);
+  border: 1px solid var(--pc-matte-border);
+  border-radius: var(--pc-radius-control);
+  overflow: hidden;
+}
+
+.pc-code-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 6px 0 12px;
+  background: var(--pc-matte-header);
+  border-bottom: 1px solid var(--pc-matte-border);
+  font-size: 12px;
+  color: var(--pc-text-secondary);
+}
+
+.pc-code-lang {
+  flex: 1;
+  font-family: var(--pc-font-mono);
+  text-transform: lowercase;
+}
+
+.pc-code-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.pc-code-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--pc-text-secondary);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.pc-code-btn:hover,
+.pc-code-btn[aria-pressed='true'] {
+  background: var(--pc-glass-pill-hover);
+  color: var(--pc-text-primary);
+}
+
+.pc-code-btn[data-copied='true'] {
+  color: var(--pc-success);
+}
+
+.pc-code-btn:focus-visible {
+  outline: 2px solid var(--pc-focus);
+  outline-offset: 1px;
+}
+
+.pc-markdown .pc-code pre {
+  margin: 0;
+  padding: 10px 14px 12px;
+  overflow-x: auto;
+  font-family: var(--pc-font-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  tab-size: 2;
+}
+
+.pc-markdown .pc-code.pc-code-wrap pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* highlight.js tokens mapped to the design-system syntax palette */
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-doctag,
+.hljs-section {
+  color: var(--pc-tok-keyword);
+}
+
+.hljs-type,
+.hljs-built_in,
+.hljs-class .hljs-title,
+.hljs-title.class_ {
+  color: var(--pc-tok-type);
+}
+
+.hljs-title,
+.hljs-title.function_,
+.hljs-function .hljs-title {
+  color: var(--pc-tok-fn);
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-attribute,
+.hljs-symbol,
+.hljs-template-tag {
+  color: var(--pc-tok-string);
+}
+
+.hljs-number,
+.hljs-variable.constant_,
+.hljs-bullet {
+  color: var(--pc-tok-number);
+}
+
+.hljs-meta,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class {
+  color: var(--pc-tok-macro);
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: var(--pc-tok-comment);
+  font-style: italic;
+}
+
+.hljs-operator,
+.hljs-punctuation {
+  color: var(--pc-tok-op);
+}
+
+.hljs-deletion {
+  color: var(--pc-diff-del-fg);
+}
+
+.hljs-attr,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-params {
+  color: var(--pc-text-primary);
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: 700;
+}

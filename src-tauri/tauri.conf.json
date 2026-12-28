@@ -14,20 +14,34 @@
     "macOSPrivateApi": true,
     "windows": [
       {
-        "label": "main", "title": "PerplexiCode Desktop",
-        "width": 1280, "height": 840, "minWidth": 860, "minHeight": 560,
-        "titleBarStyle": "Overlay", "hiddenTitle": true, "center": true
+        "label": "main",
+        "title": "PerplexiCode Desktop",
+        "width": 1280,
+        "height": 840,
+        "minWidth": 860,
+        "minHeight": 560,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "center": true
       },
       {
-        "label": "quick-entry", "title": "PerplexiCode", "url": "index.html#/quick",
-        "width": 680, "height": 180, "center": true, "visible": false,
-        "decorations": false, "alwaysOnTop": true, "resizable": false,
-        "skipTaskbar": true, "focus": false
+        "label": "quick-entry",
+        "title": "PerplexiCode",
+        "url": "/#/quick",
+        "width": 680,
+        "height": 180,
+        "center": true,
+        "visible": false,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "resizable": false,
+        "skipTaskbar": true,
+        "focus": false
       }
     ],
     "security": {
-      "csp": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src ipc: http://ipc.localhost; worker-src 'self' blob:; base-uri 'none'; form-action 'none'",
-      "devCsp": "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' ipc: http://ipc.localhost ws://127.0.0.1:1420; worker-src 'self' blob:; base-uri 'none'; form-action 'none'"
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src ipc: http://ipc.localhost; worker-src 'self' blob:; frame-src 'self' about:; base-uri 'none'; form-action 'none'",
+      "devCsp": "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' ipc: http://ipc.localhost ws://127.0.0.1:1420; worker-src 'self' blob:; frame-src 'self' about:; base-uri 'none'; form-action 'none'"
     }
   },
   "bundle": {
@@ -35,9 +49,12 @@
     "targets": ["app", "dmg", "nsis", "appimage", "deb"],
     "category": "DeveloperTool",
     "externalBin": ["binaries/pcd-node"],
-    "resources": { "resources/sidecar/sidecar.cjs": "sidecar/sidecar.cjs" },
+    "resources": {
+      "resources/sidecar/sidecar.cjs": "sidecar/sidecar.cjs",
+      "binaries/NODE-LICENSE.txt": "sidecar/NODE-LICENSE.txt"
+    },
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
-    "macOS": { "minimumSystemVersion": "12.0" }
+    "macOS": { "minimumSystemVersion": "13.5" }
   },
   "plugins": { "deep-link": { "desktop": { "schemes": ["perplexicode"] } } }
 }

@@ -10,7 +10,7 @@ export const hello = { protocolVersion: 1, clientVersion: 'desktop-tests' };
 
 // Do not inherit provider configuration, CLI accounts, project settings or user hooks.
 export function testEnv(home) {
-  const env = { HOME: home, USERPROFILE: home, PERPLEXICODE_HOME: join(home, '.perplexicode') };
+  const env = { HOME: home, USERPROFILE: home, PERPLEXICODE_HOME: join(home, '.perplexicode'), PCD_OFFLINE: '1' };
   for (const key of ['PATH', 'SystemRoot', 'ComSpec', 'PATHEXT', 'TEMP', 'TMP', 'TMPDIR', 'LANG']) {
     if (process.env[key]) env[key] = process.env[key];
   }

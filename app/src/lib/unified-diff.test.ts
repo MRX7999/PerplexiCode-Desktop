@@ -133,15 +133,8 @@ describe('parseUnifiedDiff', () => {
   });
 
   it('normalizes CRLF line endings cleanly', () => {
-    const raw = [
-      'diff --git a/win.txt b/win.txt',
-      '--- a/win.txt',
-      '+++ b/win.txt',
-      '@@ -1,2 +1,2 @@',
-      ' line1',
-      '-line2',
-      '+line2-edited',
-    ].join('\r\n') + '\r\n';
+    const raw =
+      ['diff --git a/win.txt b/win.txt', '--- a/win.txt', '+++ b/win.txt', '@@ -1,2 +1,2 @@', ' line1', '-line2', '+line2-edited'].join('\r\n') + '\r\n';
 
     const files = parseUnifiedDiff(raw);
     expect(files).toHaveLength(1);
@@ -151,23 +144,13 @@ describe('parseUnifiedDiff', () => {
   });
 
   it('handles binary file diffs and plain non-git diffs', () => {
-    const raw = [
-      'diff --git a/logo.png b/logo.png',
-      'index 111..222 100644',
-      'Binary files a/logo.png and b/logo.png differ',
-    ].join('\n');
+    const raw = ['diff --git a/logo.png b/logo.png', 'index 111..222 100644', 'Binary files a/logo.png and b/logo.png differ'].join('\n');
 
     const files = parseUnifiedDiff(raw);
     expect(files).toHaveLength(1);
     expect(files[0]!.isBinary).toBe(true);
 
-    const plain = [
-      '--- foo.txt\t2026-01-01 00:00:00',
-      '+++ foo.txt\t2026-01-02 00:00:00',
-      '@@ -1,1 +1,1 @@',
-      '-old',
-      '+new',
-    ].join('\n');
+    const plain = ['--- foo.txt\t2026-01-01 00:00:00', '+++ foo.txt\t2026-01-02 00:00:00', '@@ -1,1 +1,1 @@', '-old', '+new'].join('\n');
     const plainFiles = parseUnifiedDiff(plain);
     expect(plainFiles).toHaveLength(1);
     expect(plainFiles[0]!.displayPath).toBe('foo.txt');
@@ -176,17 +159,7 @@ describe('parseUnifiedDiff', () => {
   });
 
   it('aligns side-by-side rows properly for uneven deletion/addition blocks', () => {
-    const raw = [
-      'diff --git a/a.ts b/a.ts',
-      '--- a/a.ts',
-      '+++ b/a.ts',
-      '@@ -1,3 +1,4 @@',
-      ' ctx1',
-      '-del1',
-      '+add1',
-      '+add2',
-      ' ctx2',
-    ].join('\n');
+    const raw = ['diff --git a/a.ts b/a.ts', '--- a/a.ts', '+++ b/a.ts', '@@ -1,3 +1,4 @@', ' ctx1', '-del1', '+add1', '+add2', ' ctx2'].join('\n');
 
     const file = parseUnifiedDiff(raw)[0]!;
     const rows = buildSideBySideRows(file.hunks[0]!);

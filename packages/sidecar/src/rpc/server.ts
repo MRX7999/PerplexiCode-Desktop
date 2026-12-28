@@ -25,7 +25,8 @@ export type ShellListener<N extends keyof ShellNotifications> = (data: ShellNoti
 
 /** One connected peer: the Tauri shell over stdio, or a browser tab over the development WebSocket. */
 export interface Connection {
-  send(frame: unknown): void;
+  /** Writes one serialized frame (no trailing newline). */
+  send(line: string): void;
   /** true for the Tauri shell: it answers host requests (keychain, notifications). */
   readonly isShell: boolean;
 }
@@ -38,6 +39,7 @@ export class RpcServer {
   private readonly handlers = new Map<string, Handler<RpcMethod>>();
   private readonly shellListeners = new Map<string, Array<(data: unknown) => void | Promise<void>>>();
   private readonly connections = new Set<Connection>();
+  private frameGuard: (line: string) => string = (line) => line;
   private readonly pendingHost = new Map<string, { resolve: (value: unknown) => void; reject: (error: Error) => void; timer: NodeJS.Timeout }>();
 
   constructor(private readonly log: (level: 'debug' | 'info' | 'warn' | 'error', line: string) => void = () => undefined) {}
@@ -55,6 +57,18 @@ export class RpcServer {
     this.shellListeners.set(name, list);
   }
 
+  /**
+   * Installs the outbound redaction guard: every response and event frame passes through it before it
+   * is written. Host requests to the shell are exempt (secrets.set must carry the value to the keychain).
+   */
+  setFrameGuard(guard: (line: string) => string): void {
+    this.frameGuard = guard;
+  }
+
+  private sendGuarded(connection: Connection, frame: unknown): void {
+    connection.send(this.frameGuard(JSON.stringify(frame)));
+  }
+
   methods(): string[] {
     return [...this.handlers.keys()].sort();
   }
@@ -65,10 +79,10 @@ export class RpcServer {
   }
 
   emit<E extends RpcEventName>(event: E, data: RpcEvents[E]): void {
-    const frame = { event, data };
+    const line = this.frameGuard(JSON.stringify({ event, data }));
     for (const connection of this.connections) {
       try {
-        connection.send(frame);
+        connection.send(line);
       } catch (error) {
         this.log('warn', `event ${event} not delivered: ${(error as Error).message}`);
       }
@@ -97,7 +111,7 @@ export class RpcServer {
         reject(new RpcFailure('internal', `host request ${method} timed out`));
       }, timeoutMs);
       this.pendingHost.set(hostId, { resolve: resolve as (value: unknown) => void, reject, timer });
-      shell.send(request);
+      shell.send(JSON.stringify(request));
     });
   }
 
@@ -138,19 +152,19 @@ export class RpcServer {
     const id = frame.id;
     const handler = this.handlers.get(frame.method);
     if (!handler) {
-      connection.send({ id, error: { code: 'unsupported', message: `Unknown method ${frame.method}` } satisfies RpcError });
+      this.sendGuarded(connection, { id, error: { code: 'unsupported', message: `Unknown method ${frame.method}` } satisfies RpcError });
       return;
     }
     try {
       const result = await handler((frame.params ?? {}) as never);
-      connection.send({ id, result: result ?? null });
+      this.sendGuarded(connection, { id, result: result ?? null });
     } catch (error) {
       if (error instanceof RpcFailure) {
-        connection.send({ id, error: { code: error.code, message: error.message, data: error.data } satisfies RpcError });
+        this.sendGuarded(connection, { id, error: { code: error.code, message: error.message, data: error.data } satisfies RpcError });
       } else {
         const message = error instanceof Error ? error.message : String(error);
         this.log('error', `${frame.method} failed: ${error instanceof Error && error.stack ? error.stack : message}`);
-        connection.send({ id, error: { code: 'internal', message } satisfies RpcError });
+        this.sendGuarded(connection, { id, error: { code: 'internal', message } satisfies RpcError });
       }
     }
   }

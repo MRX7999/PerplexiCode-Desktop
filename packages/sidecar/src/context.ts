@@ -3,6 +3,8 @@ import * as path from 'node:path';
 import type { AppInfo, DeepPartial, DesktopSettings, SessionKind } from '@pcd/protocol';
 import { PROTOCOL_VERSION } from '@pcd/protocol';
 import type { AgentTask, McpToolProvider } from '@core/agent/task';
+import type { AgentHost } from '@core/agent/tools';
+import type { ProjectSyncResult } from '@core/agent/projectSync';
 import type { CoreSession } from '@core/core/runner';
 import type { AccountSession } from '@core/api/types';
 import type { AccountManager } from '@core/storage/accountManager';
@@ -94,6 +96,22 @@ export interface ServiceProviders {
   isTrusted?: (cwd: string) => boolean;
   /** Persists an allow rule (Claude Code syntax, e.g. "Bash(npm test)") at project or user scope. */
   rememberRule?: (scope: 'project' | 'user', cwd: string, rule: string) => Promise<void>;
+  /**
+   * Remote core (services/remote.ts). While connected, new sessions that do not run in a worktree
+   * execute their tools through createAgentHost() with remote cwd() as the session cwd.
+   */
+  /**
+   * Perplexity Space sync for Project Mode (services/space.ts): handed to AgentTask as
+   * prepareProjectContext. undefined result = no Space for this request.
+   */
+  space?: {
+    prepare(cwd: string, priorityPaths: string[]): Promise<(ProjectSyncResult & { projectAccountId: string }) | undefined>;
+  };
+  remote?: {
+    connected(): boolean;
+    cwd(): string | undefined;
+    createAgentHost(): AgentHost | undefined;
+  };
 }
 
 export function resolveDataDir(): string {

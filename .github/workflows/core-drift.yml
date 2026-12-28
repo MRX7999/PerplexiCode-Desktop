@@ -1,7 +1,7 @@
 name: Upstream core drift
 on:
   schedule:
-    - cron: '37 1 * * *'
+    - cron: '37 1 * * 1'
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,7 +25,8 @@ jobs:
           latest=${latest#v}
           [[ $latest =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && $pinned =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           title='Update the vendored PerplexiCode core'
-          issue=$(gh issue list --state open --author 'app/github-actions' --json title,number --jq '.[] | select(.title == "Update the vendored PerplexiCode core") | .number' | head -1)
+          issue=$(gh issue list --state open --search "in:title \"$title\"" --json author,title,number \
+            --jq '[.[] | select(.title == "Update the vendored PerplexiCode core" and (.author.login == "app/github-actions" or .author.login == "github-actions[bot]"))][0].number // empty')
           if dpkg --compare-versions "$latest" gt "$pinned"; then
             body="Pinned: $pinned. Latest: [$latest](https://github.com/$repo/releases/latest). Review upstream changes, sync the snapshot, and run npm run core:verify and CI."
             if [[ -n $issue ]]; then

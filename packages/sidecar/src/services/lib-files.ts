@@ -2,11 +2,15 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { stripBom } from '@core/core/winCore';
-import type { ServiceContext } from '../context';
 import { RpcFailure } from '../rpc/server';
 
-export function home(ctx: ServiceContext): string {
-  return path.basename(ctx.dataDir) === '.perplexicode' ? path.dirname(ctx.dataDir) : ctx.dataDir;
+/** Avoid forwarding parser diagnostics that can contain credentials. */
+export function parseUrl(raw: string): URL | undefined {
+  try {
+    return new URL(raw);
+  } catch {
+    return undefined;
+  }
 }
 
 export function folder(cwd?: string): string {
@@ -40,7 +44,9 @@ export function readJson(file: string): Record<string, unknown> {
   try {
     const data: unknown = JSON.parse(stripBom(fs.readFileSync(file, 'utf8')));
     if (object(data)) return data;
-  } catch { /* Never forward parser errors: they can include file contents. */ }
+  } catch {
+    /* Never forward parser errors: they can include file contents. */
+  }
   throw new RpcFailure('bad_request', 'Invalid JSON configuration. Repair the file before editing.');
 }
 

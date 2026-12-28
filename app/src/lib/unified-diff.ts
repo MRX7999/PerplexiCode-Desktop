@@ -335,12 +335,8 @@ export function buildSideBySideRows(hunk: UnifiedDiffHunk): SideBySideRow[] {
       const d = dels[k];
       const a = adds[k];
       rows.push({
-        left: d
-          ? { lineNumber: d.oldLine, text: d.text, kind: 'del', noNewline: d.noNewline }
-          : { lineNumber: null, text: '', kind: 'empty' },
-        right: a
-          ? { lineNumber: a.newLine, text: a.text, kind: 'add', noNewline: a.noNewline }
-          : { lineNumber: null, text: '', kind: 'empty' },
+        left: d ? { lineNumber: d.oldLine, text: d.text, kind: 'del', noNewline: d.noNewline } : { lineNumber: null, text: '', kind: 'empty' },
+        right: a ? { lineNumber: a.newLine, text: a.text, kind: 'add', noNewline: a.noNewline } : { lineNumber: null, text: '', kind: 'empty' },
       });
     }
   }

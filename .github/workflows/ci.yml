@@ -1,5 +1,5 @@
 name: CI
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 concurrency:
@@ -11,7 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # Save private runner minutes on branch pushes. PRs, tags and manual runs still cover macOS.
+        os: &runners ${{ fromJSON(github.event.repository.private && github.event_name == 'push' && github.ref_type == 'branch' && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest","windows-latest","macos-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -22,10 +23,24 @@ jobs:
       - run: npm run core:verify
       - run: npm run typecheck
       - run: npm run lint
+      - name: Check Unix installer
+        if: runner.os != 'Windows'
+        run: |
+          bash scripts/install.sh --dry-run
+          bash scripts/install.sh --version 0.1.0 --dry-run
+          bash scripts/install.sh --uninstall --dry-run
+      - name: Check Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./scripts/install.ps1 -DryRun
+          ./scripts/install.ps1 -Version 0.1.0 -DryRun
+          ./scripts/install.ps1 -Uninstall -DryRun
+          $null = [scriptblock]::Create((Get-Content -Raw ./scripts/dev-setup.ps1))
       - run: npm test
         env:
           PERPLEXICODE_HOME: ${{ runner.temp }}/unit
-      - run: npm run build:sidecar
+      - run: npm run check:contract
       - run: node --test "tests/integration/*.test.mjs"
         env:
           PERPLEXICODE_HOME: ${{ runner.temp }}/integration
@@ -34,7 +49,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: *runners
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -55,8 +70,10 @@ jobs:
         if: runner.os == 'Linux'
         env:
           PERPLEXICODE_HOME: ${{ runner.temp }}/desktop
+          PCD_SMOKE_TEST: '1'
+          PCD_OFFLINE: '1'
           WEBKIT_DISABLE_DMABUF_RENDERER: '1'
         run: |
-          status=0
-          xvfb-run -a dbus-run-session -- timeout --kill-after=5s 12s src-tauri/target/debug/perplexicode-desktop || status=$?
-          if [[ $status -ne 124 ]]; then echo "Unexpected exit: $status"; exit 1; fi
+          set -eo pipefail
+          xvfb-run -a dbus-run-session -- timeout --kill-after=5s 45s src-tauri/target/debug/perplexicode-desktop 2>&1 | tee "$RUNNER_TEMP/startup.log"
+          grep -F '[pcd] app.hello OK protocol=1' "$RUNNER_TEMP/startup.log"

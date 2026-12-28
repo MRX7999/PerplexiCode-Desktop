@@ -49,7 +49,7 @@
   /* Text */
   --pc-text-primary: #f4f6fb;
   --pc-text-secondary: #9da6b8;
-  --pc-text-muted: #677084;
+  --pc-text-muted: #8a93a6;
   --pc-text-on-accent: #10131c;
   --pc-link: #a5b4fc;
 
@@ -85,7 +85,7 @@
   --pc-tok-string: #a6e3a1;
   --pc-tok-number: #f6c177;
   --pc-tok-macro: #74c7ec;
-  --pc-tok-comment: #636b7e;
+  --pc-tok-comment: #8590a5;
   --pc-tok-op: #94a3b8;
 }
 
@@ -118,7 +118,7 @@
 
   --pc-text-primary: #10131c;
   --pc-text-secondary: #4b5567;
-  --pc-text-muted: #7b8496;
+  --pc-text-muted: #5f6b7f;
   --pc-text-on-accent: #10131c;
   --pc-link: #4338ca;
 
@@ -150,7 +150,7 @@
   --pc-tok-string: #15803d;
   --pc-tok-number: #b45309;
   --pc-tok-macro: #0e7490;
-  --pc-tok-comment: #8a93a5;
+  --pc-tok-comment: #5f6b7f;
   --pc-tok-op: #475569;
 }
 

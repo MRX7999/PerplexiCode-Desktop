@@ -15,12 +15,16 @@ export function registerContext(ctx: ServiceContext): void {
     }
     const report = await task.inspectContext();
     return {
-      usedChars: report.totalChars, maxChars: report.maxPromptChars, usageRatio: report.usageRatio,
-      autoCompactThresholdChars: report.autoCompactThresholdChars, setup: report.setup,
-      compactedCharsSaved: report.compactedCharsSaved, excludedCount: report.excludedCount,
+      usedChars: report.totalChars,
+      maxChars: report.maxPromptChars,
+      usageRatio: report.usageRatio,
+      autoCompactThresholdChars: report.autoCompactThresholdChars,
+      setup: report.setup,
+      compactedCharsSaved: report.compactedCharsSaved,
+      excludedCount: report.excludedCount,
       items: report.items.map(({ category, canExclude, ...item }) => ({ ...item, kind: category, removable: canExclude })),
     };
   }
-  ctx.rpc.register('context.inspect', ({sessionId}) => inspect(sessionId));
+  ctx.rpc.register('context.inspect', ({ sessionId }) => inspect(sessionId));
   ctx.rpc.register('context.setExcluded', (p) => inspect(p.sessionId, p));
 }

@@ -2,7 +2,7 @@ import type { Project } from '@pcd/protocol';
 import { create } from 'zustand';
 import { rpc } from '@/lib/rpc';
 
-type ProjectPatch = Partial<Pick<Project, 'name' | 'path' | 'instructions' | 'icon' | 'color' | 'pinned' | 'trusted'>>;
+type ProjectPatch = Partial<Pick<Project, 'name' | 'path' | 'instructions' | 'icon' | 'color' | 'pinned'>>;
 
 interface ProjectsState {
   projects: Project[];
@@ -10,6 +10,8 @@ interface ProjectsState {
   create(input: { name: string; path?: string; instructions?: string }): Promise<Project>;
   update(id: string, patch: ProjectPatch): Promise<Project>;
   remove(id: string, deleteSessions?: boolean): Promise<void>;
+  /** Trust is stored per folder (trust.set); optimistic with rollback. */
+  setTrusted(id: string, trusted: boolean): Promise<void>;
 }
 
 function upsert(projects: Project[], project: Project): Project[] {
@@ -44,6 +46,21 @@ export const useProjects = create<ProjectsState>((set, get) => ({
   async remove(id, deleteSessions) {
     await rpc.call('projects.delete', { id, deleteSessions });
     set({ projects: get().projects.filter((p) => p.id !== id) });
+  },
+  async setTrusted(id, trusted) {
+    const before = get().projects;
+    const current = before.find((p) => p.id === id);
+    if (!current?.path) return;
+    set({ projects: upsert(before, { ...current, trusted }) });
+    try {
+      const result = await rpc.call('trust.set', { cwd: current.path, trusted });
+      const latest = get().projects.find((p) => p.id === id);
+      if (latest) set({ projects: upsert(get().projects, { ...latest, trusted: result.trusted }) });
+    } catch (error) {
+      const latest = get().projects.find((p) => p.id === id);
+      if (latest) set({ projects: upsert(get().projects, { ...latest, trusted: current.trusted }) });
+      throw error;
+    }
   },
 }));
 

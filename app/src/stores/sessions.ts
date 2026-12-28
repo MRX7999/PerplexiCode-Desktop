@@ -108,17 +108,6 @@ function removeMessage(list: MessageList, id: string): MessageList {
   return { ids: list.ids.filter((x) => x !== id), byId };
 }
 
-function emptyView(summary?: SessionSummary): SessionView {
-  return {
-    messages: EMPTY_LIST,
-    subtaskMessages: {},
-    subtasks: [],
-    todos: [],
-    status: { state: summary?.state ?? 'idle', requestCount: summary?.requestCount ?? 0 },
-    checkpoints: [],
-  };
-}
-
 function viewFromSnapshot(snapshot: SessionSnapshot): SessionView {
   const subtaskMessages: Record<string, MessageList> = {};
   for (const [taskId, messages] of Object.entries(snapshot.subtaskMessages)) subtaskMessages[taskId] = toList(messages);

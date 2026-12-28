@@ -65,6 +65,10 @@ export type RpcErrorCode =
   | 'denied'
   | 'busy'
   | 'unsupported'
+  /** The shell's OS keychain is locked/unavailable. Fails closed; PCD_SECRET_BACKEND=file opts into a plaintext 0600 file. */
+  | 'keychain_unavailable'
+  /** A file, diff or listing exceeds the transfer cap. */
+  | 'too_large'
   | 'internal';
 
 export interface RpcError {
@@ -146,6 +150,8 @@ export interface CoreMethods {
       models: ModelInfo[];
       computeModes: ComputeModeOption[];
       modes: ModeInfo[];
+      /** Problems the first paint must surface (e.g. keychain_unavailable: accounts could not be read). */
+      issues: RpcError[];
     };
   };
   'app.doctor': { params: Record<string, never>; result: { checks: Array<{ id: string; label: string; ok: boolean; detail: string }> } };
@@ -202,7 +208,7 @@ export interface CoreMethods {
   // -- projects -------------------------------------------------------------------------------
   'projects.list': { params: Record<string, never>; result: Project[] };
   'projects.create': { params: { name: string; path?: string; instructions?: string; icon?: string; color?: string }; result: Project };
-  'projects.update': { params: { id: string; patch: Partial<Pick<Project, 'name' | 'path' | 'instructions' | 'icon' | 'color' | 'pinned' | 'trusted'>> }; result: Project };
+  'projects.update': { params: { id: string; patch: Partial<Pick<Project, 'name' | 'path' | 'instructions' | 'icon' | 'color' | 'pinned'>> }; result: Project };
   'projects.delete': { params: { id: string; deleteSessions?: boolean }; result: { ok: true } };
 
   // -- workspace files (only inside the cwd of an existing session or the path of a project) ----
@@ -226,6 +232,8 @@ export interface CoreEvents {
   'app.log': { level: 'debug' | 'info' | 'warn' | 'error'; line: string; ts: number };
   'settings.changed': { settings: DesktopSettings };
   'accounts.changed': { accounts: AccountSummary[] };
+  /** Outcome of a sign-in window capture (shell.loginCookies). Never carries the cookie. */
+  'accounts.loginResult': { ok: true; account: AccountSummary } | { ok: false; code: RpcErrorCode; message: string };
   'models.changed': { models: ModelInfo[] };
   /** Created, renamed, state change, pin, archive... */
   'session.updated': { summary: SessionSummary };

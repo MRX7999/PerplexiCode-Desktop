@@ -28,7 +28,7 @@ export const useSettings = create<SettingsState>((set, get) => ({
   async update(patch) {
     const before = get().settings;
     if (before) {
-      const optimistic = deepMerge(before, patch);
+      const optimistic = deepMerge<DesktopSettings>(before, patch);
       applySideEffects(optimistic);
       set({ settings: optimistic });
     }

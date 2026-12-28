@@ -19,12 +19,12 @@ export class RpcCallError extends Error {
 
 type Listener = (data: unknown) => void;
 
-interface Transport {
+export interface Transport {
   /** Sends a request frame; resolves with the raw response frame. */
   request(frame: { id: string; method: string; params: unknown }): Promise<{ id: string; result?: unknown; error?: RpcError }>;
   /** Subscribes to every event frame. */
   subscribe(onEvent: (event: string, data: unknown) => void): void;
-  readonly kind: 'tauri' | 'ws' | 'none';
+  readonly kind: 'tauri' | 'ws' | 'none' | 'mock';
 }
 
 export function isTauri(): boolean {
@@ -123,6 +123,9 @@ function noTransport(): Transport {
 }
 
 function pickTransport(): Transport {
+  // Dev mock transport (app/src/lib/rpc.mock.ts), installed by main.tsx before this module loads.
+  const injected = (globalThis as { __PCD_TRANSPORT__?: Transport }).__PCD_TRANSPORT__;
+  if (injected) return injected;
   if (isTauri()) return tauriTransport();
   const fromQuery = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('ws') : null;
   const url = fromQuery || (import.meta.env.VITE_PCD_WS_URL as string | undefined);

@@ -168,7 +168,17 @@ export interface ServiceMethods {
   'mcp.catalog': { params: Record<string, never>; result: { templates: McpCatalogTemplate[] } };
   'mcp.install': { params: { templateId: string; values: Record<string, string>; scope: McpScope; cwd?: string }; result: { servers: McpServerSummary[] } };
   'mcp.add': {
-    params: { name: string; transport: McpTransportKind; command?: string; args?: string[]; url?: string; env?: Record<string, string>; headers?: Record<string, string>; scope: McpScope; cwd?: string };
+    params: {
+      name: string;
+      transport: McpTransportKind;
+      command?: string;
+      args?: string[];
+      url?: string;
+      env?: Record<string, string>;
+      headers?: Record<string, string>;
+      scope: McpScope;
+      cwd?: string;
+    };
     result: { servers: McpServerSummary[] };
   };
   'mcp.remove': { params: { name: string; scope: McpScope; cwd?: string }; result: { servers: McpServerSummary[] } };
@@ -182,16 +192,28 @@ export interface ServiceMethods {
   // -- Library: subagents, skills, task presets ---------------------------------------------------
   'library.list': { params: { cwd?: string }; result: { items: LibraryItem[] } };
   'library.install': { params: { kind: LibraryKind; name: string; scope: 'user' | 'project'; cwd?: string }; result: { items: LibraryItem[] } };
-  'library.create': { params: { kind: LibraryKind; name: string; description: string; body: string; scope: 'user' | 'project'; cwd?: string; details?: LibraryItem['details'] }; result: LibraryItem };
+  'library.create': {
+    params: { kind: LibraryKind; name: string; description: string; body: string; scope: 'user' | 'project'; cwd?: string; details?: LibraryItem['details'] };
+    result: LibraryItem;
+  };
   'library.remove': { params: { kind: LibraryKind; name: string; scope: 'user' | 'project'; cwd?: string }; result: { items: LibraryItem[] } };
   'library.read': { params: { kind: LibraryKind; name: string; scope: LibraryScope; cwd?: string }; result: { content: string } };
-  'skills.search': { params: { query: string }; result: { results: SkillSearchResult[]; errors: Array<{ registry: SkillSearchResult['registry']; message: string }> } };
+  'skills.search': {
+    params: { query: string };
+    result: { results: SkillSearchResult[]; errors: Array<{ registry: SkillSearchResult['registry']; message: string }> };
+  };
   /** No item when blocked or when review requires confirmation. Pass the returned hash on retry. */
-  'skills.install': { params: { source: string; as?: string; scope: 'user' | 'project'; cwd?: string; allowRisky?: boolean; hash?: string }; result: { item?: LibraryItem; scan: SkillScanReport; hash: string } };
+  'skills.install': {
+    params: { source: string; as?: string; scope: 'user' | 'project'; cwd?: string; allowRisky?: boolean; hash?: string };
+    result: { item?: LibraryItem; scan: SkillScanReport; hash: string };
+  };
 
   // -- Permissions, trust, hooks ------------------------------------------------------------------
   'permissions.get': { params: { cwd?: string }; result: { layers: PermissionRuleLayer[] } };
-  'permissions.setRules': { params: { scope: 'user' | 'project' | 'local'; cwd?: string; allow: string[]; ask: string[]; deny: string[]; defaultMode?: PermissionMode }; result: { layers: PermissionRuleLayer[] } };
+  'permissions.setRules': {
+    params: { scope: 'user' | 'project' | 'local'; cwd?: string; allow: string[]; ask: string[]; deny: string[]; defaultMode?: PermissionMode };
+    result: { layers: PermissionRuleLayer[] };
+  };
   'trust.get': { params: { cwd: string }; result: { trusted: boolean; definesHooks: boolean; definesMcp: boolean } };
   'trust.set': { params: { cwd: string; trusted: boolean }; result: { trusted: boolean } };
   'hooks.list': { params: { cwd?: string }; result: { hooks: HookSummary[] } };

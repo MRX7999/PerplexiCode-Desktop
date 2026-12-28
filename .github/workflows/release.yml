@@ -1,0 +1,151 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            variant: macos-arm64
+            target: aarch64-apple-darwin
+            bundles: app,dmg
+          - os: macos-latest
+            variant: macos-x64
+            target: x86_64-apple-darwin
+            bundles: app,dmg
+          - os: windows-latest
+            variant: windows-x64
+            target: x86_64-pc-windows-msvc
+            bundles: nsis
+          - os: ubuntu-24.04
+            variant: linux-x64
+            target: x86_64-unknown-linux-gnu
+            bundles: appimage,deb
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 100
+    env:
+      PCD_TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/node
+      - uses: ./.github/actions/native
+        with:
+          target: ${{ matrix.target }}
+      - run: npm run core:verify
+      - name: Import optional Authenticode certificate
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          PFX: ${{ secrets.WINDOWS_CERTIFICATE }}
+          PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          if (!$env:PFX) { return }
+          $path = Join-Path $env:RUNNER_TEMP 'certificate.pfx'
+          try {
+            [IO.File]::WriteAllBytes($path, [Convert]::FromBase64String($env:PFX))
+            $pass = ConvertTo-SecureString $env:PASSWORD -AsPlainText -Force
+            $cert = Import-PfxCertificate -FilePath $path -CertStoreLocation Cert:\CurrentUser\My -Password $pass
+            $leaf = @($cert | Where-Object HasPrivateKey)
+            if ($leaf.Count -ne 1) { throw 'Expected one signing identity' }
+            "THUMBPRINT=$($leaf[0].Thumbprint)" >> $env:GITHUB_ENV
+          } finally {
+            Remove-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
+          }
+      - name: Validate tag and configure signing
+        id: signing
+        shell: bash
+        env:
+          SIGNED: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
+          TAURI_UPDATER_PUBKEY: ${{ vars.TAURI_UPDATER_PUBKEY || secrets.TAURI_UPDATER_PUBKEY }}
+          APPLE: ${{ runner.os == 'macOS' && secrets.APPLE_CERTIFICATE != '' }}
+        run: |
+          node --input-type=module <<'JS'
+          import { writeFileSync } from 'node:fs';
+          import pkg from './package.json' with { type: 'json' };
+          const env = process.env;
+          if (env.GITHUB_REF_NAME !== 'v' + pkg.version) throw Error('Tag/version mismatch');
+          const signed = env.SIGNED === 'true';
+          if (signed && !env.TAURI_UPDATER_PUBKEY) throw Error('Set TAURI_UPDATER_PUBKEY alongside the private key');
+          const bundle = { createUpdaterArtifacts: signed };
+          if (env.THUMBPRINT) bundle.windows = {
+            certificateThumbprint: env.THUMBPRINT, digestAlgorithm: 'sha256', timestampUrl: 'http://timestamp.digicert.com'
+          };
+          const plugins = signed ? { updater: { pubkey: env.TAURI_UPDATER_PUBKEY } } : {};
+          writeFileSync('release.conf.json', JSON.stringify({ bundle, plugins }));
+          JS
+          echo "signed=$SIGNED" >> "$GITHUB_OUTPUT"
+          echo "apple=$APPLE" >> "$GITHUB_OUTPUT"
+      - name: Build bundles
+        if: steps.signing.outputs.apple != 'true'
+        uses: tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb # action-v1.0.1
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          TAURI_UPDATER_PUBKEY: ${{ steps.signing.outputs.signed == 'true' && (vars.TAURI_UPDATER_PUBKEY || secrets.TAURI_UPDATER_PUBKEY) || '' }}
+        with: &options
+          args: --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --config release.conf.json
+          uploadUpdaterJson: false
+      - name: Build and notarize with Developer ID
+        if: steps.signing.outputs.apple == 'true'
+        uses: tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb # action-v1.0.1
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          TAURI_UPDATER_PUBKEY: ${{ steps.signing.outputs.signed == 'true' && (vars.TAURI_UPDATER_PUBKEY || secrets.TAURI_UPDATER_PUBKEY) || '' }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        with: *options
+      - name: Stage installers and updater artifacts
+        run: node scripts/release-assets.mjs stage ${{ matrix.variant }} ${{ matrix.target }} ${{ steps.signing.outputs.signed }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installers-${{ matrix.variant }}
+          path: release-files/*
+          if-no-files-found: error
+          compression-level: 0
+
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      attestations: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: installers-*
+          merge-multiple: true
+          path: release-files
+      - run: node scripts/release-assets.mjs finalize
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        if: "!github.event.repository.private || vars.ATTESTATIONS_ENABLED == 'true'"
+        with:
+          subject-path: release-files/*
+          create-storage-record: false
+      - name: Create draft (never publish automatically)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" release-files/* --draft --verify-tag --generate-notes --title "PerplexiCode Desktop $GITHUB_REF_NAME"

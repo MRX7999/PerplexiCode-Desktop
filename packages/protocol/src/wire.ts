@@ -86,6 +86,8 @@ export interface UiMessage {
   };
   checkpoint?: { seq: number; restored?: boolean };
   images?: string[];
+  /** Desktop only (set by the sidecar on 'subtask' cards): taskId of the child task the card spawned. */
+  subtaskId?: string;
 }
 
 export interface TodoItem {

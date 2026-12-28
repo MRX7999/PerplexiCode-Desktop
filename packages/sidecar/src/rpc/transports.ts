@@ -11,8 +11,8 @@ import type { Connection, RpcServer } from './server';
 export function serveStdio(server: RpcServer, onClose: () => void): void {
   const connection: Connection = {
     isShell: true,
-    send(frame) {
-      process.stdout.write(JSON.stringify(frame) + '\n');
+    send(line) {
+      process.stdout.write(line + '\n');
     },
   };
   server.attach(connection);
@@ -65,8 +65,8 @@ export async function serveDevWebSocket(server: RpcServer, port: number, token =
     wss.handleUpgrade(req, socket, head, (ws) => {
       const connection: Connection = {
         isShell: false,
-        send(frame) {
-          if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(frame));
+        send(line) {
+          if (ws.readyState === ws.OPEN) ws.send(line);
         },
       };
       const detach = server.attach(connection);

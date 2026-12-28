@@ -128,12 +128,10 @@ export function formatShortcutForPlatform(shortcut: string, platform?: 'darwin' 
     .join(isMac ? '' : '+');
 }
 
-/**
- * Validates a Claude-Code-style permission rule.
- * Supported forms:
- *  - Bare tool name: `Read`, `Write`, `Edit`, `Bash`, `WebFetch`, `Glob`, `Grep`, `mcp__server__tool`, `mcp__server__*`
- *  - Tool with pattern specifier: `Bash(npm test:*)`, `Read(**/.env)`, `Edit(src/**)`, `WebFetch(domain:docs.example.com)`
- */
+// Validates a Claude-Code-style permission rule.
+// Supported forms:
+//  - Bare tool name: Read, Write, Edit, Bash, WebFetch, Glob, Grep, mcp__server__tool, mcp__server__*
+//  - Tool with pattern specifier: Bash(npm test:*), Read(**/.env), Edit(src/**), WebFetch(domain:docs.example.com)
 export function validatePermissionRule(raw: string): ValidationResult {
   const rule = raw.trim();
   if (!rule) {
@@ -208,14 +206,20 @@ export function validateRemoteEndpoint(raw: string): ValidationResult {
   if (!trimmed) return { valid: false, errorKey: 'validation.endpointRequired' };
   if (trimmed.startsWith('unix://')) {
     const socketPath = trimmed.slice('unix://'.length);
-    if (!socketPath || socketPath.trim() === '') {
+    if (!socketPath.startsWith('/') || socketPath.trim().length <= 1) {
+      return { valid: false, errorKey: 'validation.endpointInvalid' };
+    }
+    return { valid: true };
+  }
+  if (trimmed.startsWith('/')) {
+    if (trimmed.trim().length <= 1) {
       return { valid: false, errorKey: 'validation.endpointInvalid' };
     }
     return { valid: true };
   }
   try {
     const parsed = new URL(trimmed);
-    if (parsed.protocol !== 'ws:' && parsed.protocol !== 'wss:') {
+    if (parsed.protocol !== 'wss:') {
       return { valid: false, errorKey: 'validation.endpointScheme' };
     }
     return { valid: true };

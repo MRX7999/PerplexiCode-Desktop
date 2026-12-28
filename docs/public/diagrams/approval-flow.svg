@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" fill="none">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1.5L8.5 5L1 8.5" stroke="#9ca9ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </marker>
+    <marker id="arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1.5L8.5 5L1 8.5" stroke="#facc15" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </marker>
+    <marker id="arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1.5L8.5 5L1 8.5" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="420" rx="18" fill="#0d1017" stroke="#252b3d" stroke-width="1.5"/>
+  <text x="32" y="36" fill="#f4f6fb" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="16" font-weight="700">Message Flow — Tool &amp; Command Approval</text>
+  <text x="32" y="55" fill="#9da6b8" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12">How an edit or shell command pauses for user review before executing in the workspace.</text>
+
+  <!-- Lifelines -->
+  <rect x="44" y="76" width="160" height="36" rx="10" fill="#151824" stroke="#3b4566"/>
+  <text x="124" y="99" text-anchor="middle" fill="#7dd3fc" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="600">UI (WebView)</text>
+  <line x1="124" y1="112" x2="124" y2="394" stroke="#262d42" stroke-dasharray="4 4"/>
+
+  <rect x="284" y="76" width="160" height="36" rx="10" fill="#151824" stroke="#3b4566"/>
+  <text x="364" y="99" text-anchor="middle" fill="#a5b4fc" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="600">Tauri Shell</text>
+  <line x1="364" y1="112" x2="364" y2="394" stroke="#262d42" stroke-dasharray="4 4"/>
+
+  <rect x="524" y="76" width="160" height="36" rx="10" fill="#151824" stroke="#3b4566"/>
+  <text x="604" y="99" text-anchor="middle" fill="#86efac" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="600">Sidecar + Core</text>
+  <line x1="604" y1="112" x2="604" y2="394" stroke="#262d42" stroke-dasharray="4 4"/>
+
+  <rect x="764" y="76" width="152" height="36" rx="10" fill="#151824" stroke="#3b4566"/>
+  <text x="840" y="99" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="600">Model / Workspace</text>
+  <line x1="840" y1="112" x2="840" y2="394" stroke="#262d42" stroke-dasharray="4 4"/>
+
+  <!-- Step 1 -->
+  <line x1="124" y1="142" x2="596" y2="142" stroke="#9ca9ff" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="360" y="135" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="11.5">1. sessions.send { sessionId, text }</text>
+
+  <!-- Step 2 -->
+  <line x1="604" y1="176" x2="832" y2="176" stroke="#9ca9ff" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="718" y="169" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11.5">2. Stream prompt → XML tool call</text>
+
+  <!-- Step 3: Policy check -->
+  <rect x="524" y="194" width="160" height="30" rx="6" fill="rgba(250,204,21,0.12)" stroke="#facc15" stroke-opacity="0.5"/>
+  <text x="604" y="213" text-anchor="middle" fill="#facc15" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11.5" font-weight="600">3. Policy &amp; Gate → ASK</text>
+
+  <!-- Step 4: Ask event back to UI -->
+  <line x1="604" y1="250" x2="132" y2="250" stroke="#facc15" stroke-width="1.8" marker-end="url(#arr-warn)"/>
+  <text x="364" y="242" text-anchor="middle" fill="#fde047" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="11.5">4. session.message (ask + diff) &amp; session.status (waiting)</text>
+
+  <!-- Step 4b: Notify if unfocused -->
+  <line x1="604" y1="274" x2="372" y2="274" stroke="#facc15" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#arr-warn)"/>
+  <text x="488" y="268" text-anchor="middle" fill="#9da6b8" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="10.5">HostRequest: notify (if unfocused)</text>
+
+  <!-- Step 5: User clicks Approve -->
+  <line x1="124" y1="312" x2="596" y2="312" stroke="#4ade80" stroke-width="1.8" marker-end="url(#arr-ok)"/>
+  <text x="360" y="304" text-anchor="middle" fill="#86efac" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="11.5">5. sessions.respond { askId, response: 'yes', remember? }</text>
+
+  <!-- Step 6: Execute tool & checkpoint -->
+  <line x1="604" y1="346" x2="832" y2="346" stroke="#4ade80" stroke-width="1.8" marker-end="url(#arr-ok)"/>
+  <text x="718" y="339" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11.5">6. Apply edit / run cmd + checkpoint</text>
+
+  <!-- Step 7: Emit result -->
+  <line x1="604" y1="378" x2="132" y2="378" stroke="#9ca9ff" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="364" y="370" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="11.5">7. session.message (done) + session.event (file_edit / command_end)</text>
+</svg>

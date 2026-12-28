@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" fill="none">
+  <defs>
+    <linearGradient id="opal" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#bdc8ff"/>
+      <stop offset="50%" stop-color="#eef2ff"/>
+      <stop offset="100%" stop-color="#c7f7e4"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1.5L8.5 5L1 8.5" stroke="#9ca9ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1.5L8.5 5L1 8.5" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="440" rx="18" fill="#0d1017" stroke="#252b3d" stroke-width="1.5"/>
+
+  <!-- Title -->
+  <text x="32" y="38" fill="#f4f6fb" font-family="-apple-system, BlinkMacSystemFont, Inter, Segoe UI, sans-serif" font-size="16" font-weight="700">PerplexiCode Desktop — Three Processes, One Typed Contract</text>
+  <text x="32" y="58" fill="#9da6b8" font-family="-apple-system, BlinkMacSystemFont, Inter, Segoe UI, sans-serif" font-size="12.5">All UI ↔ Sidecar frames conform to @pcd/protocol (PROTOCOL_VERSION = 1). Secrets never cross into the WebView.</text>
+
+  <!-- Tauri Shell Box (Top) -->
+  <rect x="32" y="80" width="896" height="104" rx="14" fill="#151824" stroke="#3c4669" stroke-width="1.5"/>
+  <rect x="48" y="94" width="142" height="24" rx="12" fill="rgba(156,169,255,0.16)"/>
+  <text x="119" y="110" text-anchor="middle" fill="#a5b4fc" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="11.5" font-weight="600">TAURI SHELL (RUST)</text>
+  <text x="206" y="110" fill="#f4f6fb" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="14" font-weight="600">src-tauri/ — Native OS Host &amp; Secret Broker</text>
+
+  <text x="48" y="138" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5">• Windows (Main, Quick Entry, Isolated Sign-In)  • Tray &amp; Native Menus  • Global Shortcuts  • Deep Links (perplexicode://)</text>
+  <text x="48" y="162" fill="#86efac" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5">• OS Keychain (macOS Keychain / Windows Credential Manager / Secret Service)  • Auto-Updater  • Sidecar Lifecycle</text>
+
+  <!-- Arrows between Shell and WebView / Sidecar -->
+  <line x1="230" y1="184" x2="230" y2="244" stroke="#9ca9ff" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <rect x="60" y="196" width="340" height="36" rx="8" fill="#090a0f" stroke="#262d42"/>
+  <text x="230" y="211" text-anchor="middle" fill="#a5b4fc" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="11">invoke('rpc_call')  /  pcd://frame</text>
+  <text x="230" y="226" text-anchor="middle" fill="#9da6b8" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="10.5">UI RPC frames only (zero secrets)</text>
+
+  <line x1="690" y1="184" x2="690" y2="244" stroke="#4ade80" stroke-width="2" marker-start="url(#arrow-green)" marker-end="url(#arrow-green)"/>
+  <rect x="500" y="196" width="380" height="36" rx="8" fill="#090a0f" stroke="#263b33"/>
+  <text x="690" y="211" text-anchor="middle" fill="#86efac" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="11">stdin / stdout NDJSON (RPC + HostRequest)</text>
+  <text x="690" y="226" text-anchor="middle" fill="#9da6b8" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="10.5">secrets.*, notify, shell.loginCookies (never forwarded to UI)</text>
+
+  <!-- UI WebView Box (Bottom Left) -->
+  <rect x="32" y="248" width="404" height="162" rx="14" fill="#12141c" stroke="#2c334a" stroke-width="1.5"/>
+  <rect x="48" y="264" width="152" height="24" rx="12" fill="rgba(125,211,252,0.14)"/>
+  <text x="124" y="280" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="11.5" font-weight="600">WEBVIEW (REACT 19)</text>
+  <text x="212" y="280" fill="#f4f6fb" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13.5" font-weight="600">app/ (@pcd/app)</text>
+
+  <text x="48" y="310" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5">• Chat, Cowork &amp; Code workspaces</text>
+  <text x="48" y="332" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5">• Obsidian &amp; Opal Liquid Glass UI (Dark + Light)</text>
+  <text x="48" y="354" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5">• CodeMirror 6 diffs, Artifacts sandbox, EN + RU</text>
+  <text x="48" y="382" fill="#9da6b8" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="11">No Node.js · Strict CSP · Imports @pcd/protocol only</text>
+
+  <!-- Sidecar Box (Bottom Right) -->
+  <rect x="464" y="248" width="464" height="162" rx="14" fill="#12141c" stroke="#2c334a" stroke-width="1.5"/>
+  <rect x="480" y="264" width="154" height="24" rx="12" fill="rgba(74,222,128,0.14)"/>
+  <text x="557" y="280" text-anchor="middle" fill="#86efac" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="11.5" font-weight="600">SIDECAR (NODE.JS)</text>
+  <text x="646" y="280" fill="#f4f6fb" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13.5" font-weight="600">packages/sidecar/ (@pcd/sidecar)</text>
+
+  <text x="480" y="310" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5">• RPC services: sessions, accounts, models, MCP, library, hooks</text>
+  <text x="480" y="332" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5">• Vendored core/upstream (PerplexiCode Kilo v4.6.0, SHA-256 verified)</text>
+  <text x="480" y="354" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5">• Providers: Perplexity subscription + OpenAI-compatible / Ollama</text>
+  <text x="480" y="382" fill="#9da6b8" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="11">Data: ~/.perplexicode (shared) + ~/.perplexicode/desktop</text>
+</svg>
