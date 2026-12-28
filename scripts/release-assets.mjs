@@ -1,6 +1,6 @@
 // Each runner stages uniquely named files. Only the final job writes release metadata.
 import { copyFileSync, createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { pipeline } from 'node:stream/promises';
 
@@ -14,6 +14,7 @@ const output = 'release-files';
 const name = (variant, suffix) => `PerplexiCode-Desktop-${variant}${suffix}`;
 const path = (file) => join(output, file);
 const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
+const { productName } = JSON.parse(readFileSync('src-tauri/tauri.conf.json', 'utf8'));
 if (process.env.GITHUB_REF_NAME !== 'v' + version) throw new Error('Tag must match v + package.json version');
 
 function stage(variant, target, signed) {
@@ -22,8 +23,10 @@ function stage(variant, target, signed) {
   const list = readdirSync(dir, { recursive: true });
   mkdirSync(output, { recursive: true });
   for (const suffix of new Set([...installers, ...(signed ? [update] : [])])) {
-    const matches = list.filter((file) => file.endsWith(suffix) && !file.includes('.app/'));
-    if (matches.length !== 1) throw new Error(`Expected one ${suffix} in ${dir}, found ${matches.length}`);
+    // Only <format>/<product>_<version>_*: the bundler also leaves tools and unpacked directories behind.
+    const prefix = suffix === '.app.tar.gz' ? productName + suffix : `${productName}_${version}_`;
+    const matches = list.filter((file) => file.endsWith(suffix) && dirname(dirname(file)) === '.' && basename(file).startsWith(prefix));
+    if (matches.length !== 1) throw new Error(`Expected one ${suffix} in ${dir}, found ${matches.length}: ${matches.join(', ')}`);
     const source = join(dir, matches[0]);
     const asset = path(name(variant, suffix));
     copyFileSync(source, asset);
