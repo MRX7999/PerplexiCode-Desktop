@@ -214,7 +214,7 @@ PerplexiCode Desktop uses a single typed JSON-RPC contract defined in \`packages
 - **Protocol version:** \`${protocolVersion}\` (\`PROTOCOL_VERSION\`)
 - **Transport (packaged app):** Newline-delimited JSON (NDJSON) over the sidecar's \`stdin\` / \`stdout\`, relayed by the Tauri shell (\`invoke('rpc_call')\` for requests, \`pcd://frame\` events for pushes).
 - **Transport (browser development):** Identical JSON frames over a token-guarded loopback WebSocket (\`ws://127.0.0.1:47821/?token=...\`).
-- **Rule:** Secrets (Perplexity cookies, OAuth tokens, API keys) are never part of any UI-facing wire type.
+- **Rule:** Saved secrets (Perplexity cookies, OAuth tokens, API keys) are never returned to the UI in RPC responses or events. Write-only onboarding/settings inputs (such as a manually pasted cookie or API key) pass through the UI only while submitting the save request to the sidecar/shell keychain broker.
 
 ## Frame Shapes
 
@@ -277,7 +277,7 @@ PerplexiCode Desktop использует единый типизированн�
 - **Версия протокола:** \`${protocolVersion}\` (\`PROTOCOL_VERSION\`)
 - **Транспорт (собранное приложение):** NDJSON (JSON с разделителем новой строки) через \`stdin\` / \`stdout\` сайдкара, проксируемый оболочкой Tauri (\`invoke('rpc_call')\` для запросов, события \`pcd://frame\` для пушей).
 - **Транспорт (разработка в браузере):** те же JSON-фреймы через защищённый токеном локальный WebSocket (\`ws://127.0.0.1:47821/?token=...\`).
-- **Инвариант:** секреты (cookies Perplexity, OAuth-токены, API-ключи) никогда не попадают в wire-типы, доступные UI.
+- **Инвариант:** сохранённые секреты (cookies Perplexity, OAuth-токены, API-ключи) никогда не возвращаются в UI в ответах и событиях RPC. Введённые вручную cookie или API-ключ проходят через UI только в момент отправки write-only запроса на сохранение в системный Keychain через сайдкар и оболочку.
 
 ## Форматы фреймов
 

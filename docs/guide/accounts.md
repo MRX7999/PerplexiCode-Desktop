@@ -16,7 +16,7 @@ Open **Settings → Accounts** (or the onboarding dialog):
 
 Each account entry (`AccountSummary`) displays:
 - **Alias & color tag** (editable via `accounts.update`)
-- **Plan tier** (e.g., Pro, Max) and masked email
+- **Plan tier** (e.g., Pro, Max) and account email (when reported by the session)
 - **Status** (`active`, cooldown timestamp, error count, daily query count)
 - **Live quota lines** (for example, remaining Pro searches), refreshable anytime via **Refresh** (`accounts.refresh`)
 - **Enabled toggle** so you can temporarily pause an account without removing it
@@ -27,4 +27,4 @@ When you add more than one enabled Perplexity account, the vendored `RotationEng
 
 - Configure rotation in **Settings → Accounts** (`settings.rotation.enabled` and optional `settings.rotation.maxRequestsPerMinute`).
 - On rate-limit, quota exhaustion, or auth errors, the engine places the failing account on cooldown (`cooldownUntil`) and fails over to the next healthy account whose plan supports the requested model.
-- Account credentials remain in your OS keychain (`secrets.get` / `secrets.set` / `secrets.delete` host methods) and are never written to session journals, logs, or UI state.
+- Saved account credentials remain in your OS keychain (`secrets.get` / `secrets.set` / `secrets.delete` host methods) and are never returned to the UI or written to session journals or logs. (Manually pasted cookies pass through the UI briefly only during the write-only save call; browser dev mode without Tauri defaults to the local file backend.)

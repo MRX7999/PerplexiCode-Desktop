@@ -31,6 +31,7 @@ import { safeExternalUrl } from '@/lib/markdown';
 import { openExternal } from '@/lib/shell';
 import { useScope } from './context';
 import { DiffView, numberDiff } from './DiffView';
+import { toolTitle } from './coreText';
 import { strings } from './strings';
 import { useExpanded } from './uiState';
 
@@ -235,7 +236,7 @@ export const ToolCard = memo(function ToolCard({ message, children }: { message:
   const openTarget = () => {
     const url = safeExternalUrl(tool.url);
     if (family === 'web' && url) void openExternal(url);
-    else if (family === 'edit' && tool.diff) workbenchActions.openDiff({ path: tool.path, diff: tool.diff, title: tool.title });
+    else if (family === 'edit' && tool.diff) workbenchActions.openDiff({ path: tool.path, diff: tool.diff, title: toolTitle(tool, t) });
     else if (tool.path) workbenchActions.openFile(tool.path, { root: cwd });
   };
   const canOpen = (family === 'web' && Boolean(safeExternalUrl(tool.url))) || Boolean(tool.path && family !== 'mcp');
@@ -262,7 +263,7 @@ export const ToolCard = memo(function ToolCard({ message, children }: { message:
           {expandable ? <ChevronRight size={13} className={clsx('shrink-0 text-muted transition-transform', open && 'rotate-90')} /> : <span className="w-[13px] shrink-0" />}
           <Icon size={14} className={clsx('shrink-0', status === 'error' || blocked ? 'text-danger' : 'text-secondary')} />
           <span id={headerId} className="min-w-0 truncate text-[13px] text-primary" title={tool.title}>
-            {tool.title || tool.name}
+            {toolTitle(tool, t)}
           </span>
         </button>
         <div className="flex shrink-0 items-center gap-1.5">

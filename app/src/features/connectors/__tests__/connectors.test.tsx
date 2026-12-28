@@ -60,7 +60,7 @@ describe('ConnectorsView', () => {
   });
 
   it('installs a catalog connector with a secret field and never renders the secret value back', async () => {
-    const SECRET_TOKEN = 'ghp_SUPER_SECRET_NEVER_ECHO_12345';
+    const SECRET_TOKEN = 'synthetic-secret-never-echo-12345';
     let servers: McpServerSummary[] = [];
 
     const callSpy = vi.spyOn(rpc, 'call').mockImplementation((async (method: string, params: unknown) => {

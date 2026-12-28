@@ -30,6 +30,7 @@ All core security controls from `core/upstream/` apply unchanged:
 - **Full Auto guardrails:** `permissions.ask`, hooks returning `ask`, `deniedCommands`, `sudo`, secret commands, protected config edits, and out-of-workspace edits are **refused**, never skipped.
 - **Secret scrubbing:** `scrubSecrets()` strips cookies, CSRF tokens, and bearer headers before writing session journals.
 
-## 5. Vendored Core Integrity
+## 5. Vendored Core Integrity & macOS Hardened Runtime
 - `core/upstream/` is verified against `core/UPSTREAM.json` (commit + per-file SHA-256) by `npm run core:verify` in CI and before releases.
 - Release installers (`scripts/install.sh`, `scripts/install.ps1`) verify downloaded binaries against `SHA256SUMS.txt` before installing.
+- **macOS Hardened Runtime entitlements (`src-tauri/entitlements.plist`):** Signed macOS builds request only `com.apple.security.cs.allow-jit` and `com.apple.security.cs.allow-unsigned-executable-memory` so the bundled Node.js V8 runtime can execute JIT code under Hardened Runtime. `com.apple.security.cs.disable-library-validation` is **not** requested. The release workflow verifies the final `.app` bundle's `Contents/MacOS/pcd-node` against `Contents/Resources/sidecar/sidecar.cjs` via `tests/smoke/sidecar-smoke.mjs` on both `arm64` and `x64`.

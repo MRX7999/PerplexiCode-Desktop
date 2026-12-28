@@ -31,6 +31,8 @@ import { toast } from '@/stores/toasts';
 import { resumeTask, sendText } from './actions';
 import { useListFacts, useScope } from './context';
 import { compactNumber, formatDuration } from './format';
+import { useOpenAiProvider } from '@/features/composer/pickers';
+import { routeText } from './coreText';
 import { strings } from './strings';
 import { useExpanded } from './uiState';
 
@@ -227,6 +229,7 @@ export const ApiReq = memo(function ApiReq({ message }: { message: UiMessage }) 
   const meta = message.meta ?? {};
   const failed = message.status === 'error';
   const running = Boolean(message.partial) && !failed;
+  const route = routeText(meta.routeLine, useOpenAiProvider(), t);
   const parts: string[] = [];
   if (meta.account) parts.push(meta.account);
   if (meta.promptChars !== undefined) parts.push(t('promptChars', { n: compactNumber(meta.promptChars) }));
@@ -246,10 +249,10 @@ export const ApiReq = memo(function ApiReq({ message }: { message: UiMessage }) 
         {parts.length > 0 && <span className="truncate">· {parts.join(' · ')}</span>}
         {failed && <span>· {t('requestFailed')}</span>}
       </div>
-      {meta.routeLine && (
-        <div className="flex min-w-0 items-center gap-1 pl-[18px]">
+      {route && (
+        <div className="flex min-w-0 items-center gap-1 pl-[18px]" title={route}>
           <Split size={11} className="shrink-0" />
-          <span className="truncate">{meta.routeLine}</span>
+          <span className="truncate">{route}</span>
         </div>
       )}
     </div>

@@ -10,6 +10,7 @@ import { isPendingAsk, respondToAsk, sendText } from './actions';
 import { useVerification } from './activity';
 import { ConversationScopeProvider, useScope } from './context';
 import { MessageRow } from './MessageRow';
+import { toolTitle } from './coreText';
 import { strings } from './strings';
 import { useExpanded } from './uiState';
 
@@ -165,7 +166,7 @@ export const SubtaskCard = memo(function SubtaskCard({ message }: { message: UiM
   const subtask = view ? resolveSubtask(message, view.subtasks, cardIndex) : undefined;
   const state = subtask?.state ?? (message.status === 'running' ? 'running' : message.status === 'error' ? 'error' : message.status === 'done' ? 'completed' : undefined);
   const [open, toggle] = useExpanded(message.id, false);
-  const title = message.tool?.title ?? subtask?.mode ?? t('subtask');
+  const title = message.tool ? toolTitle(message.tool, t) : (subtask?.mode ?? t('subtask'));
   return (
     <section data-testid="subtask-card" aria-label={t('subtask')} className="overflow-hidden rounded-card border border-matte bg-card">
       <button type="button" onClick={toggle} aria-expanded={open} disabled={!subtask} className="flex w-full items-start gap-2 px-3 py-2 text-left hover:bg-hover disabled:cursor-default disabled:hover:bg-transparent">

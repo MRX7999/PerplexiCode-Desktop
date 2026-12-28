@@ -37,7 +37,10 @@ interface ListContext {
   worktreeCard?: WorktreeResultCard;
 }
 
-const Scroller = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement> & { context?: ListContext }>(function Scroller({ context: _context, ...props }, ref) {
+const Scroller = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement> & { context?: ListContext }>(function Scroller(
+  { context: _context, ...props },
+  ref,
+) {
   return <div {...props} ref={ref} className="pc-conv-scroller" />;
 });
 
@@ -189,62 +192,73 @@ export function ConversationView({ sessionId }: ConversationViewProps) {
             </div>
           </div>
 
-          {visibleIds.length === 0 ? (
-            <div className="flex flex-1 items-center justify-center p-6">
-              <EmptyState icon={<MessageSquare size={20} />} title={t('emptyTitle')} description={t('emptyDescription')} />
-            </div>
-          ) : (
-            <Virtuoso<string, ListContext>
-              ref={virtuoso}
-              className="min-h-0 flex-1"
-              data={visibleIds}
-              computeItemKey={(_, id) => id}
-              initialTopMostItemIndex={{ index: 'LAST', align: 'end' }}
-              followOutput={(bottom) => (bottom ? 'smooth' : false)}
-              atBottomThreshold={80}
-              atBottomStateChange={(bottom) => {
-                atBottomRef.current = bottom;
-                setAtBottom(bottom);
-              }}
-              totalListHeightChanged={onHeightChange}
-              increaseViewportBy={{ top: 600, bottom: 400 }}
-              context={listContext}
-              components={LIST_COMPONENTS}
-              role="log"
-              aria-label={t('conversationLabel')}
-              itemContent={(_, id) => (
-                <div className="mx-auto w-full max-w-[var(--pc-content-max)] px-6 py-2">
-                  <MessageRow id={id} />
+          <div className="relative flex min-h-0 flex-1 flex-col">
+            {visibleIds.length === 0 ? (
+              <div className="flex flex-1 items-center justify-center p-6">
+                <EmptyState icon={<MessageSquare size={20} />} title={t('emptyTitle')} description={t('emptyDescription')} />
+              </div>
+            ) : (
+              <Virtuoso<string, ListContext>
+                ref={virtuoso}
+                className="min-h-0 flex-1"
+                data={visibleIds}
+                computeItemKey={(_, id) => id}
+                initialTopMostItemIndex={{ index: 'LAST', align: 'end' }}
+                followOutput={(bottom) => (bottom ? 'smooth' : false)}
+                atBottomThreshold={80}
+                atBottomStateChange={(bottom) => {
+                  atBottomRef.current = bottom;
+                  setAtBottom(bottom);
+                }}
+                totalListHeightChanged={onHeightChange}
+                increaseViewportBy={{ top: 600, bottom: 400 }}
+                context={listContext}
+                components={LIST_COMPONENTS}
+                role="log"
+                aria-label={t('conversationLabel')}
+                itemContent={(_, id) => (
+                  <div className="mx-auto w-full max-w-[var(--pc-content-max)] px-6 py-2">
+                    <MessageRow id={id} />
+                  </div>
+                )}
+              />
+            )}
+
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col items-center gap-2 px-6 pb-3">
+              {pending.length > 1 && (
+                <div className="pointer-events-auto">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    icon={<CheckCheck size={14} />}
+                    onClick={() => void approveAll(sessionId, pending)}
+                    data-testid="approve-all"
+                    className="pc-glass shadow-[var(--pc-shadow-sm)]"
+                  >
+                    {t('approveAll', { n: pending.length })}
+                  </Button>
                 </div>
               )}
-            />
-          )}
-
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col items-center gap-2 px-6 pb-3">
-            {pending.length > 1 && (
-              <div className="pointer-events-auto">
-                <Button size="sm" variant="secondary" icon={<CheckCheck size={14} />} onClick={() => void approveAll(sessionId, pending)} data-testid="approve-all" className="pc-glass shadow-[var(--pc-shadow-sm)]">
-                  {t('approveAll', { n: pending.length })}
-                </Button>
-              </div>
-            )}
-            {!atBottom && visibleIds.length > 0 && (
-              <button
-                type="button"
-                data-testid="jump-latest"
-                onClick={jumpToLatest}
-                className="pc-glass pointer-events-auto inline-flex h-8 items-center gap-1.5 rounded-pill px-3 text-[12.5px] font-medium text-primary shadow-[var(--pc-shadow-sm)]"
-              >
-                <ArrowDown size={14} />
-                {streaming ? t('jumpLatestStreaming') : t('jumpLatest')}
-              </button>
-            )}
-            {status?.banner && (
-              <div className="pointer-events-auto w-full max-w-[var(--pc-content-max)]">
+              {!atBottom && visibleIds.length > 0 && (
+                <button
+                  type="button"
+                  data-testid="jump-latest"
+                  onClick={jumpToLatest}
+                  className="pc-glass pointer-events-auto inline-flex h-8 items-center gap-1.5 rounded-pill px-3 text-[12.5px] font-medium text-primary shadow-[var(--pc-shadow-sm)]"
+                >
+                  <ArrowDown size={14} />
+                  {streaming ? t('jumpLatestStreaming') : t('jumpLatest')}
+                </button>
+              )}
+            </div>
+          </div>
+          {status?.banner && (
+            <div className="shrink-0 px-6 pb-2 pt-1">
+              <div className="mx-auto w-full max-w-[var(--pc-content-max)]">
                 <StatusBanner status={status} />
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </ListFactsProvider>
     </ConversationScopeProvider>

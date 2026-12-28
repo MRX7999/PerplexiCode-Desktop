@@ -1,6 +1,10 @@
 # Установка
 
-Готовые сборки PerplexiCode Desktop доступны для **macOS** (Apple Silicon и Intel), **Windows 10/11** (x64) и **Linux** (x64 `.deb` и `.AppImage`) в разделе [GitHub Releases](https://github.com/MRX7999/PerplexiCode-Desktop/releases).
+Целевые платформы PerplexiCode Desktop — **macOS** (13.5+, Apple Silicon и Intel), **Windows 10/11** (x64) и **Linux** (x64 `.deb` и `.AppImage`) через [GitHub Releases](https://github.com/MRX7999/PerplexiCode-Desktop/releases).
+
+::: info Статус релизов и проверки
+Ссылки на установщики одной командой и пакеты GitHub Releases станут доступны после публикации репозитория и выпуска релиза. На текущий момент локально проверена сборка **macOS arm64**; пакеты Windows и Linux, подписанные автообновления, нотаризация macOS и живой вход на `perplexity.ai` ожидают прогона релизного CI.
+:::
 
 ## Установка одной командой (рекомендуется)
 
@@ -43,11 +47,11 @@
   xattr -dr com.apple.quarantine "/Applications/PerplexiCode Desktop.app"
   ```
 - **Windows SmartScreen:** после проверки SHA-256 по `SHA256SUMS.txt` нажмите **Подробнее → Выполнить в любом случае**.
-- **Linux AppImage:** сделайте файл исполняемым (`chmod +x PerplexiCode-Desktop-linux-x64.AppImage`). В Ubuntu 22.04+ для AppImage требуется `libfuse2` (либо запуск с `--appimage-extract-and-run`). Для WebKitGTK требуется `libwebkit2gtk-4.1-0` (устанавливается автоматически пакетом `.deb`).
+- **Linux AppImage и Keychain:** сделайте файл исполняемым (`chmod +x PerplexiCode-Desktop-linux-x64.AppImage`). В Ubuntu 22.04+ для AppImage требуется `libfuse2` (либо запуск с `--appimage-extract-and-run`). Для WebKitGTK требуется `libwebkit2gtk-4.1-0` (устанавливается автоматически пакетом `.deb`). Также на Linux требуется **разблокированный провайдер Secret Service** (GNOME Keyring или KWallet с поддержкой Secret Service); без него операции с секретами завершаются ошибкой `keychain_unavailable` (fail-closed), если явно не задана переменная `PCD_SECRET_BACKEND=file`.
 
 ## Сборка из исходников
 
-Требуются **Node.js `^22.22.2 || ^24.15.0 || >=26`** (в CI тестируется и рекомендуется `24.24.0`) и **Rust stable** через `rustup`. Подробности см. в [Руководстве разработчика](/ru/dev/development).
+Требуются **Node.js `^22.22.2 || ^24.15.0 || >=26`** (в CI целевая и рекомендуемая версия `24.24.0`) и **Rust stable** через `rustup`. Подробности см. в [Руководстве разработчика](/ru/dev/development).
 
 ```bash
 git clone https://github.com/MRX7999/PerplexiCode-Desktop.git

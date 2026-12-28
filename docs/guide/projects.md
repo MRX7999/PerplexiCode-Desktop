@@ -4,9 +4,8 @@
 
 ## Creating and Managing Projects
 
-- **Chat-only projects:** Omit `path` to group research or writing Chat sessions under shared custom instructions (`instructions`).
-- **Folder-bound projects:** Set `path` to a local folder or git repository. New Cowork and Code sessions created inside the project inherit its working directory, instructions, and trust setting (`trusted`).
-- **Pinning & organization:** Pin active projects to the top of the sidebar, assign an icon or color, and filter session history by project (`sessions.list` with `projectId`).
+- **Folder-bound projects (sidebar UI):** Click the **New Project** button in the sidebar to pick a local folder or git repository. New Cowork and Code sessions created inside the project inherit its working directory, custom instructions (`instructions`), and Workspace Trust setting (`trusted`).
+- **Filtering & instructions:** Edit a project's name and custom instructions from the project header, toggle its Workspace Trust status, and filter session history by project (`sessions.list` with `projectId`). (The underlying `projects.create` RPC also accepts a folderless project if called programmatically.)
 
 ## Workspace Rules Files
 

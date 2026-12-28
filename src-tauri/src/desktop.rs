@@ -46,7 +46,6 @@ pub fn show_main(app: AppHandle, session_id: Option<String>) {
     focus(&app, session_id.as_deref());
 }
 
-#[tauri::command]
 pub fn show_quick_entry(app: AppHandle) {
     if let Some(w) = app.get_webview_window("quick-entry") {
         let _ = w.center();

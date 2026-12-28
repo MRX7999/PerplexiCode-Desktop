@@ -2,6 +2,11 @@
 
 Get from a fresh install to your first Chat, Cowork task, and Code session in a few minutes.
 
+<div class="pc-shot-frame">
+  <img class="pc-img-dark" src="/screenshots/onboarding-dark.png" alt="PerplexiCode Desktop first-run onboarding wizard in dark mode" />
+  <img class="pc-img-light" src="/screenshots/onboarding-light.png" alt="PerplexiCode Desktop first-run onboarding wizard in light mode" />
+</div>
+
 ## 1. Connect an Account (or Local Model)
 
 When you launch PerplexiCode Desktop for the first time, the onboarding dialog lets you choose how to power the agent:
@@ -9,13 +14,13 @@ When you launch PerplexiCode Desktop for the first time, the onboarding dialog l
 - **Sign in with Perplexity (recommended):** Opens an isolated sign-in window controlled by the Rust shell. Once you log in to `perplexity.ai`, the shell captures the session cookie, passes it directly to the sidecar (`shell.loginCookies`), and stores it in your OS keychain. The main UI WebView never sees your cookie.
 - **Import from `pcode` CLI / VS Code extension:** If you already use PerplexiCode Kilo or `pcode`, click **Import from CLI** (`accounts.importCli`) to reuse your existing accounts.
 - **Paste a Cookie:** Manually paste a `Cookie` header from DevTools if you prefer not to use the sign-in window (`accounts.addCookie`).
-- **Use an OpenAI-Compatible / Local Endpoint:** Switch the provider to **OpenAI-compatible** in onboarding or **Settings → Models** and point it at Ollama (`http://localhost:11434/v1`), LM Studio, or any OpenAI API-compatible server.
+- **Use an OpenAI-Compatible / Local Endpoint:** Switch the provider to **OpenAI-compatible** in onboarding or **Settings → Accounts & Providers** and point it at Ollama (`http://localhost:11434/v1`), LM Studio, or any OpenAI API-compatible server.
 
 ## 2. Your First Chat
 
 1. Select the **Chat** tab in the top bar (or click **New session** in the sidebar).
 2. Pick a model and optionally toggle **Thinking** or a **Compute Mode** (for example, Search or Deep Research).
-3. Ask a question or attach files/images. Web search is enabled by default in Chat sessions, and citations appear inline with the answer.
+3. Ask a question or attach files (attached images are previewed locally in the composer, though the current vendored core does not yet forward image payloads to the model). Web search is enabled by default in Chat sessions, and citations appear inline with the answer.
 4. When the model produces structured HTML, SVG, Mermaid diagrams, or standalone code, open it in the **Artifacts** panel to preview it inside a sandboxed iframe.
 
 ## 3. Your First Cowork Task

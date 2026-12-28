@@ -34,12 +34,12 @@ PerplexiCode Desktop объединяет три рабочих простран
 - **Контрольные точки и Git Worktrees:** откат файлов и диалога к любой контрольной точке или работа в изолированном git worktree с явной карточкой **Применить / Отбросить**.
 - **Мульти-аккаунт и локальные модели:** ротация нескольких аккаунтов Perplexity Pro / Max с учётом квот и отказоустойчивостью, либо подключение к Ollama / LM Studio / OpenAI.
 - **Коннекторы MCP и библиотека:** встроенный каталог и свои stdio/HTTP/SSE MCP-серверы с OAuth 2.0 + PKCE, субагенты, пресеты задач и статическая проверка навыков.
-- **Нативная интеграция с ОС:** окно быстрого ввода **Quick Entry** (`Alt+Space`), трей, нативные меню, уведомления при потере фокуса, deep links `perplexicode://`, защита от дубликатов и автообновления.
-- **Изоляция секретов через Keychain:** cookies, OAuth-токены и API-ключи хранятся в системном Keychain за Rust-оболочкой (`keyring`), работают в режиме fail-closed (`keychain_unavailable`) и никогда не попадают в WebView.
+- **Нативная интеграция с ОС:** окно быстрого ввода **Quick Entry** (`Alt+Space`), трей, нативные меню, уведомления при потере фокуса, deep links `perplexicode://`, защита от дубликатов и периодическое автообновление (только в подписанных релизных сборках).
+- **Изоляция секретов через Keychain:** сохранённые cookies, OAuth-токены и API-ключи хранятся в системном Keychain за Rust-оболочкой (`keyring`), работают в режиме fail-closed (`keychain_unavailable`) и никогда не возвращаются в WebView (вручную вставленные cookie/ключ проходят через UI лишь в момент отправки на сохранение).
 
 ## Установка
 
-Конечным пользователям **не нужно** устанавливать Node.js — среда Node.js 24.24.0 встроена в приложение.
+Конечным пользователям **не нужно** устанавливать Node.js — среда Node.js 24.24.0 встроена в приложение. Ссылки на установщики и сайт GitHub Pages станут доступны после публикации репозитория и релиза.
 
 **macOS (13.5+, Apple Silicon и Intel) и Linux (x64):**
 
@@ -53,7 +53,7 @@ curl -fsSL https://raw.githubusercontent.com/MRX7999/PerplexiCode-Desktop/main/s
 irm https://raw.githubusercontent.com/MRX7999/PerplexiCode-Desktop/main/scripts/install.ps1 | iex
 ```
 
-Установщики сверяют контрольные суммы `SHA256SUMS.txt` и поддерживают `--version` / `-Version`, `--dry-run` / `-DryRun` и `--uninstall` / `-Uninstall`. Подробности и ручные загрузки см. в [Руководстве по установке](https://mrx7999.github.io/PerplexiCode-Desktop/ru/guide/install).
+Установщики сверяют контрольные суммы `SHA256SUMS.txt` и поддерживают `--version` / `-Version`, `--dry-run` / `-DryRun` и `--uninstall` / `-Uninstall`. Подробности, требования Secret Service для Linux и сборку из исходников см. в [Руководстве по установке](https://mrx7999.github.io/PerplexiCode-Desktop/ru/guide/install).
 
 ## Архитектура
 
@@ -61,11 +61,11 @@ irm https://raw.githubusercontent.com/MRX7999/PerplexiCode-Desktop/main/scripts/
 
 ### Повторное использование и проверка ядра
 
-Ядро агента (`core/upstream/`) скопировано **байт в байт** из [MRX7999/PerplexiCode-Kilo](https://github.com/MRX7999/PerplexiCode-Kilo) (v4.6.0, коммит `daadd62`) и зафиксировано по SHA-256 в [`core/UPSTREAM.json`](core/UPSTREAM.json). Проверка целостности: `npm run core:verify`. Каталог `~/.perplexicode` совместим с `pcode` CLI и расширением для VS Code.
+Ядро агента (`core/upstream/`) скопировано **байт в байт** из [MRX7999/PerplexiCode-Kilo](https://github.com/MRX7999/PerplexiCode-Kilo) (v4.6.0, коммит `daadd62`) и зафиксировано по SHA-256 в [`core/UPSTREAM.json`](core/UPSTREAM.json). Проверка целостности: `npm run core:verify`. Навыки, субагенты, пресеты, конфиги MCP и доверие к папкам в `~/.perplexicode` общие с `pcode` CLI и расширением VS Code; сессии и журналы десктопного приложения хранятся отдельно в `~/.perplexicode/desktop/sessions/` и `~/.perplexicode/desktop/journal/`.
 
 ## Сборка из исходников
 
-Требуются **Node.js `^22.22.2 || ^24.15.0 || >=26.0.0`** (в CI тестируется `24.24.0`) и **Rust stable** (`rustup`).
+Требуются **Node.js `^22.22.2 || ^24.15.0 || >=26.0.0`** (в CI целевая версия `24.24.0`) и **Rust stable** (`rustup`).
 
 ```bash
 git clone https://github.com/MRX7999/PerplexiCode-Desktop.git
@@ -79,8 +79,9 @@ npm run build:all
 
 ## Статус и ограничения
 
-- **Начальный релиз v0.1.0:** ранние сборки могут быть без коммерческой подписи до настройки секретов Apple Developer ID / Authenticode (см. [`docs/dev/RELEASING.md`](docs/dev/RELEASING.md)).
-- **Keychain на Linux:** требуется разблокированный провайдер Secret Service (GNOME Keyring или KWallet). Без него приложение завершает операции с секретами ошибкой `keychain_unavailable`, если явно не задана переменная `PCD_SECRET_BACKEND=file`.
+- **Статус проверки (v0.1.0):** нативный интерфейс в стиле Claude Desktop поверх ядра PerplexiCode Kilo (не полный паритет функций). Целевые платформы — macOS (13.5+, arm64/x64), Windows x64 и Linux x64. Локально проверена сборка **macOS arm64** с mock- и OpenAI-совместимыми тестами; установщики Windows/Linux, подписанные автообновления, нотаризация macOS и живой вход на `perplexity.ai` ожидают прогона CI и публикации релиза.
+- **Вложения изображений:** прикреплённые изображения отображаются в предпросмотре композера, но текущее вендорное ядро пока не отправляет изображения модели.
+- **Keychain на Linux:** требуется разблокированный провайдер Secret Service (GNOME Keyring или KWallet). Без него собранное приложение завершает операции с секретами ошибкой `keychain_unavailable`, если явно не задана переменная `PCD_SECRET_BACKEND=file`.
 - **Минимальная версия macOS:** 13.5+ (требование встроенного Node 24.24.0).
 - **Режим Project (Space):** экспериментальный, включается вручную.
 

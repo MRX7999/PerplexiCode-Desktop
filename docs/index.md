@@ -26,7 +26,7 @@ features:
   - title: Vendored PerplexiCode Kilo Core (v4.6.0)
     details: Reuses the proven headless agent core byte for byte, pinned by SHA-256 in core/UPSTREAM.json. Six modes, checkpoints, compaction, and context layers out of the box.
   - title: Keychain-Isolated Security Model
-    details: Three-process Tauri 2 architecture. Session cookies, OAuth tokens, and API keys stay in the OS keychain behind the Rust shell and never cross into the React WebView.
+    details: Three-process Tauri 2 architecture. Saved session cookies, OAuth tokens, and API keys stay in the OS keychain behind the Rust shell and are never returned to the React WebView.
   - title: Multi-Account & Local Models
     details: Rotate across multiple Perplexity Pro / Max accounts with quota tracking and failover, or switch to any OpenAI-compatible endpoint such as Ollama or LM Studio.
   - title: MCP Connectors, Skills & Subagents

@@ -156,8 +156,30 @@ impl Bridge {
     }
 }
 
+fn allows_rpc(label: &str, method: &str) -> bool {
+    match label {
+        "main" => true,
+        // The shared store reopens its own snapshots after a sidecar restart.
+        "quick-entry" => matches!(
+            method,
+            "app.bootstrap" | "sessions.create" | "sessions.send" | "sessions.open"
+        ),
+        _ => false,
+    }
+}
+
 #[tauri::command]
-pub async fn rpc_call(bridge: State<'_, Bridge>, frame: Value) -> Result<Value, &'static str> {
+pub async fn rpc_call(
+    webview: tauri::Webview,
+    bridge: State<'_, Bridge>,
+    frame: Value,
+) -> Result<Value, &'static str> {
+    if !allows_rpc(
+        webview.label(),
+        frame["method"].as_str().unwrap_or_default(),
+    ) {
+        return Err("Request not available in this window");
+    }
     #[cfg(debug_assertions)]
     let handshake = matches!(
         frame["method"].as_str(),
@@ -288,8 +310,11 @@ async fn serve(
                         sleep(Duration::from_millis(500)).await;
                         let hidden = matches!(window.is_visible(), Ok(false));
                         eprintln!("[pcd] Quick Entry size={size:?} focused={focused} hidden-on-blur={hidden}");
-                        let passed =
-                            size == Some(tauri::LogicalSize::new(680, 180)) && focused && hidden;
+                        // Native frame rounding can add a logical point on Retina displays.
+                        let passed = size
+                            .is_some_and(|s| s.width == 680 && s.height.abs_diff(180) <= 1)
+                            && focused
+                            && hidden;
                         return handle.exit(i32::from(!passed));
                     }
                     sleep(Duration::from_secs(3)).await;
@@ -386,6 +411,31 @@ pub fn start(app: &AppHandle) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn rpc_scope_follows_the_native_label() {
+        for method in [
+            "app.bootstrap",
+            "sessions.create",
+            "sessions.open",
+            "sessions.send",
+        ] {
+            assert!(allows_rpc("quick-entry", method));
+            assert!(!allows_rpc("login", method));
+        }
+        for method in [
+            "settings.update",
+            "accounts.list",
+            "fs.write",
+            "sessions.respond",
+            "trust.set",
+        ] {
+            assert!(allows_rpc("main", method));
+            assert!(!allows_rpc("quick-entry", method));
+            assert!(!allows_rpc("login", method));
+            assert!(!allows_rpc("other", method));
+        }
+    }
+
     #[test]
     fn deny_privileged_or_ambiguous_input() {
         let request = json!({"id":"c1","method":"app.hello","params":{}});

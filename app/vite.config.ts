@@ -16,6 +16,17 @@ export default defineConfig({
     target: ['es2022', 'safari16'],
     sourcemap: false,
     chunkSizeWarningLimit: 1500,
+    rolldownOptions: {
+      output: {
+        // Stable vendor groups: fewer first-paint requests than one micro-chunk per shared icon.
+        manualChunks(id: string) {
+          if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/')) return 'vendor-react';
+          if (id.includes('node_modules/@radix-ui/')) return 'vendor-radix';
+          if (id.includes('node_modules/lucide-react/')) return 'vendor-icons';
+          return undefined;
+        },
+      },
+    },
   },
   test: {
     environment: 'jsdom',

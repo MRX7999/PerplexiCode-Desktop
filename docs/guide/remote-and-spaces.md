@@ -8,11 +8,11 @@ You can run the PerplexiCode agent core as a remote daemon on a build server, Li
 
 Open **Settings → Remote Core** (`remote.status`, `remote.connect`, `remote.disconnect`):
 
-1. Start `pcode serve` on the remote host (on a `0600` Unix socket over SSH tunnel or a token-protected loopback/TLS WebSocket).
-2. Store the bearer token in your OS keychain (the bearer token is never passed in UI RPC parameters — `remote.connect` reads it from the keychain behind the shell).
-3. Enter the **Endpoint** and optional **Remote Working Directory** (`remoteCwd`) and click **Connect**.
+1. Start `pcode serve` on the remote host on a `0600` Unix domain socket (for example over an SSH tunnel) or a TLS WebSocket (`wss://`). Plain `ws://` endpoints are rejected.
+2. Store the bearer token in your OS keychain (saved bearer tokens are never returned to the UI — `remote.connect` reads the token from the keychain behind the shell).
+3. Enter the **Endpoint** (`wss://...` or an absolute Unix socket path) and click **Connect**. The remote working directory is reported by the server (`remoteCwd` is server-reported, not user-entered).
 
-File operations and commands run on the remote host, while model requests continue to originate from your local desktop sidecar using your local Perplexity session.
+Remote Core applies to **new non-worktree Code and Cowork sessions** (not Chat). File operations and commands for those sessions run on the remote host while model requests continue to originate from your local desktop sidecar. Local file read, list, and search tools are limited when the desktop client and remote host do not share a filesystem.
 
 ## Project (Space) Mode *(Experimental)*
 

@@ -3,6 +3,8 @@ import { clsx } from 'clsx';
 import { AlertOctagon, Check, ChevronDown, Hand, ListTodo, RefreshCw, ShieldQuestion } from 'lucide-react';
 import { memo, useState } from 'react';
 import { Popover, PopoverContent, PopoverTrigger, Tooltip } from '@/components/ui';
+import { useUi } from '@/stores';
+import { bannerLabel, bannerReason, ruleInfo } from './coreText';
 import { strings } from './strings';
 
 const BANNER_ICON = {
@@ -36,17 +38,39 @@ export const StatusBanner = memo(function StatusBanner({ status }: { status: Tas
     >
       <Icon size={14} className={clsx('mt-[2px] shrink-0', banner.phase === 'retrying' && 'pc-spin')} style={{ color }} />
       <div className="min-w-0 flex-1">
-        <div className="font-medium text-primary">{banner.label || t(`banner_${banner.phase}`)}</div>
-        {banner.reason && <div className="break-words text-secondary">{banner.reason}</div>}
+        <div className="font-medium text-primary">{bannerLabel(banner, t)}</div>
+        {banner.reason && <div className="break-words text-secondary">{bannerReason(banner.reason, t)}</div>}
       </div>
-      {banner.rule && (
-        <Tooltip content={t('bannerRule', { rule: banner.rule })}>
-          <span className="shrink-0 rounded-chip bg-pill px-1.5 py-0.5 font-mono text-[11px] text-secondary">{banner.rule}</span>
-        </Tooltip>
-      )}
+      {banner.rule && <RuleChip rule={banner.rule} />}
     </div>
   );
 });
+
+function RuleChip({ rule }: { rule: string }) {
+  const t = strings.useT();
+  const openSettings = useUi((s) => s.openSettings);
+  const info = ruleInfo(rule, t);
+  const chip = 'max-w-[45%] shrink-0 truncate rounded-chip bg-pill px-1.5 py-0.5 text-[11px] text-secondary';
+  return (
+    <Tooltip content={t('ruleTechnical', { rule })}>
+      {info.settings ? (
+        <button
+          type="button"
+          data-testid="banner-rule"
+          className={clsx(chip, 'hover:text-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent')}
+          onClick={() => openSettings(info.settings)}
+        >
+          {info.label}
+          <span className="sr-only">. {t('ruleOpenSettings')}</span>
+        </button>
+      ) : (
+        <span data-testid="banner-rule" className={chip}>
+          {info.label}
+        </span>
+      )}
+    </Tooltip>
+  );
+}
 
 export function todoProgress(todos: TodoItem[]): { done: number; total: number; current?: TodoItem } {
   const done = todos.filter((todo) => todo.status === 'completed').length;
@@ -64,7 +88,11 @@ export function TodoList({ todos }: { todos: TodoItem[] }) {
             aria-label={t(`todo_${todo.status}`)}
             className={clsx(
               'mt-[3px] inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border',
-              todo.status === 'completed' ? 'border-success bg-success-soft text-success' : todo.status === 'in_progress' ? 'border-accent' : 'border-glass-border'
+              todo.status === 'completed'
+                ? 'border-success bg-success-soft text-success'
+                : todo.status === 'in_progress'
+                  ? 'border-accent'
+                  : 'border-glass-border',
             )}
           >
             {todo.status === 'completed' && <Check size={9} />}

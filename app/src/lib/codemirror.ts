@@ -3,23 +3,10 @@
  *
  * - Token-driven theme using CSS custom properties from `app/src/styles/tokens.css`,
  *   so dark and light themes switch instantaneously without rebuilding EditorView.
- * - Language extension loader covering every installed `@codemirror/lang-*` package.
+ * - On-demand dynamic language extension loader covering every installed `@codemirror/lang-*`
+ *   package so language parsers are code-split into individual lazy chunks.
  */
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
-import { cpp } from '@codemirror/lang-cpp';
-import { css } from '@codemirror/lang-css';
-import { go } from '@codemirror/lang-go';
-import { html } from '@codemirror/lang-html';
-import { java } from '@codemirror/lang-java';
-import { javascript } from '@codemirror/lang-javascript';
-import { json } from '@codemirror/lang-json';
-import { markdown } from '@codemirror/lang-markdown';
-import { php } from '@codemirror/lang-php';
-import { python } from '@codemirror/lang-python';
-import { rust } from '@codemirror/lang-rust';
-import { sql } from '@codemirror/lang-sql';
-import { xml } from '@codemirror/lang-xml';
-import { yaml } from '@codemirror/lang-yaml';
 import { bracketMatching, foldGutter, foldKeymap, HighlightStyle, indentOnInput, syntaxHighlighting } from '@codemirror/language';
 import { highlightSelectionMatches, openSearchPanel, search, searchKeymap } from '@codemirror/search';
 import { Compartment, EditorState, type Extension } from '@codemirror/state';
@@ -154,52 +141,70 @@ export const pcdEditorTheme: Extension = [
   syntaxHighlighting(pcdHighlightStyle),
 ];
 
-/** Returns the CodeMirror language extension matching a file path or language name. */
-export function languageExtensionForPath(pathOrLang: string): Extension {
+const languageCache = new Map<string, Promise<Extension>>();
+
+/** Lazily loads the CodeMirror language extension matching a file path or language name. */
+export function loadLanguageExtensionForPath(pathOrLang: string): Promise<Extension> {
   const lower = pathOrLang.toLowerCase();
   const base = lower.split('/').pop() ?? lower;
   const ext = base.includes('.') ? base.slice(base.lastIndexOf('.') + 1) : base;
 
+  const cached = languageCache.get(ext);
+  if (cached) return cached;
+
+  let loader: Promise<Extension>;
   switch (ext) {
     case 'ts':
     case 'mts':
     case 'cts':
-      return javascript({ typescript: true });
+      loader = import('@codemirror/lang-javascript').then((m) => m.javascript({ typescript: true }));
+      break;
     case 'tsx':
-      return javascript({ typescript: true, jsx: true });
+      loader = import('@codemirror/lang-javascript').then((m) => m.javascript({ typescript: true, jsx: true }));
+      break;
     case 'jsx':
-      return javascript({ jsx: true });
+      loader = import('@codemirror/lang-javascript').then((m) => m.javascript({ jsx: true }));
+      break;
     case 'js':
     case 'mjs':
     case 'cjs':
     case 'javascript':
-      return javascript();
+      loader = import('@codemirror/lang-javascript').then((m) => m.javascript());
+      break;
     case 'json':
     case 'jsonc':
-      return json();
+      loader = import('@codemirror/lang-json').then((m) => m.json());
+      break;
     case 'md':
     case 'markdown':
     case 'mdx':
-      return markdown();
+      loader = import('@codemirror/lang-markdown').then((m) => m.markdown());
+      break;
     case 'py':
     case 'pyw':
     case 'python':
-      return python();
+      loader = import('@codemirror/lang-python').then((m) => m.python());
+      break;
     case 'rs':
     case 'rust':
-      return rust();
+      loader = import('@codemirror/lang-rust').then((m) => m.rust());
+      break;
     case 'html':
     case 'htm':
-      return html();
+      loader = import('@codemirror/lang-html').then((m) => m.html());
+      break;
     case 'css':
     case 'scss':
-      return css();
+      loader = import('@codemirror/lang-css').then((m) => m.css());
+      break;
     case 'yml':
     case 'yaml':
-      return yaml();
+      loader = import('@codemirror/lang-yaml').then((m) => m.yaml());
+      break;
     case 'go':
     case 'golang':
-      return go();
+      loader = import('@codemirror/lang-go').then((m) => m.go());
+      break;
     case 'c':
     case 'h':
     case 'cc':
@@ -207,28 +212,36 @@ export function languageExtensionForPath(pathOrLang: string): Extension {
     case 'cxx':
     case 'hpp':
     case 'hh':
-      return cpp();
+      loader = import('@codemirror/lang-cpp').then((m) => m.cpp());
+      break;
     case 'java':
-      return java();
+      loader = import('@codemirror/lang-java').then((m) => m.java());
+      break;
     case 'sql':
-      return sql();
+      loader = import('@codemirror/lang-sql').then((m) => m.sql());
+      break;
     case 'xml':
     case 'svg':
     case 'plist':
     case 'xhtml':
-      return xml();
+      loader = import('@codemirror/lang-xml').then((m) => m.xml());
+      break;
     case 'php':
-      return php();
+      loader = import('@codemirror/lang-php').then((m) => m.php());
+      break;
     default:
-      return [];
+      return Promise.resolve([]);
   }
+
+  languageCache.set(ext, loader);
+  return loader;
 }
 
 export interface CreateEditorExtensionsOptions {
-  path: string;
   readOnly?: boolean;
   readOnlyCompartment?: Compartment;
   languageCompartment?: Compartment;
+  initialLanguage?: Extension;
   onChange?: (content: string) => void;
   onSave?: () => void;
   onGoToLine?: () => void;
@@ -236,7 +249,7 @@ export interface CreateEditorExtensionsOptions {
 
 export function createEditorExtensions(opts: CreateEditorExtensionsOptions): Extension[] {
   const readOnlyExt = EditorState.readOnly.of(Boolean(opts.readOnly));
-  const langExt = languageExtensionForPath(opts.path);
+  const langExt = opts.initialLanguage ?? [];
 
   const customKeymap = keymap.of([
     {

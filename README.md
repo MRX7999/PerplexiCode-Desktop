@@ -34,12 +34,12 @@ PerplexiCode Desktop brings a three-workspace desktop experience — **Chat** (f
 - **Checkpoints & Isolated Git Worktrees:** Rewind both files and conversation to any checkpoint, or run tasks inside an isolated git worktree with an explicit **Apply / Discard** result card.
 - **Multi-Account & Local Models:** Rotate across multiple Perplexity Pro / Max accounts with quota tracking and failover, or switch to any OpenAI-compatible endpoint (`http://127.0.0.1:11434/v1`, LM Studio, OpenAI).
 - **MCP Connectors & Library:** Built-in catalog and custom stdio/HTTP/SSE MCP servers with OAuth 2.0 + PKCE, specialist subagents, task presets, and static-scanned skills.
-- **Native Desktop Integration:** Floating **Quick Entry** window (`Alt+Space`), system tray, native menus, focus-aware OS notifications, `perplexicode://` deep links, single-instance guard, and GitHub Releases auto-updater.
-- **Keychain-Isolated Security:** Session cookies, OAuth tokens, and API keys stay in the OS keychain behind the Rust shell (`keyring`), fail closed (`keychain_unavailable`), and never cross into the React WebView.
+- **Native Desktop Integration:** Floating **Quick Entry** window (`Alt+Space`), system tray, native menus, focus-aware OS notifications, `perplexicode://` deep links, single-instance guard, and periodic GitHub Releases auto-updater (signed release builds only).
+- **Keychain-Isolated Security:** Saved session cookies, OAuth tokens, and API keys stay in the OS keychain behind the Rust shell (`keyring`), fail closed (`keychain_unavailable`), and are never returned to the React WebView (manually pasted credentials pass through the UI only during the write-only save call).
 
 ## Install
 
-End users do **not** need Node.js installed — the app bundles its own Node.js 24.24.0 runtime.
+End users do **not** need Node.js installed — the app bundles its own Node.js 24.24.0 runtime. One-command installer URLs and GitHub Pages links become active once the repository is public and a release is published.
 
 **macOS (13.5+, Apple Silicon & Intel) and Linux (x64):**
 
@@ -53,11 +53,11 @@ curl -fsSL https://raw.githubusercontent.com/MRX7999/PerplexiCode-Desktop/main/s
 irm https://raw.githubusercontent.com/MRX7999/PerplexiCode-Desktop/main/scripts/install.ps1 | iex
 ```
 
-Both installers verify `SHA256SUMS.txt` from GitHub Releases before installing and support `--version` / `-Version`, `--dry-run` / `-DryRun`, and `--uninstall` / `-Uninstall`. See the [Install Guide](https://mrx7999.github.io/PerplexiCode-Desktop/guide/install) for manual downloads (`PerplexiCode-Desktop-macos-arm64.dmg`, `macos-x64.dmg`, `windows-x64-setup.exe`, `linux-x64.deb`, `linux-x64.AppImage`) and unsigned-build notes.
+Both installers verify `SHA256SUMS.txt` from GitHub Releases before installing and support `--version` / `-Version`, `--dry-run` / `-DryRun`, and `--uninstall` / `-Uninstall`. See the [Install Guide](https://mrx7999.github.io/PerplexiCode-Desktop/guide/install) for manual downloads (`PerplexiCode-Desktop-macos-arm64.dmg`, `macos-x64.dmg`, `windows-x64-setup.exe`, `linux-x64.deb`, `linux-x64.AppImage`), Linux Secret Service requirements, and building from source.
 
 ## Quick Start
 
-1. Launch **PerplexiCode Desktop** and sign in via the isolated Perplexity sign-in window, import existing accounts from `pcode` / VS Code, paste a cookie, or configure an OpenAI-compatible local model.
+1. Launch **PerplexiCode Desktop** and sign in via the isolated Perplexity sign-in window, import existing accounts from `pcode` / VS Code, paste a cookie, or configure an OpenAI-compatible local model in **Settings → Accounts & Providers**.
 2. Start a **Chat** for web-cited research, open **Cowork** on a folder for multi-step file tasks, or open **Code** on a git repository for diff-reviewed engineering.
 3. Press `Alt+Space` anywhere to open **Quick Entry**.
 
@@ -67,11 +67,11 @@ Both installers verify `SHA256SUMS.txt` from GitHub Releases before installing a
 
 ### Core Reuse & Integrity
 
-The headless agent core (`core/upstream/`) is vendored **byte for byte** from [MRX7999/PerplexiCode-Kilo](https://github.com/MRX7999/PerplexiCode-Kilo) (v4.6.0, commit `daadd62`) and pinned by per-file SHA-256 checksums in [`core/UPSTREAM.json`](core/UPSTREAM.json). Run `npm run core:verify` at any time to verify integrity. Your `~/.perplexicode` directory (sessions, skills, subagents, MCP configs, trust) is shared seamlessly with `pcode` and the VS Code extension.
+The headless agent core (`core/upstream/`) is vendored **byte for byte** from [MRX7999/PerplexiCode-Kilo](https://github.com/MRX7999/PerplexiCode-Kilo) (v4.6.0, commit `daadd62`) and pinned by per-file SHA-256 checksums in [`core/UPSTREAM.json`](core/UPSTREAM.json). Run `npm run core:verify` at any time to verify integrity. Skills, subagents, presets, MCP configs, and workspace trust in `~/.perplexicode` are shared with `pcode` and the VS Code extension; desktop sessions and journals are stored separately under `~/.perplexicode/desktop/sessions/` and `~/.perplexicode/desktop/journal/`.
 
 ## Build from Source
 
-Requires **Node.js `^22.22.2 || ^24.15.0 || >=26.0.0`** (`24.24.0` tested in CI) and **Rust stable** via `rustup`.
+Requires **Node.js `^22.22.2 || ^24.15.0 || >=26.0.0`** (`24.24.0` targeted in CI) and **Rust stable** via `rustup`.
 
 ```bash
 git clone https://github.com/MRX7999/PerplexiCode-Desktop.git
@@ -81,19 +81,21 @@ bash scripts/npm-install-locked.sh
 npm run build:all
 ```
 
-For fast browser UI iteration against the local sidecar:
+For fast browser UI iteration against the local sidecar (uses the local file secret backend by default when running outside Tauri):
 
 ```bash
-PCD_DEV_TOKEN=dev npm run dev:sidecar
-VITE_PCD_WS_URL="ws://127.0.0.1:47821/?token=dev" npm run dev:app
+export PCD_DEV_TOKEN="$(openssl rand -hex 24)"
+PERPLEXICODE_HOME=/tmp/pcd-dev PCD_DEV_TOKEN="$PCD_DEV_TOKEN" npm run dev:sidecar
+VITE_PCD_WS_URL="ws://127.0.0.1:47821/?token=$PCD_DEV_TOKEN" npm run dev:app
 ```
 
-Note on CI: pushes to private branches run Windows/Linux CI; pull requests, tags, public pushes, and manual `workflow_dispatch` runs execute the full macOS + Windows + Linux matrix.
+Note on CI workflows: pushes to private branches run Windows/Linux CI; pull requests, tags, public pushes, and manual `workflow_dispatch` runs execute the full macOS + Windows + Linux matrix.
 
 ## Status & Limitations
 
-- **v0.1.0 initial release:** Early builds may be unsigned until Apple Developer ID / Windows Authenticode secrets are configured (see [`docs/dev/RELEASING.md`](docs/dev/RELEASING.md)).
-- **Linux keychain:** Requires an unlocked Secret Service provider (GNOME Keyring or KWallet). The app fails closed on missing keychain unless `PCD_SECRET_BACKEND=file` is explicitly set.
+- **Verification status (v0.1.0):** A Claude Desktop-style native workbench on the PerplexiCode Kilo core (not full feature parity). Target platforms are macOS (13.5+, arm64/x64), Windows x64, and Linux x64. Currently verified locally on **macOS arm64** with mock and OpenAI-compatible tests; Windows/Linux installers, signed auto-updates, macOS notarization, and live `perplexity.ai` sign-in are pending CI and release publishing.
+- **Image attachments:** Images attached in the composer are previewed locally, but the current vendored core does not yet forward image payloads to the model.
+- **Linux keychain:** Requires an unlocked Secret Service provider (GNOME Keyring or KWallet). The packaged app fails closed (`keychain_unavailable`) unless `PCD_SECRET_BACKEND=file` is explicitly set.
 - **macOS minimum:** macOS 13.5+ (required by the bundled Node 24.24.0 binary).
 - **Project (Space) mode:** Experimental and opt-in.
 

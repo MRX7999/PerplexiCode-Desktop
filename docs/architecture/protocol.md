@@ -7,7 +7,7 @@ PerplexiCode Desktop uses a single typed JSON-RPC contract defined in `packages/
 - **Protocol version:** `1` (`PROTOCOL_VERSION`)
 - **Transport (packaged app):** Newline-delimited JSON (NDJSON) over the sidecar's `stdin` / `stdout`, relayed by the Tauri shell (`invoke('rpc_call')` for requests, `pcd://frame` events for pushes).
 - **Transport (browser development):** Identical JSON frames over a token-guarded loopback WebSocket (`ws://127.0.0.1:47821/?token=...`).
-- **Rule:** Secrets (Perplexity cookies, OAuth tokens, API keys) are never part of any UI-facing wire type.
+- **Rule:** Saved secrets (Perplexity cookies, OAuth tokens, API keys) are never returned to the UI in RPC responses or events. Write-only onboarding/settings inputs (such as a manually pasted cookie or API key) pass through the UI only while submitting the save request to the sidecar/shell keychain broker.
 
 ## Frame Shapes
 

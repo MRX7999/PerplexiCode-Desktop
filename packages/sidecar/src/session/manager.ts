@@ -58,6 +58,8 @@ class LiveSession {
   closed = false;
   private readonly partials = new Map<string, { timer?: NodeJS.Timeout; last: number; pending?: () => void }>();
   statusQueued = false;
+  /** Ids core removed (a streamed text it replaced); later updates for them are stale. */
+  readonly removed = new Set<string>();
   persistTimer?: NodeJS.Timeout;
   lastNotifiedState?: string;
   /** Last emitted status and todos, so streaming partials do not repeat identical frames. */
@@ -83,6 +85,14 @@ class LiveSession {
 
   get root(): AgentTask | undefined {
     return this.core?.root;
+  }
+
+  /** Drops a pending partial update, so a removed message is not resurrected by a late timer. */
+  cancelPartial(messageId: string): void {
+    this.removed.add(messageId);
+    const entry = this.partials.get(messageId);
+    if (entry?.timer) clearTimeout(entry.timer);
+    this.partials.delete(messageId);
   }
 
   /** Throttles partial updates per message; a final (non-partial) update is always sent at once. */
@@ -474,6 +484,7 @@ export class SessionManager implements SessionsAccess {
       onMessage: (task, message) => this.onMessage(session, task, message),
       onEvent: (task, event) => this.onEvent(session, task, event),
       onRemoveMessage: (task, id) => {
+        session.cancelPartial(id);
         this.ctx.rpc.emit('session.messageRemoved', { sessionId: session.id, taskId: task.id, messageId: id });
         this.schedulePersist(session);
       },
@@ -539,6 +550,7 @@ export class SessionManager implements SessionsAccess {
     if (task.parentId && !Object.values(session.file.subtaskLinks).includes(task.id)) {
       this.linkSubtask(session, task);
     }
+    if (session.removed.has(message.id)) return;
     if (message.ask?.resolved) session.asks.delete(message.id);
     const snapshot = { ...message };
     session.throttle(message.id, Boolean(message.partial), () => {

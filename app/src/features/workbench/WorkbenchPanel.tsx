@@ -1,15 +1,16 @@
 import { FileCode2, FolderTree, GitCompareArrows, Layers, Terminal } from 'lucide-react';
-import { useEffect, useRef, type KeyboardEvent } from 'react';
+import { lazy, Suspense, useEffect, useRef, type KeyboardEvent } from 'react';
 import { rpc } from '@/lib/rpc';
 import { useSessionSummary } from '@/stores/sessions';
 import { useUi } from '@/stores/ui';
 import { ChangesTab } from './ChangesTab';
 import { ContextTab } from './ContextTab';
-import { EditorTab } from './EditorTab';
 import { FilesTab } from './FilesTab';
 import { useWorkbenchStore, type WorkbenchTab } from './store';
 import { workbenchStrings } from './strings';
 import { TerminalTab } from './TerminalTab';
+
+const EditorTab = lazy(() => import('./EditorTab').then((m) => ({ default: m.EditorTab })));
 
 export interface WorkbenchPanelProps {
   sessionId?: string;
@@ -160,7 +161,9 @@ export function WorkbenchPanel({ sessionId }: WorkbenchPanelProps) {
         ) : activeTab === 'files' ? (
           <FilesTab sessionId={sessionId} cwd={cwd} />
         ) : activeTab === 'editor' ? (
-          <EditorTab sessionId={sessionId} cwd={cwd} />
+          <Suspense fallback={<div className="flex h-full items-center justify-center p-6 text-xs text-muted">{t('loadingFile')}</div>}>
+            <EditorTab sessionId={sessionId} cwd={cwd} />
+          </Suspense>
         ) : activeTab === 'changes' ? (
           <ChangesTab sessionId={sessionId} cwd={cwd} />
         ) : activeTab === 'terminal' ? (

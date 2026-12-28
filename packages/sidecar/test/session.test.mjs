@@ -109,7 +109,7 @@ test('session: chat answers, a message queued while streaming, follow-up, delete
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'pcd-session-'));
   const mock = await startMockOpenAI({
     scenario: [
-      { text: `First answer. ${'x'.repeat(400)}`, delayMs: 20, chunkSize: 8 },
+      { text: `First answer. ${'x'.repeat(600)}`, delayMs: 45, chunkSize: 10 },
       'Second answer.',
       'Third answer.',
     ],
@@ -130,6 +130,18 @@ test('session: chat answers, a message queued while streaming, follow-up, delete
     await sidecar.waitForEvent('session.message', answered(sessionId, 'First answer.'), { since });
     await sidecar.waitForEvent('session.message', answered(sessionId, 'Second answer.'), { since });
     await sidecar.waitForEvent('session.status', (data) => data.sessionId === sessionId && data.status.state === 'idle' && data.status.requestCount === 2, { since });
+
+    // A message core removed (a replaced streamed text) never comes back through a late throttled partial.
+    const removedAt = new Map();
+    sidecar.frames.forEach((frame, index) => {
+      if (frame.event === 'session.messageRemoved') removedAt.set(frame.data.messageId, index);
+    });
+    assert.ok(removedAt.size > 0, 'the streamed text was replaced');
+    sidecar.frames.forEach((frame, index) => {
+      if (frame.event !== 'session.message') return;
+      const removed = removedAt.get(frame.data.message.id);
+      assert.ok(removed === undefined || index < removed, `message ${frame.data.message.id} was emitted after its removal`);
+    });
 
     // Streaming partials do not repeat identical status frames.
     const statuses = sidecar.frames.slice(since).filter((frame) => frame.event === 'session.status').map((frame) => JSON.stringify(frame.data));

@@ -80,24 +80,26 @@ async function copyCmd() {
 
 <template>
   <div class="pc-install-tabs">
-    <div class="pc-install-bar" role="tablist">
-      <button
-        v-for="tab in tabs"
-        :key="tab.id"
-        type="button"
-        role="tab"
-        :aria-selected="active === tab.id"
-        :class="['pc-install-tab', { 'is-active': active === tab.id }]"
-        @click="active = tab.id"
-      >
-        {{ tab.label }}
+    <div class="pc-install-header">
+      <div class="pc-install-bar" role="tablist">
+        <button
+          v-for="tab in tabs"
+          :key="tab.id"
+          type="button"
+          role="tab"
+          :aria-selected="active === tab.id"
+          :class="['pc-install-tab', { 'is-active': active === tab.id }]"
+          @click="active = tab.id"
+        >
+          {{ tab.label }}
+        </button>
+      </div>
+      <button type="button" class="pc-install-copy" @click="copyCmd">
+        {{ copied ? (lang === 'ru' ? 'Скопировано' : 'Copied') : (lang === 'ru' ? 'Копировать' : 'Copy') }}
       </button>
     </div>
     <div class="pc-install-body">
       <pre class="pc-install-pre"><code>{{ commands[active] }}</code></pre>
-      <button type="button" class="pc-install-copy" @click="copyCmd">
-        {{ copied ? (lang === 'ru' ? 'Скопировано' : 'Copied') : (lang === 'ru' ? 'Копировать' : 'Copy') }}
-      </button>
     </div>
     <p class="pc-install-note">{{ notes[active] }}</p>
   </div>
@@ -112,13 +114,21 @@ async function copyCmd() {
   margin: 16px 0 24px;
 }
 
+.pc-install-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--pc-matte-border);
+  background: var(--vp-c-bg-alt);
+}
+
 .pc-install-bar {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--pc-matte-border);
-  background: var(--vp-c-bg-alt);
 }
 
 .pc-install-tab {
@@ -144,10 +154,10 @@ async function copyCmd() {
 }
 
 .pc-install-body {
-  position: relative;
-  padding: 16px 96px 16px 18px;
+  padding: 16px 18px;
   background: var(--pc-matte-code);
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .pc-install-pre {
@@ -160,9 +170,8 @@ async function copyCmd() {
 }
 
 .pc-install-copy {
-  position: absolute;
-  top: 12px;
-  right: 12px;
+  flex-shrink: 0;
+  margin-left: auto;
   border: 1px solid var(--pc-matte-border);
   background: var(--pc-matte-card);
   color: var(--vp-c-text-1);
@@ -171,6 +180,8 @@ async function copyCmd() {
   padding: 5px 11px;
   border-radius: 8px;
   cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 140ms ease, color 140ms ease;
 }
 
 .pc-install-copy:hover {

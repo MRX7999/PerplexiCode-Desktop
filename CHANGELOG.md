@@ -4,9 +4,13 @@ All notable changes to **PerplexiCode Desktop** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.1.0] - 2026-12-28
+## [0.1.0] - Unreleased
 
-Initial release of **PerplexiCode Desktop** for macOS (13.5+, arm64 & x64), Windows 10/11 (x64), and Linux (x64 `.deb` & `.AppImage`).
+Initial release candidate of **PerplexiCode Desktop** — a Claude Desktop-style native workbench built on the vendored PerplexiCode Kilo v4.6.0 core, targeting macOS (13.5+, arm64 & x64), Windows 10/11 (x64), and Linux (x64 `.deb` & `.AppImage`).
+
+### Verification Status
+- **Verified locally:** macOS arm64 desktop bundle, mock and OpenAI-compatible integration/UI tests, core SHA-256 verification, and bilingual VitePress docs build.
+- **Pending CI / release:** Windows and Linux installers/CI runs, signed auto-updates, macOS notarization, and live `perplexity.ai` sign-in.
 
 ### Added
 - **Three-process Tauri 2 architecture:** Rust native shell (`src-tauri/`), sandboxed React 19 UI (`app/`), and bundled Node.js 24.24.0 sidecar (`packages/sidecar/`) communicating over one typed JSON-RPC contract (`@pcd/protocol`, `PROTOCOL_VERSION = 1`).

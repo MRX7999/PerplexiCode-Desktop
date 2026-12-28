@@ -148,6 +148,7 @@ export function Shell() {
   const tab = useUi((s) => s.tab);
   const page = useUi((s) => s.page);
   const activeId = useUi((s) => s.activeSession[s.tab]);
+  const paletteOpen = useUi((s) => s.paletteOpen);
   const sidebarCollapsed = useUi((s) => s.sidebarCollapsed);
   const sidebarWidth = useUi((s) => s.sidebarWidth);
   const setSidebarWidth = useUi((s) => s.setSidebarWidth);
@@ -203,7 +204,8 @@ export function Shell() {
           </>
         )}
       </div>
-      {CommandPalette && (
+      {/* Mounted only while open so its chunk stays off the first paint. */}
+      {paletteOpen && CommandPalette && (
         <FeatureBoundary name="palette" fallback={null}>
           <CommandPalette />
         </FeatureBoundary>

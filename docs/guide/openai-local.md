@@ -4,7 +4,7 @@ In addition to Perplexity subscriptions, PerplexiCode Desktop includes the core'
 
 ## Configuring an Endpoint
 
-Open **Settings → Models** (or switch provider during onboarding):
+Open **Settings → Accounts & Providers** (or switch provider during onboarding):
 
 1. Set **Provider** (`settings.provider`) to **`openai`**.
 2. Set **Base URL** (`settings.openai.baseUrl`), for example:
@@ -22,5 +22,5 @@ Your OpenAI-compatible API key is stored in the OS keychain via the Rust shell's
 ## Behaviour Differences vs. Perplexity
 
 - **No Perplexity web search / compute modes:** Perplexity-specific compute modes (`research`, `labs`, `computer`) and Perplexity thread setup layers (`contextLayers`) apply only when `provider` is `"perplexity"`.
-- **Offline & private development:** Pointing at `127.0.0.1` lets you run the entire desktop workbench completely offline, with zero data leaving your machine.
+- **Local inference (not guaranteed zero egress):** Pointing at `127.0.0.1` keeps LLM prompts and completions on your machine, though remote MCP servers, web tools (`web_fetch`), Project (Space) sync, or periodic update checks on signed builds can still make outbound requests if enabled.
 - **Automated testing:** This same provider powers offline integration and end-to-end tests against a local mock OpenAI server (`tests/support/mock-openai.mjs`).

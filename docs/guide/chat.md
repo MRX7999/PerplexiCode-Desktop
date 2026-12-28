@@ -15,7 +15,7 @@ The **Chat** workspace is designed for everyday conversations, research, writing
 
 ## Attachments, Citations & Follow-Ups
 
-- **Attachments:** Attach images (data URLs) or pasted text snippets directly into the composer (`Attachment` wire type).
+- **Attachments:** Attach files, images (previewed locally in the composer; the current vendored core does not yet forward image payloads to the model), or pasted text snippets (`Attachment` wire type).
 - **Citations:** When Perplexity returns web sources, they are rendered alongside the response (`meta.citations`) with clickable links opened safely via the OS browser.
 - **Follow-up chips:** When the model suggests next steps (`suggestions`), click a chip to send it immediately or switch modes.
 - **Prompt enhancer:** Click the enhance action (`sessions.enhancePrompt`) to rewrite a rough draft into a clearer prompt using your active model.

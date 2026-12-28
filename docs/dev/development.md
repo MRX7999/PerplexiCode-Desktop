@@ -2,12 +2,12 @@
 
 ## Prerequisites
 
-- **Node.js:** `^22.22.2 || ^24.15.0 || >=26.0.0` (Node **24.24.0** is tested in CI and bundled with the packaged app)
+- **Node.js:** `^22.22.2 || ^24.15.0 || >=26.0.0` (Node **24.24.0** is targeted in CI and bundled with the packaged app)
 - **Rust:** Stable toolchain via `rustup` (`rustc` + `cargo`)
 - **Platform WebView / build tools:**
   - **macOS:** Xcode Command Line Tools (macOS 13.5+ target)
   - **Windows:** Visual Studio Build Tools (C++ workload) + WebView2 Runtime
-  - **Linux:** `libwebkit2gtk-4.1-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`, `libsecret-1-dev`, `build-essential`
+  - **Linux (Debian/Ubuntu):** `build-essential`, `libwebkit2gtk-4.1-dev`, `libxdo-dev`, `libssl-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`, `libdbus-1-dev`, `libsecret-1-dev`, plus `file`, `wget`, `pkg-config`, `patchelf`, `xdg-open` (verified by `scripts/dev-setup.sh`)
 
 Check your environment automatically:
 
@@ -49,13 +49,14 @@ npm run dev
 ```
 
 ### Browser-Only UI + Dev Sidecar (Fast Iteration)
-Start the sidecar on loopback WebSocket (`ws://127.0.0.1:47821`):
+Start the sidecar on loopback WebSocket (`ws://127.0.0.1:47821`) with a freshly generated random local token and an isolated `PERPLEXICODE_HOME` (note: browser dev mode without Tauri defaults to the local file secret backend):
 ```bash
-PCD_DEV_TOKEN=dev npm run dev:sidecar
+export PCD_DEV_TOKEN="$(openssl rand -hex 24)"
+PERPLEXICODE_HOME=/tmp/pcd-dev PCD_DEV_TOKEN="$PCD_DEV_TOKEN" npm run dev:sidecar
 ```
-In a second terminal, start Vite:
+In a second terminal, start Vite with the same token:
 ```bash
-VITE_PCD_WS_URL="ws://127.0.0.1:47821/?token=dev" npm run dev:app
+VITE_PCD_WS_URL="ws://127.0.0.1:47821/?token=$PCD_DEV_TOKEN" npm run dev:app
 ```
 For UI work without a live sidecar, open the Vite dev server with `?mock=1` to use the built-in mock transport and fixtures.
 

@@ -45,7 +45,6 @@ export const revealInFolder = (path: string) => command('reveal_in_folder', unde
 export const setQuickEntryShortcut = (shortcut: string) => command('set_quick_entry_shortcut', undefined, { shortcut });
 export const setCloseToTray = (enabled: boolean) => command('set_close_to_tray', undefined, { enabled });
 export const showMain = (sessionId?: string) => command('show_main', undefined, { sessionId });
-export const showQuickEntry = () => command('show_quick_entry', undefined);
 export const hideQuickEntry = () => command('hide_quick_entry', undefined);
 export const setMenuLanguage = (language: 'en' | 'ru') => command('set_menu_language', undefined, { language });
 export const updaterEnabled = () => command('updater_enabled', false);

@@ -37,6 +37,10 @@ describe('sessions store', () => {
 
     useSessions.getState().reduce('session.messageRemoved', { sessionId: id, taskId: 'root', messageId: 'm-new' });
     expect(useSessions.getState().views[id]!.messages.ids).not.toContain('m-new');
+
+    // A late throttled partial for a removed id must not resurrect it.
+    useSessions.getState().reduce('session.message', { sessionId: id, taskId: 'root', root: true, message: { ...fresh, text: 'late' } as UiMessage });
+    expect(useSessions.getState().views[id]!.messages.ids).not.toContain('m-new');
   });
 
   it('patches the summary on status changes and applies live checkpoints', () => {

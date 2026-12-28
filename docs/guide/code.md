@@ -11,12 +11,12 @@ The **Code** workspace binds a session to a local git repository and pairs the c
 
 | Mode | Purpose | Allowed Tool Groups |
 | --- | --- | --- |
-| **Code** | Write, modify, and refactor code | Read, edit, command, mode switch |
-| **Architect** | Design and plan before implementation | Read, edit Markdown only, mode switch |
-| **Ask** | Explain code and answer questions | Read only |
-| **Debug** | Systematic diagnosis, reproduction, and fixes | Read, edit, command, mode switch |
+| **Code** | Write, modify, and refactor code | Read, edit, command, MCP, web, mode switch |
+| **Architect** | Design and plan before implementation | Read, edit Markdown only, MCP, web, mode switch |
+| **Ask** | Explain code and answer questions | Read, MCP, web, mode switch |
+| **Debug** | Systematic diagnosis, reproduction, and fixes | Read, edit, command, MCP, web, mode switch |
 | **Orchestrator** | Decompose large tasks into parallel subtasks | Mode switch, subtasks |
-| **Review** | Inspect local diffs and catch defects before commit | Read, command, mode switch |
+| **Review** | Inspect local diffs and catch defects before commit | Read, command, MCP, web, mode switch |
 
 Switch modes at any time from the composer or let the agent request a mode switch (`ask_kind: "mode_switch"`). In core v4.6.0, mode switches send only the delta (new role, tools, and rules) instead of repeating the full system prompt.
 
@@ -37,7 +37,7 @@ PerplexiCode Desktop supports the four Claude Code-compatible permission modes (
 
 ### Inline Diff Review
 
-Every proposed edit (`apply_diff`, `write_to_file`, `insert_content`, `search_and_replace`) displays a structured unified diff (`DiffLine[]`, additions/deletions count) with **Approve** and **Reject** actions — plus optional feedback text if you want to steer the agent instead of rejecting outright.
+Proposed edits (`apply_diff`, `write_to_file`, `insert_content`, `search_and_replace`) render as a structured unified diff (`DiffLine[]`, additions/deletions count). When approval is required (that is, when not auto-approved by `acceptEdits`, `bypassPermissions`, an `allow` rule, or `autoApprove`), the card shows **Approve** and **Reject** actions — plus optional feedback text to steer the agent instead of rejecting outright.
 
 ## Full Auto and Its Refusals
 
@@ -56,9 +56,9 @@ Every refusal and self-answered question is logged in the conversation and the s
 
 ## Checkpoints & Rewind
 
-The core records an atomic **checkpoint** (`CheckpointSummary`) after every file edit.
+The core records an atomic **checkpoint** (`CheckpointSummary`) around file edits performed through the core's file tools (arbitrary changes made by shell commands or external editors are not tracked as checkpoints).
 
-- Click **Rewind** on any checkpoint (`sessions.rewind`) to restore **both** the edited files on disk and the conversation history to the exact state before that step.
+- Click **Rewind** on any checkpoint (`sessions.rewind`) to restore **both** the core-edited files on disk and the conversation history to the exact state before that step.
 - Compaction (`sessions.compact`) summarizes long conversations while preserving your original task wording and recent tool steps.
 
 ## Isolated Git Worktrees
@@ -72,7 +72,5 @@ Enable **Worktree** when creating a Code session in a git repository to run the 
 ## Context Mentions & Repo Map
 
 Type `@` in the composer to attach repository context (`fs.search`):
-- `@/path/to/file` or `@/folder/` — attach specific files or directories
+- `@relative/path` (for example `@src/app.ts`) — attach a specific workspace file or directory
 - `@repo` — structural symbol, import, and test map of the repository
-- `@git-changes` — current working-tree diff
-- `@problems` — current diagnostics

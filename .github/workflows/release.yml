@@ -18,7 +18,7 @@ jobs:
             variant: macos-arm64
             target: aarch64-apple-darwin
             bundles: app,dmg
-          - os: macos-latest
+          - os: macos-26-intel
             variant: macos-x64
             target: x86_64-apple-darwin
             bundles: app,dmg
@@ -110,6 +110,21 @@ jobs:
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         with: *options
+      - name: Verify Node and sidecar inside the final macOS app
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          DEVELOPER_ID: ${{ steps.signing.outputs.apple }}
+        run: |
+          app="src-tauri/target/$PCD_TARGET/release/bundle/macos/PerplexiCode Desktop.app"
+          runtime="$app/Contents/MacOS/pcd-node"
+          sidecar="$app/Contents/Resources/sidecar/sidecar.cjs"
+          if [[ $DEVELOPER_ID == true ]]; then
+            codesign --verify --deep --strict --verbose=2 "$app"
+            codesign --verify --strict --verbose=2 "$runtime"
+          fi
+          test "$("$runtime" -p 'process.arch')" = "$(node -p 'process.arch')"
+          node tests/smoke/sidecar-smoke.mjs "$runtime" "$sidecar"
       - name: Stage installers and updater artifacts
         run: node scripts/release-assets.mjs stage ${{ matrix.variant }} ${{ matrix.target }} ${{ steps.signing.outputs.signed }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

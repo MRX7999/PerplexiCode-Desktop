@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AppInfo } from '@pcd/protocol';
 import { PROTOCOL_VERSION } from '@pcd/protocol';
 import { DownloadCloud, ExternalLink, RefreshCw } from 'lucide-react';
@@ -25,11 +25,30 @@ export function AboutSection({ info, t, onNotify }: AboutSectionProps) {
   const [updateState, setUpdateState] = useState<
     { kind: 'idle' } | { kind: 'upToDate' } | { kind: 'unsupported' } | { kind: 'available'; update: UpdateInfo }
   >({ kind: 'idle' });
+  const pendingUpdateRef = useRef<UpdateInfo | null>(null);
+  const installingRef = useRef(false);
+
+  const releasePendingUpdate = () => {
+    const prev = pendingUpdateRef.current;
+    pendingUpdateRef.current = null;
+    if (prev && typeof prev.close === 'function') {
+      void prev.close().catch(() => undefined);
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (!installingRef.current) {
+        releasePendingUpdate();
+      }
+    };
+  }, []);
 
   const handleCheckUpdates = async () => {
     setChecking(true);
     try {
       const res = await shellCheckForUpdate();
+      releasePendingUpdate();
       if (!res.supported) {
         setUpdateState({ kind: 'unsupported' });
         return;
@@ -39,6 +58,7 @@ export function AboutSection({ info, t, onNotify }: AboutSectionProps) {
         return;
       }
       if (res.update) {
+        pendingUpdateRef.current = res.update;
         setUpdateState({ kind: 'available', update: res.update });
       } else {
         setUpdateState({ kind: 'upToDate' });
@@ -49,13 +69,16 @@ export function AboutSection({ info, t, onNotify }: AboutSectionProps) {
   };
 
   const handleInstallUpdate = async (update: UpdateInfo) => {
+    installingRef.current = true;
     setInstalling(true);
     try {
       await update.downloadAndInstall();
+      pendingUpdateRef.current = null;
       await shellRestartApp();
     } catch (err) {
       onNotify('error', err instanceof Error ? err.message : String(err));
     } finally {
+      installingRef.current = false;
       setInstalling(false);
     }
   };

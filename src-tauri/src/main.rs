@@ -65,7 +65,6 @@ fn main() {
             host::set_remote_token,
             updater_enabled,
             desktop::show_main,
-            desktop::show_quick_entry,
             desktop::hide_quick_entry,
             desktop::set_close_to_tray,
             desktop::set_quick_entry_shortcut,

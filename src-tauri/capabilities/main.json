@@ -7,11 +7,11 @@
     "core:event:allow-listen",
     "core:event:allow-unlisten",
     "core:window:allow-start-dragging",
-    "core:window:allow-toggle-maximize",
     "core:window:allow-internal-toggle-maximize",
     "core:resources:allow-close",
     "autostart:default",
-    "updater:default",
+    "updater:allow-check",
+    "updater:allow-download-and-install",
     "process:allow-restart"
   ]
 }

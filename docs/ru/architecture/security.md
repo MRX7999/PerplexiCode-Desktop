@@ -30,6 +30,7 @@ PerplexiCode Desktop хранит авторизованные сессии пл
 - **Отказы Full Auto:** правила `ask`, хуки с ответом `ask`, `deniedCommands`, `sudo`, команды с секретами, защищённые конфиги и выход за пределы рабочего каталога **отклоняются**.
 - **Очистка журналов:** `scrubSecrets()` удаляет cookies, CSRF и bearer-токены перед записью.
 
-## 5. Целостность вендорного ядра
+## 5. Целостность вендорного ядра и macOS Hardened Runtime
 - `core/upstream/` сверяется с `core/UPSTREAM.json` (коммит + SHA-256 каждого файла) командой `npm run core:verify` в CI и перед релизами.
 - Установщики (`scripts/install.sh`, `scripts/install.ps1`) сверяют SHA-256 пакетов по `SHA256SUMS.txt`.
+- **Права macOS Hardened Runtime (`src-tauri/entitlements.plist`):** подписанные сборки macOS запрашивают только `com.apple.security.cs.allow-jit` и `com.apple.security.cs.allow-unsigned-executable-memory` для JIT-движка V8 во встроенном Node.js. Флаг `com.apple.security.cs.disable-library-validation` **не запрашивается**. Релизный workflow проверяет `Contents/MacOS/pcd-node` внутри финального `.app` против `Contents/Resources/sidecar/sidecar.cjs` скриптом `tests/smoke/sidecar-smoke.mjs` для обеих архитектур (`arm64` и `x64`).

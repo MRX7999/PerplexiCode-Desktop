@@ -1,6 +1,10 @@
 # Install
 
-PerplexiCode Desktop ships prebuilt packages for **macOS** (Apple Silicon and Intel), **Windows 10/11** (x64), and **Linux** (x64 `.deb` and `.AppImage`) via [GitHub Releases](https://github.com/MRX7999/PerplexiCode-Desktop/releases).
+PerplexiCode Desktop targets **macOS** (13.5+, Apple Silicon and Intel), **Windows 10/11** (x64), and **Linux** (x64 `.deb` and `.AppImage`) via [GitHub Releases](https://github.com/MRX7999/PerplexiCode-Desktop/releases).
+
+::: info Release & verification status
+One-command installer URLs and GitHub Releases downloads become active once the repository is public and a release tag is published. Currently, local builds are verified on **macOS arm64**; Windows and Linux packages, signed auto-updates, macOS notarization, and live `perplexity.ai` sign-in are pending CI release builds.
+:::
 
 ## One-Command Installers (Recommended)
 
@@ -43,11 +47,11 @@ Early releases may not be signed with an Apple Developer ID or Windows Authentic
   xattr -dr com.apple.quarantine "/Applications/PerplexiCode Desktop.app"
   ```
 - **Windows SmartScreen:** Click **More info → Run anyway** after verifying the installer's SHA-256 hash against `SHA256SUMS.txt`.
-- **Linux AppImage:** Make the file executable (`chmod +x PerplexiCode-Desktop-linux-x64.AppImage`). On Ubuntu 22.04+, `libfuse2` (or `--appimage-extract-and-run`) is required for AppImages. On Linux systems with WebKitGTK, ensure `libwebkit2gtk-4.1-0` is installed (handled automatically by the `.deb` package).
+- **Linux AppImage & Keychain:** Make the file executable (`chmod +x PerplexiCode-Desktop-linux-x64.AppImage`). On Ubuntu 22.04+, `libfuse2` (or `--appimage-extract-and-run`) is required for AppImages. On Linux systems with WebKitGTK, ensure `libwebkit2gtk-4.1-0` is installed (handled automatically by the `.deb` package). Linux also requires an **unlocked Secret Service provider** (GNOME Keyring or KWallet configured for Secret Service) for OS keychain storage; without one, secret operations fail closed with `keychain_unavailable` unless you explicitly opt into plaintext file storage with `PCD_SECRET_BACKEND=file`.
 
 ## Build from Source
 
-Requires **Node.js `^22.22.2 || ^24.15.0 || >=26`** (Node `24.24.0` tested in CI and recommended) and **Rust stable** via `rustup`. See the [Developer Guide](/dev/development) for platform prerequisites and build scripts.
+Requires **Node.js `^22.22.2 || ^24.15.0 || >=26`** (Node `24.24.0` targeted in CI and recommended) and **Rust stable** via `rustup`. See the [Developer Guide](/dev/development) for platform prerequisites and build scripts.
 
 ```bash
 git clone https://github.com/MRX7999/PerplexiCode-Desktop.git

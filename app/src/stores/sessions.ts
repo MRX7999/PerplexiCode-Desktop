@@ -85,6 +85,21 @@ export const SESSION_EVENTS: SessionEventName[] = [
 
 const EMPTY_LIST: MessageList = { ids: [], byId: {} };
 
+/**
+ * Ids removed by session.messageRemoved, per session. A throttled partial for the
+ * same id can still arrive just after the removal; it must not resurrect the
+ * message (final messages always get fresh ids, so ignoring these is safe).
+ */
+const removedIds = new Map<string, Set<string>>();
+const MAX_TOMBSTONES = 200;
+
+function tombstone(sessionId: string, messageId: string): void {
+  let set = removedIds.get(sessionId);
+  if (!set) removedIds.set(sessionId, (set = new Set()));
+  set.add(messageId);
+  if (set.size > MAX_TOMBSTONES) set.delete(set.values().next().value as string);
+}
+
 export function toList(messages: UiMessage[]): MessageList {
   const byId: Record<string, UiMessage> = {};
   const ids: string[] = [];
@@ -165,11 +180,13 @@ export const useSessions = create<SessionsState>((set, get) => {
           const views = { ...get().views };
           delete summaries[sessionId];
           delete views[sessionId];
+          removedIds.delete(sessionId);
           set({ summaries, views });
           return;
         }
         case 'session.message': {
           const { sessionId, taskId, root, message } = data as RpcEvents['session.message'];
+          if (removedIds.get(sessionId)?.has(message.id)) return;
           patchView(sessionId, (view) => {
             if (root) {
               const messages = upsertMessage(view.messages, message);
@@ -183,6 +200,7 @@ export const useSessions = create<SessionsState>((set, get) => {
         }
         case 'session.messageRemoved': {
           const { sessionId, taskId, messageId } = data as RpcEvents['session.messageRemoved'];
+          tombstone(sessionId, messageId);
           patchView(sessionId, (view) => {
             const rootList = removeMessage(view.messages, messageId);
             if (rootList !== view.messages) return { ...view, messages: rootList };

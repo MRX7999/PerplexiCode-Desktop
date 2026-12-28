@@ -1,6 +1,6 @@
 import { AlertTriangle, ArrowDownToLine, ExternalLink, FileCode2, Lock, RefreshCw, Save, Search, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Compartment, createEditorExtensions, EditorState, EditorView, openSearchPanel, scrollToLine } from '@/lib/codemirror';
+import { Compartment, createEditorExtensions, EditorState, EditorView, loadLanguageExtensionForPath, openSearchPanel, scrollToLine } from '@/lib/codemirror';
 import { rpc } from '@/lib/rpc';
 import { revealInFolder } from '@/lib/shell';
 import { toast } from '@/stores/toasts';
@@ -50,6 +50,7 @@ export function EditorTab({ sessionId, cwd }: EditorTabProps) {
   const lineInputRef = useRef<HTMLInputElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const readOnlyCompRef = useRef(new Compartment());
+  const languageCompRef = useRef(new Compartment());
   const activePathRef = useRef<string | null>(null);
   const suppressChangeRef = useRef(false);
 
@@ -164,12 +165,13 @@ export function EditorTab({ sessionId, cwd }: EditorTabProps) {
     }
 
     const readOnlyComp = readOnlyCompRef.current;
+    const languageComp = languageCompRef.current;
     const state = EditorState.create({
       doc: activeTab.content,
       extensions: createEditorExtensions({
-        path: activeTab.path,
         readOnly: isReadOnly,
         readOnlyCompartment: readOnlyComp,
+        languageCompartment: languageComp,
         onChange: (next) => {
           if (suppressChangeRef.current) return;
           updateTabContent(activeTab.path, next);
@@ -187,7 +189,14 @@ export function EditorTab({ sessionId, cwd }: EditorTabProps) {
     viewRef.current = view;
     activePathRef.current = activeTab.path;
 
+    let cancelled = false;
+    void loadLanguageExtensionForPath(activeTab.path).then((langExt) => {
+      if (cancelled || viewRef.current !== view) return;
+      view.dispatch({ effects: languageComp.reconfigure(langExt) });
+    });
+
     return () => {
+      cancelled = true;
       view.destroy();
       viewRef.current = null;
       activePathRef.current = null;

@@ -120,6 +120,8 @@ async function runAppCapture() {
     { name: 'connectors', mock: '1', hash: '#/connectors', vp: { width: 1280, height: 820 } },
     { name: 'settings', mock: '1', hash: '#/settings', vp: { width: 1280, height: 820 } },
     { name: 'library', mock: '1', hash: '#/library', vp: { width: 1280, height: 820 } },
+    { name: 'quick-entry', mock: '1', hash: '#/quick', vp: { width: 720, height: 420 }, minText: 40 },
+    { name: 'onboarding', mock: 'onboarding', hash: '#/onboarding', vp: { width: 1280, height: 820 }, minText: 80 },
   ];
 
   const browser = await launchBrowser();
@@ -134,11 +136,13 @@ async function runAppCapture() {
         const page = await ctx.newPage();
         const url = `${baseUrl}/?mock=${s.mock}&lang=en&theme=${theme}&platform=darwin${s.hash}`;
         await page.goto(url, { waitUntil: 'networkidle' });
+        const minText = s.minText ?? 400;
         await page.waitForFunction(
-          () => {
+          (min) => {
             const t = (document.body.innerText || '').trim();
-            return t.length > 400 && !t.includes('Starting engine');
+            return t.length >= min && !t.includes('Starting engine');
           },
+          minText,
           { timeout: 10000 }
         );
         await page.waitForTimeout(350);

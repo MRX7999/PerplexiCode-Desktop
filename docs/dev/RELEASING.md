@@ -39,6 +39,8 @@ Setting `APPLE_CERTIFICATE` selects the notarized build on both Mac architecture
 - **APPLE_PASSWORD:** app-specific password for that account, not its login password.
 - **APPLE_TEAM_ID:** team identifier for the signing identity.
 
+Both Mac runners launch the Node executable inside the final app against its packaged `Contents/Resources/sidecar/sidecar.cjs`, checking architecture, `app.hello` and `app.bootstrap` before staging the release. Developer ID builds also verify the app and embedded Node signatures with `codesign`. This checks the packaged runtime, not just the executable downloaded before bundling.
+
 ### Windows Authenticode
 
 - **WINDOWS_CERTIFICATE:** base64 of the PFX containing one code-signing identity and its private key.

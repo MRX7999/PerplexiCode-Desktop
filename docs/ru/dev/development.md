@@ -2,12 +2,12 @@
 
 ## Требования к окружению
 
-- **Node.js:** `^22.22.2 || ^24.15.0 || >=26.0.0` (в CI тестируется и поставляется в сборке **Node 24.24.0**)
+- **Node.js:** `^22.22.2 || ^24.15.0 || >=26.0.0` (в CI целевая версия и встроенный runtime — **Node 24.24.0**)
 - **Rust:** стабильная ветка через `rustup` (`rustc` + `cargo`)
 - **Системные зависимости:**
   - **macOS:** Xcode Command Line Tools (целевая версия macOS 13.5+)
   - **Windows:** Visual Studio Build Tools (C++) + WebView2 Runtime
-  - **Linux:** `libwebkit2gtk-4.1-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`, `libsecret-1-dev`, `build-essential`
+  - **Linux (Debian/Ubuntu):** `build-essential`, `libwebkit2gtk-4.1-dev`, `libxdo-dev`, `libssl-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`, `libdbus-1-dev`, `libsecret-1-dev`, а также `file`, `wget`, `pkg-config`, `patchelf`, `xdg-open` (проверяется `scripts/dev-setup.sh`)
 
 Проверка окружения:
 
@@ -45,9 +45,11 @@ npm run dev
 ```
 
 ### Интерфейс в браузере + dev-сайдкар
+Используйте случайный локальный токен и изолированный `PERPLEXICODE_HOME` (при запуске вне Tauri по умолчанию используется локальный файловый backend секретов):
 ```bash
-PCD_DEV_TOKEN=dev npm run dev:sidecar
-VITE_PCD_WS_URL="ws://127.0.0.1:47821/?token=dev" npm run dev:app
+export PCD_DEV_TOKEN="$(openssl rand -hex 24)"
+PERPLEXICODE_HOME=/tmp/pcd-dev PCD_DEV_TOKEN="$PCD_DEV_TOKEN" npm run dev:sidecar
+VITE_PCD_WS_URL="ws://127.0.0.1:47821/?token=$PCD_DEV_TOKEN" npm run dev:app
 ```
 Для работы над UI без сайдкара откройте dev-сервер с параметром `?mock=1`.
 

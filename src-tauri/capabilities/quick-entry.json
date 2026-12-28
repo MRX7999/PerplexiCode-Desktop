@@ -1,5 +1,5 @@
 {
   "identifier": "quick-entry",
   "windows": ["quick-entry"],
-  "permissions": ["workspace", "core:event:allow-listen", "core:event:allow-unlisten", "core:window:allow-start-dragging"]
+  "permissions": ["workspace", "quick-navigation", "core:event:allow-listen", "core:event:allow-unlisten"]
 }

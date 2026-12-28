@@ -707,7 +707,7 @@ export function Composer({ sessionId, kind, cwd, projectId, onSessionCreated, au
           aria-activedescendant={popup && suggestions.length > 0 ? `${popupId}-${active}` : undefined}
           aria-expanded={popup ? true : undefined}
           role={popup ? 'combobox' : undefined}
-          rows={variant === 'hero' ? 3 : 1}
+          rows={variant === 'hero' ? 2 : 1}
           value={text}
           placeholder={placeholder}
           onChange={onChange}
@@ -717,11 +717,11 @@ export function Composer({ sessionId, kind, cwd, projectId, onSessionCreated, au
           onBlur={() => setPopup(null)}
           className={clsx(
             'block w-full resize-none bg-transparent px-4 focus:outline-none focus-visible:outline-none focus-visible:shadow-none text-[14.5px] leading-[1.55] text-primary outline-none placeholder:text-muted',
-            variant === 'hero' ? 'min-h-[84px] pt-3.5' : 'min-h-[48px] pt-3'
+            variant === 'hero' ? 'min-h-[68px] pt-3.5' : 'min-h-[48px] pt-3'
           )}
         />
-        <div className="flex items-center gap-1 px-2 pb-2 pt-1">
-          <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto [scrollbar-width:none]">
+        <div className="flex items-end gap-1 px-2 pb-2 pt-1">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-0.5 gap-y-1">
             <IconButton label={t('attach')} icon={<Paperclip size={15} />} onClick={() => fileRef.current?.click()} data-testid="composer-attach" />
             <input
               ref={fileRef}
