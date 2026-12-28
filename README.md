@@ -39,7 +39,7 @@ PerplexiCode Desktop brings a three-workspace desktop experience — **Chat** (f
 
 ## Install
 
-End users do **not** need Node.js installed — the app bundles its own Node.js 24.24.0 runtime. One-command installer URLs and GitHub Pages links become active once the repository is public and a release is published.
+End users do **not** need Node.js installed — the app bundles its own Node.js 24.24.0 runtime. One-command installer URLs become active once the repository is public and a release is published; the GitHub Pages documentation site is deployed separately via GitHub Pages Actions (`.github/workflows/docs.yml`, requiring `PAGES_ENABLED=true`).
 
 **macOS (13.5+, Apple Silicon & Intel) and Linux (x64):**
 
@@ -84,8 +84,11 @@ npm run build:all
 For fast browser UI iteration against the local sidecar (uses the local file secret backend by default when running outside Tauri):
 
 ```bash
-export PCD_DEV_TOKEN="$(openssl rand -hex 24)"
-PERPLEXICODE_HOME=/tmp/pcd-dev PCD_DEV_TOKEN="$PCD_DEV_TOKEN" npm run dev:sidecar
+PCD_DEV_TOKEN="$(openssl rand -hex 24)"
+PCD_DEV_HOME="$(mktemp -d)"
+PERPLEXICODE_HOME="$PCD_DEV_HOME" PCD_DEV_TOKEN="$PCD_DEV_TOKEN" npm run dev:sidecar &
+SIDECAR_PID=$!
+trap 'kill "$SIDECAR_PID" 2>/dev/null || true' EXIT
 VITE_PCD_WS_URL="ws://127.0.0.1:47821/?token=$PCD_DEV_TOKEN" npm run dev:app
 ```
 

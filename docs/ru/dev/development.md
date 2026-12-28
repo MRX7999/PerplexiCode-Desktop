@@ -50,8 +50,11 @@ npm run dev
 Используйте случайный локальный токен и изолированный `PERPLEXICODE_HOME` (при запуске вне Tauri по умолчанию используется локальный файловый backend секретов):
 
 ```bash
-export PCD_DEV_TOKEN="$(openssl rand -hex 24)"
-PERPLEXICODE_HOME=/tmp/pcd-dev PCD_DEV_TOKEN="$PCD_DEV_TOKEN" npm run dev:sidecar
+PCD_DEV_TOKEN="$(openssl rand -hex 24)"
+PCD_DEV_HOME="$(mktemp -d)"
+PERPLEXICODE_HOME="$PCD_DEV_HOME" PCD_DEV_TOKEN="$PCD_DEV_TOKEN" npm run dev:sidecar &
+SIDECAR_PID=$!
+trap 'kill "$SIDECAR_PID" 2>/dev/null || true' EXIT
 VITE_PCD_WS_URL="ws://127.0.0.1:47821/?token=$PCD_DEV_TOKEN" npm run dev:app
 ```
 

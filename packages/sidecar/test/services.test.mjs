@@ -64,6 +64,8 @@ function desktop(t, noRg = false) {
     stdio: ['pipe', 'pipe', 'pipe'],
     env: {
       PATH: noRg ? home : process.env.PATH,
+      PATHEXT: process.env.PATHEXT,
+      ProgramData: process.env.ProgramData,
       SystemRoot: process.env.SystemRoot,
       TEMP: os.tmpdir(),
       TMP: os.tmpdir(),
@@ -100,6 +102,7 @@ function desktop(t, noRg = false) {
     }
   });
   let next = 0;
+  let failedMethod;
   function call(method, params = {}) {
     const id = String(++next);
     return new Promise((resolve, reject) => {
@@ -110,6 +113,7 @@ function desktop(t, noRg = false) {
           resolve(result);
         },
         reject: (error) => {
+          if (method.startsWith('git.') && error.code === 'internal') failedMethod = method;
           clearTimeout(timer);
           reject(error);
         },
@@ -122,10 +126,23 @@ function desktop(t, noRg = false) {
     const timer = setTimeout(() => child.kill('SIGKILL'), 7000);
     await closed;
     clearTimeout(timer);
+    if (failedMethod) t.diagnostic(failedMethod + ' failed; sidecar stderr: ' + stderr.replaceAll(secret, '[redacted]'));
     fs.rmSync(home, { recursive: true, force: true });
     assert.doesNotMatch(JSON.stringify(frames) + stderr, new RegExp(secret));
   });
-  return { home, cwd, dataDir, frames, vault, call, unavailable };
+  return {
+    home,
+    cwd,
+    dataDir,
+    frames,
+    vault,
+    call,
+    unavailable,
+    gitDiagnostic: () => {
+      failedMethod = undefined;
+      return stderr;
+    },
+  };
 }
 
 test('MCP project stdio stays inert without trust, exposes prompts and closes on revocation', async (t) => {
@@ -349,12 +366,15 @@ test('a code session writes then reads via the authenticated remote host, never 
   fs.writeFileSync(path.join(cwd, 'example.txt'), 'local unchanged');
   const daemon = await services.startRemoteCoreServer({ cwd: remote, socketPath: endpoint, token: secret, trustProject: false });
   t.after(() => daemon.close());
-  const mock = await startMockOpenAI({ scenario: [scenarios.write_to_file[0], scenarios.read_file[0], finish('Remote work complete.')] });
+  const mock = await startMockOpenAI({
+    scenario: [scenarios.write_to_file[0], scenarios.read_file[0], finish('Remote work complete.'), 'Remote Fixture Title'],
+  });
   t.after(() => mock.close());
   vault.set('remote.core.token', JSON.stringify({ token: secret, endpoint }));
   const patch = {
     provider: 'openai',
     openai: { baseUrl: mock.url, model: 'fixture' },
+    ui: { autoTitle: true },
     agent: { maxRequests: 5, autoSkills: false, worktreeEnabled: false, autoApprove: { enabled: true, read: true, write: true, retry: false } },
   };
   const settings = await call('settings.update', { patch });
@@ -372,7 +392,13 @@ test('a code session writes then reads via the authenticated remote host, never 
   assert.ok(complete(), 'Expected the remote task to complete');
   assert.equal(fs.readFileSync(path.join(cwd, 'example.txt'), 'utf8'), 'local unchanged');
   assert.equal(fs.readFileSync(path.join(remote, 'example.txt'), 'utf8').trim(), 'after');
-  assert.equal(mock.requests.length, 3);
+  // Completion and the automatic title arrive independently. Wait for both, not a particular scheduling order.
+  const titled = () => frames.some((f) => f.event === 'session.updated' && f.data.summary.id === summary.id && f.data.summary.title === 'Remote Fixture Title');
+  while (!titled() && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 25));
+  assert.ok(titled(), 'Expected the automatic title to settle');
+  const titleRequest = (request) => JSON.stringify(request.messages).includes('Give this conversation a short title');
+  assert.equal(mock.requests.filter(titleRequest).length, 1);
+  assert.equal(mock.requests.filter((request) => !titleRequest(request)).length, 3);
   const audit = daemon.getWireAuditFrames();
   const methods = audit.map((line) => JSON.parse(line).method);
   const write = methods.indexOf('host/writeFile');
@@ -418,6 +444,21 @@ for (const noRg of [false, true])
     );
   });
 
+test('Git failure diagnostics stay on stderr, without workspace paths or UI log events', async (t) => {
+  const { cwd: root, call, frames, gitDiagnostic } = desktop(t);
+  await call('projects.create', { path: root, name: 'Fixture' });
+  fs.writeFileSync(path.join(root, '.git'), 'not a gitfile\n');
+  await assert.rejects(call('git.status', { root }), { code: 'internal', message: 'Git could not inspect this workspace.' });
+  const deadline = Date.now() + 3000;
+  while (!gitDiagnostic().includes('git failure:') && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 20));
+  const log = gitDiagnostic()
+    .split('\n')
+    .find((line) => line.includes('git failure:'));
+  assert.match(log, /rev-parse.*"code":128.*fatal:/);
+  assert.ok(!log.includes(path.basename(path.dirname(root))));
+  assert.doesNotMatch(JSON.stringify(frames), /git failure:|invalid gitfile/);
+});
+
 test('read-only Git RPC handles staged, unstaged, untracked, literal paths and linked worktrees', async (t) => {
   const { cwd: root, home, call } = desktop(t);
   await call('projects.create', { path: root, name: 'Fixture' });
@@ -428,9 +469,14 @@ test('read-only Git RPC handles staged, unstaged, untracked, literal paths and l
       env: {
         PATH: process.env.PATH,
         HOME: home,
+        USERPROFILE: home,
+        TEMP: os.tmpdir(),
+        TMP: os.tmpdir(),
+        PATHEXT: process.env.PATHEXT,
+        ProgramData: process.env.ProgramData,
         SystemRoot: process.env.SystemRoot,
         GIT_CONFIG_NOSYSTEM: '1',
-        GIT_CONFIG_GLOBAL: os.devNull,
+        GIT_CONFIG_GLOBAL: '/dev/null',
         GIT_TERMINAL_PROMPT: '0',
       },
     });
