@@ -17,11 +17,13 @@ import {
   Webhook,
 } from 'lucide-react';
 import { rpc, RpcCallError } from '../../lib/rpc';
+import { useLanguage } from '../../i18n';
 import { useApp, useCatalog, useProjects, useSettings, useUi, toast } from '../../stores';
 import { ConnectorsView } from '../connectors';
 import { LibraryView } from '../library';
-import { useSettingsI18n } from './shared/i18n';
-import type { AppLogEntry, SettingsSectionId, SettingsViewProps } from './types';
+import { createTranslator } from './shared/i18n';
+import { settingsStrings } from './strings';
+import type { LogEntry, SettingsSection, SettingsViewProps } from './types';
 import { GeneralSection } from './sections/GeneralSection';
 import { AppearanceSection } from './sections/AppearanceSection';
 import { AccountsSection } from './sections/AccountsSection';
@@ -35,34 +37,34 @@ import { AdvancedSection } from './sections/AdvancedSection';
 import { AboutSection } from './sections/AboutSection';
 
 interface NavItemDef {
-  id: SettingsSectionId;
+  id: SettingsSection;
   icon: typeof Settings;
-  group: 'core' | 'ai' | 'workspace' | 'system';
   keywords: string;
 }
 
 const NAV_ITEMS: NavItemDef[] = [
-  { id: 'general', icon: Settings, group: 'core', keywords: 'language shortcut tray launch login update general язык горячая клавиша' },
-  { id: 'appearance', icon: Palette, group: 'core', keywords: 'theme dark light glass transparency font density motion тема шрифт плотность' },
-  { id: 'accounts', icon: KeyRound, group: 'core', keywords: 'perplexity openai login account api key keychain аккаунт вход ключ' },
-  { id: 'models', icon: Cpu, group: 'ai', keywords: 'model routing matrix fallback compute mode модель маршрутизация' },
-  { id: 'permissions', icon: Shield, group: 'ai', keywords: 'permission allow ask deny rule security policy разрешения правила' },
-  { id: 'agent', icon: Bot, group: 'ai', keywords: 'agent steps timeout budget memory prompt compaction агент шаги память' },
-  { id: 'connectors', icon: Plug, group: 'workspace', keywords: 'mcp connector server oauth tool catalog stdio http коннектор сервер' },
-  { id: 'library', icon: Library, group: 'workspace', keywords: 'subagent skill preset registry scan библиотека субагент навык пресет' },
-  { id: 'hooks', icon: Webhook, group: 'workspace', keywords: 'hook lifecycle pretool posttool command event хуки события' },
-  { id: 'remote', icon: Server, group: 'system', keywords: 'remote core endpoint wss unix socket token удалённое ядро' },
-  { id: 'project', icon: FolderGit2, group: 'system', keywords: 'project space sync trusted workspace проект пространство синхронизация' },
-  { id: 'advanced', icon: SlidersHorizontal, group: 'system', keywords: 'advanced log diagnostic export debug расширенные логи диагностика' },
-  { id: 'about', icon: Info, group: 'system', keywords: 'about version protocol update license о программе версия обновление' },
+  { id: 'general', icon: Settings, keywords: 'language shortcut tray launch login update general язык горячая клавиша' },
+  { id: 'appearance', icon: Palette, keywords: 'theme dark light glass transparency font density motion тема шрифт плотность' },
+  { id: 'accounts', icon: KeyRound, keywords: 'perplexity openai login account api key keychain аккаунт вход ключ' },
+  { id: 'models', icon: Cpu, keywords: 'model routing matrix fallback compute mode модель маршрутизация' },
+  { id: 'permissions', icon: Shield, keywords: 'permission allow ask deny rule security policy разрешения правила' },
+  { id: 'agent', icon: Bot, keywords: 'agent steps timeout budget memory prompt compaction агент шаги память' },
+  { id: 'connectors', icon: Plug, keywords: 'mcp connector server oauth tool catalog stdio http коннектор сервер' },
+  { id: 'library', icon: Library, keywords: 'subagent skill preset registry scan библиотека субагент навык пресет' },
+  { id: 'hooks', icon: Webhook, keywords: 'hook lifecycle pretool posttool command event хуки события' },
+  { id: 'remote', icon: Server, keywords: 'remote core endpoint wss unix socket token удалённое ядро' },
+  { id: 'space', icon: FolderGit2, keywords: 'project space sync trusted workspace проект пространство синхронизация' },
+  { id: 'advanced', icon: SlidersHorizontal, keywords: 'advanced log diagnostic export debug расширенные логи диагностика' },
+  { id: 'about', icon: Info, keywords: 'about version protocol update license о программе версия обновление' },
 ];
 
-const VALID_SECTIONS = new Set<SettingsSectionId>(NAV_ITEMS.map((item) => item.id));
+const VALID_SECTIONS = new Set<SettingsSection>(NAV_ITEMS.map((item) => item.id));
 
-function normalizeSection(section?: string): SettingsSectionId {
+function normalizeSection(section?: string): SettingsSection {
   if (!section) return 'general';
-  const cleaned = section.replace(/^settings\//, '').toLowerCase() as SettingsSectionId;
-  return VALID_SECTIONS.has(cleaned) ? cleaned : 'general';
+  const cleaned = section.replace(/^settings\//, '').toLowerCase();
+  if (cleaned === 'project') return 'space';
+  return VALID_SECTIONS.has(cleaned as SettingsSection) ? (cleaned as SettingsSection) : 'general';
 }
 
 function applyAppearanceSideEffects(settings: DesktopSettings): void {
@@ -71,29 +73,55 @@ function applyAppearanceSideEffects(settings: DesktopSettings): void {
   document.documentElement.style.setProperty('--pc-font-size', `${settings.ui.fontSize || 14}px`);
 }
 
-export function SettingsView({ section, onSectionChange, cwd }: SettingsViewProps) {
-  const { t } = useSettingsI18n();
-  const [internalSection, setInternalSection] = useState<SettingsSectionId>(() => normalizeSection(section));
+let logSeq = 0;
+
+export function SettingsView({
+  section,
+  initialSection,
+  onSectionChange,
+  cwd,
+  activeCwd: activeCwdProp,
+  language: languageOverride,
+  initialSettings,
+  initialInfo,
+  initialAccounts,
+  initialModels,
+  initialComputeModes,
+  initialModes,
+  initialProjects,
+}: SettingsViewProps) {
+  const [internalSection, setInternalSection] = useState<SettingsSection>(() =>
+    normalizeSection(section ?? initialSection),
+  );
   const [searchQuery, setSearchQuery] = useState('');
-  const [logs, setLogs] = useState<AppLogEntry[]>([]);
+  const [logs, setLogs] = useState<LogEntry[]>([]);
   const [bootstrapping, setBootstrapping] = useState(false);
 
-  const settings = useSettings((s) => s.settings);
+  const storeSettings = useSettings((s) => s.settings);
   const updateSettingsStore = useSettings((s) => s.update);
-  const appInfo = useApp((s) => s.info);
-  const accounts = useCatalog((s) => s.accounts);
-  const models = useCatalog((s) => s.models);
-  const computeModes = useCatalog((s) => s.computeModes);
-  const defaultModelId = useCatalog((s) => s.defaultModelId);
-  const refreshModels = useCatalog((s) => s.refreshModels);
-  const refreshAccounts = useCatalog((s) => s.refreshAccounts);
-  const projects = useProjects((s) => s.projects);
-  const activeProjectCwd = useProjects((s) => s.activeCwd);
+  const storeInfo = useApp((s) => s.info);
+  const storeAccounts = useCatalog((s) => s.accounts);
+  const storeModels = useCatalog((s) => s.models);
+  const storeComputeModes = useCatalog((s) => s.computeModes);
+  const storeModes = useCatalog((s) => s.modes);
+  const storeProjects = useProjects((s) => s.projects);
+  const appLanguage = useLanguage();
 
-  const navButtonRefs = useRef<Partial<Record<SettingsSectionId, HTMLButtonElement | null>>>({});
+  const settings = storeSettings ?? initialSettings ?? null;
+  const info = storeInfo ?? initialInfo;
+  const accounts = storeAccounts.length > 0 ? storeAccounts : (initialAccounts ?? []);
+  const models = storeModels.length > 0 ? storeModels : (initialModels ?? []);
+  const computeModes = storeComputeModes.length > 0 ? storeComputeModes : (initialComputeModes ?? []);
+  const modes = storeModes.length > 0 ? storeModes : (initialModes ?? []);
+  const projects = storeProjects.length > 0 ? storeProjects : (initialProjects ?? []);
+
+  const effectiveLang = languageOverride ?? settings?.ui.language ?? appLanguage;
+  const t = useMemo(() => createTranslator(settingsStrings, effectiveLang), [effectiveLang]);
+
+  const navButtonRefs = useRef<Partial<Record<SettingsSection, HTMLButtonElement | null>>>({});
 
   const activeSection = section ? normalizeSection(section) : internalSection;
-  const activeCwd = cwd ?? activeProjectCwd ?? projects[0]?.cwd;
+  const activeCwd = cwd ?? activeCwdProp ?? projects.find((p) => p.path)?.path;
 
   useEffect(() => {
     if (section) {
@@ -101,9 +129,16 @@ export function SettingsView({ section, onSectionChange, cwd }: SettingsViewProp
     }
   }, [section]);
 
-  // Fallback bootstrap if SettingsView is rendered standalone (e.g. unit tests)
+  // Seed store from initial props if provided (useful in standalone tests)
   useEffect(() => {
-    if (settings) return;
+    if (initialSettings && !useSettings.getState().settings) {
+      useSettings.getState().receive(initialSettings);
+    }
+  }, [initialSettings]);
+
+  // Fallback bootstrap if SettingsView is rendered standalone without store bootstrap
+  useEffect(() => {
+    if (storeSettings || initialSettings) return;
     let cancelled = false;
     setBootstrapping(true);
     void (async () => {
@@ -121,7 +156,6 @@ export function SettingsView({ section, onSectionChange, cwd }: SettingsViewProp
         useProjects.getState().receive(data.projects);
         useApp.setState({ connection: 'ready', info: data.info, issues: data.issues ?? [] });
       } catch {
-        // Fallback: try settings.get alone
         try {
           const fallback = await rpc.call('settings.get', {});
           if (!cancelled) {
@@ -138,18 +172,30 @@ export function SettingsView({ section, onSectionChange, cwd }: SettingsViewProp
     return () => {
       cancelled = true;
     };
-  }, [settings]);
+  }, [storeSettings, initialSettings]);
 
-  // Subscribe to app.log stream for Advanced section
+  // Subscribe to app.log and accounts.loginResult events
   useEffect(() => {
-    const off = rpc.on('app.log', (entry) => {
-      setLogs((prev) => [...prev.slice(-199), entry]);
+    const offLog = rpc.on('app.log', (entry) => {
+      logSeq += 1;
+      setLogs((prev) => [...prev.slice(-199), { id: logSeq, ...entry }]);
     });
-    return off;
-  }, []);
+    const offLogin = rpc.on('accounts.loginResult', (ev) => {
+      if (ev.ok) {
+        toast.success(t('accounts.loginSuccess', { label: ev.account.alias }));
+        void useCatalog.getState().refreshAccounts();
+      } else {
+        toast.error(ev.message, t('accounts.loginFailed'));
+      }
+    });
+    return () => {
+      offLog();
+      offLogin();
+    };
+  }, [t]);
 
   const selectSection = useCallback(
-    (id: SettingsSectionId) => {
+    (id: SettingsSection) => {
       setInternalSection(id);
       onSectionChange?.(id);
     },
@@ -160,15 +206,15 @@ export function SettingsView({ section, onSectionChange, cwd }: SettingsViewProp
     (err: unknown) => {
       if (err instanceof RpcCallError) {
         if (err.code === 'unsupported') {
-          toast.warning(err.message || t('common.unsupported'));
+          toast.warning(err.message || t('settings.unsupported'));
           return;
         }
         if (err.code === 'keychain_unavailable') {
-          toast.error(err, t('common.keychainUnavailable'));
+          toast.error(err, t('settings.keychainUnavailable'));
           return;
         }
       }
-      toast.error(err, t('common.saveFailed'));
+      toast.error(err, t('settings.saveFailed', { error: err instanceof Error ? err.message : String(err) }));
     },
     [t],
   );
@@ -187,11 +233,25 @@ export function SettingsView({ section, onSectionChange, cwd }: SettingsViewProp
     [updateSettingsStore, handleError],
   );
 
+  const resetSection = useCallback(
+    async (sec: 'ui' | 'defaults' | 'agent') => {
+      try {
+        const saved = await rpc.call('settings.reset', { section: sec });
+        useSettings.getState().receive(saved);
+        applyAppearanceSideEffects(saved);
+        toast.success(t('settings.resetDone'));
+      } catch (err) {
+        handleError(err);
+      }
+    },
+    [handleError, t],
+  );
+
   const notify = useCallback(
-    (kind: 'success' | 'error' | 'info' | 'warning', message: string) => {
-      if (kind === 'success') toast.success(message);
-      else if (kind === 'warning') toast.warning(message);
-      else if (kind === 'error') toast.error(message, t('common.saveFailed'));
+    (tone: 'info' | 'success' | 'warning' | 'error', message: string) => {
+      if (tone === 'success') toast.success(message);
+      else if (tone === 'warning') toast.warning(message);
+      else if (tone === 'error') toast.error(message, t('settings.title'));
       else toast.info(message);
     },
     [t],
@@ -241,17 +301,32 @@ export function SettingsView({ section, onSectionChange, cwd }: SettingsViewProp
       <div className="h-full overflow-y-auto px-6 py-5">
         <div className="mx-auto max-w-3xl">
           {activeSection === 'general' && (
-            <GeneralSection settings={settings} onPatch={patchSettings} onNotify={notify} />
+            <GeneralSection
+              settings={settings}
+              info={info}
+              models={models}
+              computeModes={computeModes}
+              modes={modes}
+              t={t}
+              onPatch={patchSettings}
+              onResetSection={(sec) => resetSection(sec)}
+              onNotify={notify}
+            />
           )}
           {activeSection === 'appearance' && (
-            <AppearanceSection settings={settings} onPatch={patchSettings} onNotify={notify} />
+            <AppearanceSection settings={settings} t={t} onPatch={patchSettings} />
           )}
           {activeSection === 'accounts' && (
             <AccountsSection
               settings={settings}
               accounts={accounts}
+              t={t}
               onPatch={patchSettings}
-              onAccountsRefresh={() => refreshAccounts()}
+              onAccountsChange={(next) => useCatalog.getState().setAccounts(next)}
+              onOpenAIChange={(openai) => {
+                const cur = useSettings.getState().settings;
+                if (cur) useSettings.getState().receive({ ...cur, openai });
+              }}
               onNotify={notify}
             />
           )}
@@ -260,30 +335,46 @@ export function SettingsView({ section, onSectionChange, cwd }: SettingsViewProp
               settings={settings}
               models={models}
               computeModes={computeModes}
-              defaultModelId={defaultModelId}
+              t={t}
               onPatch={patchSettings}
-              onRefreshModels={refreshModels}
+              onModelsChange={(nextModels, nextCompute) =>
+                useCatalog.getState().receive({ models: nextModels, computeModes: nextCompute })
+              }
               onNotify={notify}
             />
           )}
           {activeSection === 'permissions' && (
-            <PermissionsSection cwd={activeCwd} onNotify={notify} />
+            <PermissionsSection
+              settings={settings}
+              projects={projects}
+              activeCwd={activeCwd}
+              t={t}
+              onPatch={patchSettings}
+              onNotify={notify}
+            />
           )}
           {activeSection === 'agent' && (
-            <AgentSection settings={settings} onPatch={patchSettings} onNotify={notify} />
+            <AgentSection
+              settings={settings}
+              info={info}
+              modes={modes}
+              t={t}
+              onPatch={patchSettings}
+              onResetAgent={() => resetSection('agent')}
+            />
           )}
           {activeSection === 'hooks' && (
-            <HooksSection cwd={activeCwd} onNotify={notify} />
+            <HooksSection activeCwd={activeCwd} t={t} onNotify={notify} />
           )}
           {activeSection === 'remote' && (
-            <RemoteCoreSection settings={settings} onPatch={patchSettings} onNotify={notify} />
+            <RemoteCoreSection t={t} onNotify={notify} />
           )}
-          {activeSection === 'project' && (
+          {activeSection === 'space' && (
             <ProjectSpaceSection
               settings={settings}
               projects={projects}
               activeCwd={activeCwd}
-              hasAccount={accounts.some((a) => a.enabled)}
+              t={t}
               onPatch={patchSettings}
               onNotify={notify}
             />
@@ -291,15 +382,16 @@ export function SettingsView({ section, onSectionChange, cwd }: SettingsViewProp
           {activeSection === 'advanced' && (
             <AdvancedSection
               settings={settings}
-              appInfo={appInfo}
+              info={info}
               logs={logs}
               onClearLogs={() => setLogs([])}
+              t={t}
               onPatch={patchSettings}
               onNotify={notify}
             />
           )}
           {activeSection === 'about' && (
-            <AboutSection appInfo={appInfo} onNotify={notify} />
+            <AboutSection info={info} t={t} onNotify={notify} />
           )}
         </div>
       </div>
@@ -313,21 +405,21 @@ export function SettingsView({ section, onSectionChange, cwd }: SettingsViewProp
     >
       {/* Left Navigation Sidebar */}
       <aside
-        aria-label={t('title')}
+        aria-label={t('settings.title')}
         className="flex w-60 shrink-0 flex-col border-r border-[var(--pc-matte-border)] bg-[var(--pc-matte-surface)]"
       >
         <div className="border-b border-[var(--pc-matte-border)] p-3">
           <h1 className="mb-2.5 px-1 text-sm font-semibold text-[var(--pc-text-primary)]">
-            {t('title')}
+            {t('settings.title')}
           </h1>
           <div className="relative">
             <Search className="pointer-events-none absolute top-2 left-2.5 h-3.5 w-3.5 text-[var(--pc-text-muted)]" />
             <input
               type="search"
               data-testid="settings-search"
-              aria-label={t('searchPlaceholder')}
+              aria-label={t('settings.searchPlaceholder')}
               value={searchQuery}
-              placeholder={t('searchPlaceholder')}
+              placeholder={t('settings.searchPlaceholder')}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full rounded-[var(--pc-radius-control)] border border-[var(--pc-glass-border-subtle)] bg-[var(--pc-matte-code)] py-1.5 pr-2.5 pl-8 text-xs text-[var(--pc-text-primary)] placeholder:text-[var(--pc-text-muted)] focus-visible:outline-2 focus-visible:outline-[var(--pc-focus)]"
             />
@@ -337,7 +429,7 @@ export function SettingsView({ section, onSectionChange, cwd }: SettingsViewProp
         <nav className="flex-1 overflow-y-auto p-2" role="tablist" aria-orientation="vertical">
           {filteredNavItems.length === 0 ? (
             <div className="px-3 py-6 text-center text-xs text-[var(--pc-text-muted)]">
-              {t('noSearchResults')}
+              {t('settings.noSearchMatches')}
             </div>
           ) : (
             <ul className="space-y-0.5">

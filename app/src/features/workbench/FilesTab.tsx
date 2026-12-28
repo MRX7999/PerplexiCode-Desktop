@@ -323,6 +323,12 @@ export function FilesTab({ sessionId, cwd }: FilesTabProps) {
             type="text"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape' && filter) {
+                e.preventDefault();
+                setFilter('');
+              }
+            }}
             placeholder={t('filterFiles')}
             aria-label={t('filterFiles')}
             className="w-full rounded-control border border-matte bg-code py-1 pl-7 pr-6 text-xs text-primary placeholder:text-muted focus:border-focus focus:outline-none"
@@ -405,7 +411,14 @@ export function FilesTab({ sessionId, cwd }: FilesTabProps) {
         ) : flatNodes.length === 0 ? (
           <div className="px-2 py-4 text-center text-xs text-muted">{t('noFiles')}</div>
         ) : (
-          <div ref={listRef} role="tree" tabIndex={0} onKeyDown={handleTreeKeyDown} className="space-y-0.5 outline-none">
+          <div
+            ref={listRef}
+            role="tree"
+            aria-label={t('tabFiles')}
+            tabIndex={0}
+            onKeyDown={handleTreeKeyDown}
+            className="space-y-0.5 outline-none focus-visible:ring-1 focus-visible:ring-accent"
+          >
             {flatNodes.map((node, index) => {
               const { entry, depth } = node;
               const isDir = entry.kind === 'dir';

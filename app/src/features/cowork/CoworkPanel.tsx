@@ -319,8 +319,15 @@ export function CoworkPanel({ sessionId }: CoworkPanelProps) {
             )}
           </div>
           {todos.length > 0 && (
-            <div className="mb-2.5 h-1.5 w-full overflow-hidden rounded-pill bg-code">
-              <div className="h-full rounded-pill bg-accent transition-all duration-200" style={{ width: `${progressPct}%` }} />
+            <div
+              className="mb-2.5 h-1.5 w-full overflow-hidden rounded-pill bg-code"
+              role="progressbar"
+              aria-label={t('progressHeading')}
+              aria-valuenow={progressPct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <div className="h-full rounded-pill bg-accent transition-all duration-200 motion-reduce:transition-none" style={{ width: `${progressPct}%` }} />
             </div>
           )}
           {todos.length === 0 ? (
@@ -332,7 +339,7 @@ export function CoworkPanel({ sessionId }: CoworkPanelProps) {
                   {item.status === 'completed' ? (
                     <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" />
                   ) : item.status === 'in_progress' ? (
-                    <Loader2 className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin text-accent" />
+                    <Loader2 className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin motion-reduce:animate-none text-accent" aria-hidden="true" />
                   ) : (
                     <Circle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted" />
                   )}

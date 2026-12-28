@@ -9,6 +9,8 @@
  */
 import type {
   AccountSummary,
+  ContextItem,
+  ContextReport,
   DeepPartial,
   DesktopSettings,
   Project,
@@ -62,6 +64,58 @@ function merge<T>(base: T, patch: unknown): T {
 }
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// -- context inspector --------------------------------------------------------------------------
+const contextReports = new Map<string, ContextReport>();
+
+function recount(report: ContextReport): ContextReport {
+  report.usedChars = report.items.filter((i) => !i.excluded && i.status !== 'omitted').reduce((sum, i) => sum + i.chars, 0);
+  report.usageRatio = report.usedChars / report.maxChars;
+  report.excludedCount = report.items.filter((i) => i.excluded).length;
+  report.compactedCharsSaved = report.items.filter((i) => i.status === 'compacted').reduce((sum, i) => sum + (i.originalChars - i.chars), 0);
+  return { ...report, items: report.items.map((i) => ({ ...i })) };
+}
+
+function contextReport(sessionId: string): ContextReport {
+  let report = contextReports.get(sessionId);
+  if (!report) {
+    const item = (id: string, label: string, kind: ContextItem['kind'], chars: number, extra: Partial<ContextItem> = {}): ContextItem => ({
+      id,
+      label,
+      kind,
+      chars,
+      originalChars: chars,
+      status: 'included',
+      reason: kind === 'message' || kind === 'tool_result' ? 'Recent turn' : 'Always included',
+      preview: '',
+      layer: kind === 'message' || kind === 'tool_result' || kind === 'compacted' ? 'task' : 'setup',
+      excluded: false,
+      removable: kind === 'mcp' || kind === 'repo_map' || kind === 'tool_result',
+      ...extra,
+    });
+    report = {
+      usedChars: 0,
+      maxChars: 800_000,
+      usageRatio: 0,
+      autoCompactThresholdChars: 640_000,
+      compactedCharsSaved: 0,
+      excludedCount: 0,
+      setup: { messages: 4, chars: 30_120 },
+      items: [
+        item('sys', 'System prompt', 'system', 18_400, { preview: 'You are PerplexiCode, a coding agent…' }),
+        item('rules', 'AGENTS.md', 'rules', 2_310, { preview: '# Repository rules\n- Run npm test before committing…' }),
+        item('mcp-github', 'MCP: github (14 tools)', 'mcp', 6_890, { preview: 'create_issue, list_pull_requests, …' }),
+        item('repo-map', 'Repository map', 'repo_map', 2_520, { preview: 'app/src/App.tsx\napp/src/main.tsx\npackages/protocol/src/wire.ts…' }),
+        item('compact-1', 'Summary of turns 1–12', 'compacted', 3_200, { originalChars: 48_700, status: 'compacted', reason: 'Auto-compacted at 80%', preview: 'The user asked to refactor the RPC layer…', compactionDetail: '12 messages → 1 summary' }),
+        item('msg-13', 'User: run the tests', 'message', 140, { preview: 'Run the tests and fix what fails.' }),
+        item('tool-14', 'Tool result: npm test', 'tool_result', 9_870, { preview: 'FAIL src/stores/sessions.test.ts…' }),
+        item('tool-9', 'Tool result: read package-lock.json', 'tool_result', 0, { originalChars: 210_000, status: 'omitted', reason: 'Too large; replaced by a stub', preview: '[omitted]' }),
+      ],
+    };
+    contextReports.set(sessionId, report);
+  }
+  return recount(report);
+}
 
 export function createMockTransport(search: string): Transport {
   const query = new URLSearchParams(search);
@@ -163,6 +217,12 @@ export function createMockTransport(search: string): Transport {
       settings = { ...settings, openai: { ...settings.openai, hasApiKey: apiKey.length > 0 } };
       emit('settings.changed', { settings });
       return settings.openai;
+    },
+
+    'settings.testOpenAI': () => {
+      const url = settings.openai.baseUrl;
+      if (!/^https?:\/\//.test(url) || url.includes('unreachable')) return { ok: false, detail: `connect ECONNREFUSED ${url || '(empty)'}`, models: [] };
+      return { ok: true, detail: 'GET /v1/models: 200', models: ['llama3.2:latest', 'qwen2.5-coder:7b', 'deepseek-r1:14b'] };
     },
 
     'accounts.list': () => accounts,
@@ -381,7 +441,24 @@ export function createMockTransport(search: string): Transport {
     }),
     'hooks.list': () => ({ hooks: [{ event: 'PostToolUse', path: `${REPO}/.claude/settings.json`, matcher: 'Edit|Write', command: 'npx prettier --write "$CLAUDE_FILE_PATHS"', scope: 'project', trusted: true }] }),
     'trust.get': ({ cwd }) => ({ trusted: projects.some((p) => p.path === cwd && p.trusted), definesHooks: cwd === REPO, definesMcp: cwd === REPO }),
-    'trust.set': ({ trusted }) => ({ trusted }),
+    'trust.set': ({ cwd, trusted }) => {
+      const index = projects.findIndex((p) => p.path === cwd);
+      if (index >= 0) {
+        projects[index] = { ...projects[index]!, trusted, updatedAt: Date.now() };
+        emit('projects.changed', { projects: [...projects] });
+      }
+      return { trusted };
+    },
+    'context.inspect': ({ sessionId }) => contextReport(sessionId),
+    'context.setExcluded': ({ sessionId, itemId, excluded }) => {
+      const report = contextReport(sessionId);
+      const item = report.items.find((i) => i.id === itemId);
+      if (!item) throw new MockFailure('not_found', `No context item ${itemId}`);
+      if (!item.removable) throw new MockFailure('bad_request', `${item.label} cannot be excluded`);
+      item.excluded = excluded;
+      item.status = excluded ? 'excluded' : item.originalChars > item.chars ? 'compacted' : 'included';
+      return recount(report);
+    },
     'remote.status': () => ({ connected: false }),
   };
 

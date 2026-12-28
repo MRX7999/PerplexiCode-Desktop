@@ -145,6 +145,7 @@ export function ActionButton({
   title,
   ariaLabel,
   className = '',
+  'data-testid': dataTestId,
 }: {
   children: React.ReactNode;
   onClick?: () => void;
@@ -155,6 +156,7 @@ export function ActionButton({
   title?: string;
   ariaLabel?: string;
   className?: string;
+  'data-testid'?: string;
 }) {
   const sizeCls =
     size === 'xs'
@@ -179,6 +181,7 @@ export function ActionButton({
       onClick={onClick}
       title={title}
       aria-label={ariaLabel}
+      data-testid={dataTestId}
       className={`inline-flex cursor-pointer items-center justify-center rounded-[var(--pc-radius-control)] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pc-focus)] disabled:cursor-not-allowed disabled:opacity-50 ${sizeCls} ${variantCls} ${className}`}
     >
       {children}

@@ -3,7 +3,7 @@ import { execFile } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { AgentTask, AskResponse } from '@core/agent/task';
-import { toPosixRelative } from '@core/agent/tools';
+import { type AgentHost, toPosixRelative } from '@core/agent/tools';
 import type { PersistedTask, UiMessage as CoreUiMessage } from '@core/agent/types';
 import { toolCategory } from '@core/core/permissions';
 import { CoreSession } from '@core/core/runner';
@@ -58,9 +58,21 @@ class LiveSession {
   statusQueued = false;
   persistTimer?: NodeJS.Timeout;
   lastNotifiedState?: string;
+  /** Last emitted status and todos, so streaming partials do not repeat identical frames. */
+  lastStatusKey?: string;
+  lastTodosKey?: string;
+  lastSubtasksKey?: string;
   context?: { usedChars: number; maxChars: number };
+  /** Images of the first message, picked up by the root task's start(). */
+  pendingImages: string[] = [];
 
   constructor(public file: SessionFile) {}
+
+  takeImages(): string[] {
+    const images = this.pendingImages;
+    this.pendingImages = [];
+    return images;
+  }
 
   get id(): string {
     return this.file.summary.id;
@@ -236,15 +248,32 @@ export class SessionManager implements SessionsAccess {
     return { sessionId, kind: summary.kind, cwd: worktree || summary.cwd, projectId: summary.projectId };
   }
 
+  /** Local folders only: a remote session's cwd names a path on the remote machine. */
   knownRoots(): string[] {
     const roots = new Set<string>(this.projects.paths());
-    for (const summary of this.store.summaries()) roots.add(summary.cwd);
+    for (const summary of this.store.summaries()) {
+      if (!this.isRemote(summary.id)) roots.add(summary.cwd);
+    }
     for (const session of this.live.values()) {
+      if (session.file.remote) continue;
       roots.add(session.file.summary.cwd);
       const worktree = session.core?.worktreeHandle?.worktreePath;
       if (worktree) roots.add(worktree);
     }
     return [...roots];
+  }
+
+  private readonly remoteIds = new Map<string, boolean>();
+
+  private isRemote(sessionId: string): boolean {
+    const live = this.live.get(sessionId);
+    if (live) return Boolean(live.file.remote);
+    let known = this.remoteIds.get(sessionId);
+    if (known === undefined) {
+      known = Boolean(this.store.read(sessionId)?.remote);
+      this.remoteIds.set(sessionId, known);
+    }
+    return known;
   }
 
   // -- listing ------------------------------------------------------------------------------------
@@ -312,8 +341,9 @@ export class SessionManager implements SessionsAccess {
       requestCount: 0,
       branch: params.kind === 'chat' || useRemote ? undefined : await gitBranch(cwd),
     };
-    const session = new LiveSession({ version: 1, summary, agent: params.agent, extraAllow: [], subtasks: [], subtaskLinks: {} });
+    const session = new LiveSession({ version: 1, summary, remote: useRemote || undefined, agent: params.agent, extraAllow: [], subtasks: [], subtaskLinks: {}, titled: Boolean(params.title?.trim()) || undefined });
     this.live.set(id, session);
+    this.remoteIds.set(id, useRemote);
     this.store.write(session.file);
     this.emitUpdated(session);
     return this.snapshot(session);
@@ -404,10 +434,13 @@ export class SessionManager implements SessionsAccess {
     const summary = session.file.summary;
     const remote = this.ctx.providers.remote;
     const restoredWorktree = session.file.root?.worktreePath;
-    const useRemote = summary.kind !== 'chat' && !summary.worktree && Boolean(remote?.connected()) && remote?.cwd() === summary.cwd;
-    const host = useRemote ? remote?.createAgentHost() : undefined;
+    let host: AgentHost | undefined;
+    if (session.file.remote) {
+      host = remote?.connected() ? remote.createAgentHost() : undefined;
+      if (!host) throw new RpcFailure('unsupported', 'This session runs on the remote core, which is not connected.');
+    }
     // A reopened worktree session keeps working in its worktree folder (the core cannot re-attach the handle).
-    const cwd = restoredWorktree && fs.existsSync(restoredWorktree) ? restoredWorktree : summary.cwd;
+    const cwd = !host && restoredWorktree && fs.existsSync(restoredWorktree) ? restoredWorktree : summary.cwd;
     const trusted = host ? false : Boolean(this.ctx.providers.isTrusted?.(cwd));
     session.agentSettings = this.composeAgentSettings(session);
     const core = new CoreSession({
@@ -437,6 +470,7 @@ export class SessionManager implements SessionsAccess {
       onWorktreeWarning: (warning) => this.ctx.log('warn', `[${session.id}] ${warning}`),
       log: (line) => this.ctx.log('debug', `[${session.id}] ${line}`),
     });
+    this.instrument(session, core, Boolean(host));
     if (session.file.root) {
       const task = core.createTask({ mode: session.file.root.mode, restore: session.file.root });
       task.markResumed();
@@ -445,6 +479,30 @@ export class SessionManager implements SessionsAccess {
     }
     session.core = core;
     return core;
+  }
+
+  /**
+   * The desktop analog of the extension controller's buildTask, on top of CoreSession: every task the
+   * session creates (root, subtasks, parallel subtasks) gets Project Mode sync (prepareProjectContext),
+   * and the root task's first message carries the user's images. Done by wrapping the instance's
+   * createTask, so CoreSession keeps its gate, subagents, worktrees, journal and verification.
+   */
+  private instrument(session: LiveSession, core: CoreSession, remoteHost: boolean): void {
+    const createTask = core.createTask.bind(core);
+    core.createTask = (options) => {
+      const task = createTask(options);
+      session.tasks.set(task.id, task);
+      const space = this.ctx.providers.space;
+      if (space && !remoteHost) {
+        // TaskOptions is private to AgentTask; element access keeps the assignment type-checked.
+        task['options'].prepareProjectContext = (priorityPaths) => space.prepare(task.worktreePath || session.file.summary.cwd, priorityPaths);
+      }
+      if (!task.parentId) {
+        const start = task.start.bind(task);
+        task.start = (text, images = []) => start(text, images.length > 0 ? images : session.takeImages());
+      }
+      return task;
+    };
   }
 
   private onMessage(session: LiveSession, task: AgentTask, message: CoreUiMessage): void {
@@ -476,7 +534,6 @@ export class SessionManager implements SessionsAccess {
     if (!card) return;
     session.file.subtaskLinks[card.id] = child.id;
     this.ctx.rpc.emit('session.message', { sessionId: session.id, taskId: parent.id, root: !parent.parentId, message: this.withSubtaskId(session, card) });
-    this.ctx.rpc.emit('session.subtasks', { sessionId: session.id, subtasks: this.subtaskSummaries(session) });
   }
 
   private eventSeq = 0;
@@ -488,9 +545,6 @@ export class SessionManager implements SessionsAccess {
     this.ctx.rpc.emit('session.event', { sessionId: session.id, event: { ...event, ts: Date.now(), seq: this.eventSeq, taskId: task.id } });
     if (event.type === 'request_end' && !task.parentId) {
       session.context = { usedChars: event.promptChars, maxChars: session.agentSettings?.maxPromptChars || this.ctx.settings.get().agent.maxPromptChars };
-    }
-    if (task.parentId && (event.type === 'state' || event.type === 'completion' || event.type === 'mode')) {
-      this.ctx.rpc.emit('session.subtasks', { sessionId: session.id, subtasks: this.subtaskSummaries(session) });
     }
     if (event.type === 'mode' && !task.parentId) session.file.summary.mode = event.mode;
     this.scheduleStatus(session);
@@ -520,8 +574,23 @@ export class SessionManager implements SessionsAccess {
     const root = session.root;
     if (!root) return;
     const status: TaskStatus = { ...root.status };
-    this.ctx.rpc.emit('session.status', { sessionId: session.id, status, context: session.context });
-    this.ctx.rpc.emit('session.todos', { sessionId: session.id, todos: root.todos });
+    const statusKey = JSON.stringify([status, session.context]);
+    if (statusKey !== session.lastStatusKey) {
+      session.lastStatusKey = statusKey;
+      this.ctx.rpc.emit('session.status', { sessionId: session.id, status, context: session.context });
+    }
+    const todosKey = JSON.stringify(root.todos);
+    if (todosKey !== session.lastTodosKey) {
+      session.lastTodosKey = todosKey;
+      this.ctx.rpc.emit('session.todos', { sessionId: session.id, todos: root.todos });
+    }
+    // Subtask states are read here, after core has updated them, rather than from the raw events.
+    const subtasks = this.subtaskSummaries(session);
+    const subtasksKey = JSON.stringify(subtasks);
+    if (subtasks.length && subtasksKey !== session.lastSubtasksKey) {
+      session.lastSubtasksKey = subtasksKey;
+      this.ctx.rpc.emit('session.subtasks', { sessionId: session.id, subtasks });
+    }
     const summary = session.file.summary;
     const before = JSON.stringify([summary.state, summary.askKind, summary.requestCount, summary.title, summary.preview, summary.mode]);
     summary.state = status.state;
@@ -536,6 +605,17 @@ export class SessionManager implements SessionsAccess {
       this.schedulePersist(session);
     }
     this.maybeNotify(session, status);
+    this.maybeAutoTitle(session, status);
+  }
+
+  /** After the first answer, replace the first-message title by a short generated one (once). */
+  private maybeAutoTitle(session: LiveSession, status: TaskStatus): void {
+    const finished = status.state === 'completed' || (status.state === 'idle' && status.requestCount > 0);
+    if (!finished || session.file.titled || !this.ctx.settings.get().ui.autoTitle) return;
+    session.file.titled = true;
+    this.autoTitle(session.id).catch((error: unknown) => {
+      this.ctx.log('warn', `Automatic title skipped: ${(error as Error).message}`);
+    });
   }
 
   private maybeNotify(session: LiveSession, status: TaskStatus): void {
@@ -593,6 +673,7 @@ export class SessionManager implements SessionsAccess {
     if (root?.hasStarted && composed.images.length > 0) {
       this.track(session, root.submitUserMessage(composed.text, composed.images));
     } else {
+      if (!root?.hasStarted) session.pendingImages = composed.images;
       this.track(session, core.run(composed.text).then(() => undefined));
     }
     return { accepted: true, queued: false };
@@ -691,7 +772,10 @@ export class SessionManager implements SessionsAccess {
         session.core = undefined;
       }
     }
-    if (typeof params.title === 'string' && params.title.trim()) summary.title = params.title.trim().slice(0, 140);
+    if (typeof params.title === 'string' && params.title.trim()) {
+      summary.title = params.title.trim().slice(0, 140);
+      session.file.titled = true;
+    }
     if (typeof params.pinned === 'boolean') summary.pinned = params.pinned;
     if (typeof params.archived === 'boolean') summary.archived = params.archived;
     if (params.projectId !== undefined) {
@@ -720,6 +804,7 @@ export class SessionManager implements SessionsAccess {
     const session = this.live.get(sessionId);
     if (session) await this.closeSession(session);
     this.store.delete(sessionId);
+    this.remoteIds.delete(sessionId);
     const scratch = path.join(this.ctx.desktopDir, 'chats', sessionId);
     if (summary.kind === 'chat' && path.resolve(summary.cwd) === scratch) fs.rmSync(scratch, { recursive: true, force: true });
     this.ctx.rpc.emit('session.deleted', { sessionId });

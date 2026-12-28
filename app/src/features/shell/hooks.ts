@@ -153,7 +153,7 @@ export function handleDeepLink(raw: string): void {
   }
 }
 
-const FINISHED: TaskState[] = ['completed', 'error'];
+const FINISHED: TaskState[] = ['completed', 'idle', 'error'];
 
 /** In-app notice when a background session finishes, fails, or starts waiting for the user. */
 export function useSessionNotifications(): void {

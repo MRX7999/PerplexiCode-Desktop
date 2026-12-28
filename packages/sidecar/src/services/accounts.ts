@@ -138,6 +138,36 @@ export class AccountsBackend implements AccountsAccess {
     }
   }
 
+  /**
+   * The core manager adds an account to memory before its secrets and metadata are written.
+   * If a write fails (for example keychain_unavailable), drop the half-added account so it does not
+   * appear in accounts.list or block a retry as a duplicate.
+   */
+  private mutations: Promise<unknown> = Promise.resolve();
+
+  /** Adds and imports run one at a time so a rollback never removes a concurrent, independent addition. */
+  private withRollback<T>(manager: AccountManager, operation: () => Promise<T>): Promise<T> {
+    const run = this.mutations.then(() => this.rollbackOnFailure(manager, operation));
+    this.mutations = run.catch(() => undefined);
+    return run;
+  }
+
+  private async rollbackOnFailure<T>(manager: AccountManager, operation: () => Promise<T>): Promise<T> {
+    const before = new Set(manager.getAccounts().map((account) => account.id));
+    try {
+      return await operation();
+    } catch (error) {
+      for (const account of manager.getAccounts().filter((entry) => !before.has(entry.id))) {
+        try {
+          await manager.removeAccount(account.id);
+        } catch (cleanup) {
+          this.ctx.log('warn', `Cleanup of a partially added account failed: ${(cleanup as Error).message}`);
+        }
+      }
+      throw error;
+    }
+  }
+
   async emitChanged(): Promise<AccountSummary[]> {
     const accounts = await this.summaries();
     this.ctx.rpc.emit('accounts.changed', { accounts });
@@ -152,13 +182,16 @@ export class AccountsBackend implements AccountsAccess {
     this.registry.add(parsed.sessionToken);
     this.registry.add(parsed.fullCookies);
     const manager = await this.manager();
-    const existing = manager.getAccounts().find((account) => account.sessionToken === parsed.sessionToken);
-    if (existing) {
-      throw new RpcFailure('bad_request', `This session is already connected as "${existing.alias}".`);
-    }
     // '' lets the core fetch the CSRF token now; offline it stays 'auto' (fetched on first request).
     const csrf = parsed.csrfToken === 'auto' ? (isOffline() ? 'auto' : '') : parsed.csrfToken;
-    const added = await manager.addAccount(alias?.trim() || '', parsed.sessionToken, csrf, { fullCookies: parsed.fullCookies });
+    const added = await this.withRollback(manager, () => {
+      // Checked inside the serialized step so two identical adds cannot both pass.
+      const existing = manager.getAccounts().find((account) => account.sessionToken === parsed.sessionToken);
+      if (existing) {
+        throw new RpcFailure('bad_request', `This session is already connected as "${existing.alias}".`);
+      }
+      return manager.addAccount(alias?.trim() || '', parsed.sessionToken, csrf, { fullCookies: parsed.fullCookies });
+    });
     if (!added.success || !added.account) {
       throw new RpcFailure('bad_request', added.error || 'Could not add the account.');
     }
@@ -189,7 +222,8 @@ export class AccountsBackend implements AccountsAccess {
       this.registry.add(sessionToken);
       this.registry.add(csrfToken);
       this.registry.add(fullCookies);
-      if ((await manager.importAccount(meta, sessionToken, csrfToken || 'auto', fullCookies)) === 'imported') {
+      const result = await this.withRollback(manager, () => manager.importAccount(meta, sessionToken, csrfToken || 'auto', fullCookies));
+      if (result === 'imported') {
         imported += 1;
       }
     }

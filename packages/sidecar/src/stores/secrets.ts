@@ -42,10 +42,13 @@ export function createFrameGuard(registry: SecretRegistry, onRedacted: (count: n
     let out = line;
     let count = 0;
     for (const value of registry.list()) {
-      const encoded = JSON.stringify(value).slice(1, -1);
-      if (out.includes(encoded)) {
-        out = out.split(encoded).join('[redacted]');
-        count += 1;
+      // Raw (plain log lines), JSON-escaped (a frame) and doubly escaped (JSON text inside a frame string).
+      const escaped = JSON.stringify(value).slice(1, -1);
+      for (const form of new Set([JSON.stringify(escaped).slice(1, -1), escaped, value])) {
+        if (out.includes(form)) {
+          out = out.split(form).join('[redacted]');
+          count += 1;
+        }
       }
     }
     out = out.replace(COOKIE_VALUE_RE, (_m, name: string, eq: string) => {

@@ -14,6 +14,10 @@ import { SettingsStore } from './stores/settings';
 
 const SHUTDOWN_BUDGET_MS = 5000;
 
+const registry = new SecretRegistry();
+// The same redaction covers outgoing frames, stderr, app.log lines and fatal startup errors.
+const redactLog = createFrameGuard(registry, () => undefined);
+
 /**
  * PerplexiCode Desktop sidecar.
  *
@@ -28,9 +32,6 @@ async function main(): Promise<void> {
   // --methods only lists the contract: it must not create anything in the user's data folder.
   if (!argv.includes('--methods')) fs.mkdirSync(desktopDir, { recursive: true, mode: 0o700 });
 
-  const registry = new SecretRegistry();
-  // The same redaction covers outgoing frames, stderr and app.log lines.
-  const redactLog = createFrameGuard(registry, () => undefined);
   const log: ServiceContext['log'] = (level, line) => {
     const safe = redactLog(line);
     process.stderr.write(`[sidecar:${level}] ${safe}\n`);
@@ -44,15 +45,15 @@ async function main(): Promise<void> {
   const settings = new SettingsStore(desktopDir);
   settings.onDidChange((next) => rpc.emit('settings.changed', { settings: next }));
   const shutdownHandlers: Array<() => void | Promise<void>> = [];
-  let accounts: AccountsBackend | undefined;
-  let sessions: SessionManager | undefined;
+  // The context facades are built before the services they forward to.
+  const late: { accounts?: AccountsBackend; sessions?: SessionManager } = {};
   const needSessions = (): SessionManager => {
-    if (!sessions) throw new Error('session manager not ready');
-    return sessions;
+    if (!late.sessions) throw new Error('session manager not ready');
+    return late.sessions;
   };
   const needAccounts = (): AccountsBackend => {
-    if (!accounts) throw new Error('accounts not ready');
-    return accounts;
+    if (!late.accounts) throw new Error('accounts not ready');
+    return late.accounts;
   };
 
   const ctx: ServiceContext = {
@@ -80,10 +81,12 @@ async function main(): Promise<void> {
     },
   };
 
-  accounts = new AccountsBackend(ctx, registry);
+  const accounts = new AccountsBackend(ctx, registry);
+  late.accounts = accounts;
   const models = new ModelsService(ctx, accounts);
   const projects = new ProjectStore(path.join(desktopDir, 'projects.json'), (folder) => Boolean(ctx.providers.isTrusted?.(folder)));
-  sessions = new SessionManager(ctx, projects, models, new DesktopProvider(ctx, accounts));
+  const sessions = new SessionManager(ctx, projects, models, new DesktopProvider(ctx, accounts));
+  late.sessions = sessions;
   registerAllServices(ctx, { settings, accounts, models, projects, sessions });
 
   if (argv.includes('--methods')) {
@@ -106,11 +109,19 @@ async function main(): Promise<void> {
   const wsIndex = argv.indexOf('--dev-ws');
   if (wsIndex >= 0) {
     const requested = Number(argv[wsIndex + 1]);
+    const supplied = Boolean(process.env.PCD_DEV_TOKEN);
     const handle = await serveDevWebSocket(rpc, Number.isInteger(requested) && requested >= 0 ? requested : 47821);
     // Child processes (MCP servers, commands) inherit process.env: the dev token must not travel along.
     delete process.env.PCD_DEV_TOKEN;
-    process.stderr.write(`[sidecar] dev WebSocket: ws://127.0.0.1:${handle.port}/?token=${handle.token}\n`);
     registry.add(handle.token);
+    if (supplied) {
+      // The caller already knows its own token: never echo it.
+      process.stderr.write(`[sidecar] dev WebSocket on ws://127.0.0.1:${handle.port}/ (token from PCD_DEV_TOKEN)\n`);
+    } else {
+      // Written directly, not through the redactor, so the developer can connect. The URL grants full
+      // control of this sidecar: do not share it or paste it into issues.
+      process.stderr.write(`[sidecar] dev WebSocket (private, do not share): ws://127.0.0.1:${handle.port}/?token=${handle.token}\n`);
+    }
   } else {
     serveStdio(rpc, shutdown);
   }
@@ -118,6 +129,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((error) => {
-  process.stderr.write(`[sidecar] fatal: ${error instanceof Error ? error.stack || error.message : String(error)}\n`);
+  process.stderr.write(`[sidecar] fatal: ${redactLog(error instanceof Error ? error.stack || error.message : String(error))}\n`);
   process.exit(1);
 });

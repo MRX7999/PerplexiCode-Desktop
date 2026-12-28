@@ -111,16 +111,16 @@ async function runAppCapture() {
 
   /**
    * Key screens to capture in dark and light at 2x.
-   * Each entry can specify a query/hash path and optional setup callback.
+   * Uses the real mock fixture routes exposed by @pcd/app.
    */
   const screens = [
-    { name: 'chat', query: '?mock=1&view=chat', vp: { width: 1280, height: 820 } },
-    { name: 'cowork', query: '?mock=1&view=cowork', vp: { width: 1280, height: 820 } },
-    { name: 'code', query: '?mock=1&view=code', vp: { width: 1280, height: 820 } },
-    { name: 'settings', query: '?mock=1&view=settings&tab=connectors', vp: { width: 1280, height: 820 } },
-    { name: 'library', query: '?mock=1&view=library', vp: { width: 1280, height: 820 } },
-    { name: 'quick-entry', query: '?mock=1&window=quick-entry', vp: { width: 680, height: 420 } },
-    { name: 'onboarding', query: '?mock=1&onboarding=1', vp: { width: 1280, height: 820 } },
+    { name: 'chat', mock: '1', hash: '#/chat/s-chat-rust', vp: { width: 1280, height: 820 } },
+    { name: 'cowork', mock: '1', hash: '#/cowork/s-cowork-report', vp: { width: 1280, height: 820 } },
+    { name: 'code', mock: '1', hash: '#/code/s-code-approval', vp: { width: 1280, height: 820 } },
+    { name: 'connectors', mock: '1', hash: '#/connectors', vp: { width: 1280, height: 820 } },
+    { name: 'library', mock: '1', hash: '#/library', vp: { width: 1280, height: 820 } },
+    { name: 'quick-entry', mock: '1', hash: '#/quick', vp: { width: 680, height: 420 } },
+    { name: 'onboarding', mock: 'onboarding', hash: '#/onboarding', vp: { width: 1280, height: 820 } },
   ];
 
   const browser = await launchBrowser();
@@ -133,17 +133,14 @@ async function runAppCapture() {
           colorScheme: theme,
         });
         const page = await ctx.newPage();
-        await page.addInitScript((t) => {
-          document.documentElement.dataset.theme = t;
-          document.documentElement.classList.toggle('dark', t === 'dark');
-          localStorage.setItem('pcd:theme', t);
-        }, theme);
-        await page.goto(`${baseUrl}/${s.query}&theme=${theme}`, { waitUntil: 'networkidle' });
-        await page.waitForTimeout(350);
+        const url = `${baseUrl}/?mock=${s.mock}&lang=en&theme=${theme}&platform=darwin${s.hash}`;
+        await page.goto(url, { waitUntil: 'networkidle' });
+        await page.waitForTimeout(450);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+        const textLen = await page.evaluate(() => (document.body.innerText || '').trim().length);
         const outPath = resolve(outDir, `${s.name}-${theme}.png`);
         await page.screenshot({ path: outPath, fullPage: false });
-        console.log(`[app] ${s.name}-${theme}.png: overflow=${overflow}`);
+        console.log(`[app] ${s.name}-${theme}.png: overflow=${overflow} textLen=${textLen}`);
         await ctx.close();
       }
     }

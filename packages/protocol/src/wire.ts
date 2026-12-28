@@ -454,6 +454,8 @@ export interface UiSettings {
   launchAtLogin: boolean;
   closeToTray: boolean;
   notifications: boolean;
+  /** Name a session with one short model request after its first answer. */
+  autoTitle: boolean;
   /** Send with Enter (true) or with Cmd/Ctrl+Enter (false). */
   sendOnEnter: boolean;
   fontSize: number;

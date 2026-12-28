@@ -46,7 +46,9 @@ function visit(node) {
   ts.forEachChild(node, visit);
 }
 for (const file of readdirSync(join(root, 'app/src'), { recursive: true })) {
-  if (!/\.[jt]sx?$/.test(file) || /(?:^|[/\\])(?:__tests__|__mocks__|i18n)(?:[/\\]|$)|(?:\.test|\.spec|\.d|\bstrings)\.tsx?$/.test(file)) continue;
+  if (!/\.[jt]sx?$/.test(file) || /(?:^|[/\\])(?:__tests__|__mocks__|i18n)(?:[/\\]|$)/.test(file)) continue;
+  // The dev transport implements the whole contract. Counting it would hide unused UI methods.
+  if (/\.(?:mock|test|spec|fixtures)\.|(?:\.d|\bstrings)\.[jt]sx?$/.test(file)) continue;
   visit(parse(join('app/src', file)));
 }
 

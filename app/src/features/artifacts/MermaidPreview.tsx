@@ -53,7 +53,7 @@ export function MermaidPreview({ content }: MermaidPreviewProps) {
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center p-6 text-secondary">
-        <Loader2 className="h-5 w-5 animate-spin" />
+        <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
       </div>
     );
   }

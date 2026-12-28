@@ -240,8 +240,9 @@ export function ArtifactsPanel({ sessionId }: ArtifactsPanelProps) {
       <div
         role="separator"
         aria-orientation="vertical"
+        aria-label={t('panelTitle')}
         onPointerDown={startResize}
-        className="absolute inset-y-0 left-0 z-10 w-1 cursor-col-resize bg-transparent transition-colors hover:bg-accent/50"
+        className="absolute inset-y-0 left-0 z-10 w-1 cursor-col-resize bg-transparent transition-colors motion-reduce:transition-none hover:bg-accent/50"
       />
 
       {/* Artifact selector bar */}

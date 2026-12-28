@@ -75,6 +75,7 @@ export function defaultDesktopSettings(): DesktopSettings {
       launchAtLogin: false,
       closeToTray: true,
       notifications: true,
+      autoTitle: true,
       sendOnEnter: true,
       fontSize: 14,
       showReasoning: true,

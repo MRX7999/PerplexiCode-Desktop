@@ -66,6 +66,12 @@ export function TerminalTab({ sessionId }: TerminalTabProps) {
             type="text"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape' && filter) {
+                e.preventDefault();
+                setFilter('');
+              }
+            }}
             placeholder={t('terminalFilter')}
             aria-label={t('terminalFilter')}
             className="w-full rounded-control border border-matte bg-code py-1 pl-7 pr-6 text-xs text-primary placeholder:text-muted focus:border-focus focus:outline-none"
@@ -125,7 +131,7 @@ export function TerminalTab({ sessionId }: TerminalTabProps) {
                     {duration && <span className="font-mono text-[11px] text-muted">{duration}</span>}
                     {isRunning ? (
                       <span className="inline-flex items-center gap-1 rounded-pill bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">
-                        <Loader2 className="h-3 w-3 animate-spin" />
+                        <Loader2 className="h-3 w-3 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                         {t('running')}
                       </span>
                     ) : cmd.unconfirmed ? (

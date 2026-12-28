@@ -15,7 +15,7 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   reporter: 'list',
   webServer: {
-    command: 'npm run dev -- --port 1440 --strictPort --host 127.0.0.1',
+    command: 'npm run dev -- --port 1440 --strictPort --host 127.0.0.1 --bypass-lock',
     url: 'http://127.0.0.1:1440',
     reuseExistingServer: false,
     timeout: 60_000,

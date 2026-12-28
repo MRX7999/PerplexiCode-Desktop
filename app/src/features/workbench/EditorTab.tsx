@@ -61,7 +61,7 @@ export function EditorTab({ sessionId, cwd }: EditorTabProps) {
 
   const effectiveRoot = activeTab?.root || cwd;
   const isAgentEditing = Boolean(activeTab && agentEditingPaths[activeTab.path]);
-  const isReadOnly = Boolean(!activeTab || activeTab.virtual || activeTab.truncated || activeTab.binary || isAgentEditing);
+  const isReadOnly = Boolean(!activeTab || activeTab.virtual || activeTab.truncated || activeTab.binary || activeTab.tooLarge || isAgentEditing);
 
   const inFlightRef = useRef<Set<string>>(new Set());
 
@@ -77,16 +77,27 @@ export function EditorTab({ sessionId, cwd }: EditorTabProps) {
           savedContent: res.content,
           binary: res.binary,
           truncated: res.truncated,
+          tooLarge: false,
           size: res.size,
           dirty: false,
           externalChanged: false,
           error: undefined,
         });
       } catch (err) {
-        setTabState(path, {
-          loading: false,
-          error: err instanceof Error ? err.message : String(err),
-        });
+        const code = (err as { code?: string } | null)?.code;
+        if (code === 'too_large') {
+          setTabState(path, {
+            loading: false,
+            tooLarge: true,
+            error: undefined,
+          });
+        } else {
+          setTabState(path, {
+            loading: false,
+            tooLarge: false,
+            error: err instanceof Error ? err.message : String(err),
+          });
+        }
       } finally {
         inFlightRef.current.delete(path);
       }
@@ -145,7 +156,7 @@ export function EditorTab({ sessionId, cwd }: EditorTabProps) {
   // Mount / rebuild CodeMirror EditorView when switching active file or finishing load
   useEffect(() => {
     const host = editorHostRef.current;
-    if (!host || !activeTab || activeTab.loading || activeTab.binary || activeTab.error) {
+    if (!host || !activeTab || activeTab.loading || activeTab.binary || activeTab.tooLarge || activeTab.error) {
       viewRef.current?.destroy();
       viewRef.current = null;
       activePathRef.current = null;
@@ -337,14 +348,30 @@ export function EditorTab({ sessionId, cwd }: EditorTabProps) {
             min={1}
             value={lineInput}
             onChange={(e) => setLineInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                setGoToLineOpen(false);
+                viewRef.current?.focus();
+              }
+            }}
             placeholder={t('goToLinePlaceholder')}
+            aria-label={t('goToLine')}
             className="w-32 rounded-chip border border-matte bg-code px-2 py-0.5 text-xs text-primary focus:border-focus focus:outline-none"
           />
           <button type="submit" className="rounded-chip bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent hover:bg-pill-hover">
             {t('go')}
           </button>
-          <button type="button" onClick={() => setGoToLineOpen(false)} className="ml-auto rounded p-0.5 text-muted hover:text-primary">
-            <X className="h-3.5 w-3.5" />
+          <button
+            type="button"
+            aria-label={t('closeTab')}
+            onClick={() => {
+              setGoToLineOpen(false);
+              viewRef.current?.focus();
+            }}
+            className="ml-auto rounded p-0.5 text-muted hover:text-primary"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </form>
       )}
@@ -400,6 +427,22 @@ export function EditorTab({ sessionId, cwd }: EditorTabProps) {
         ) : activeTab.error ? (
           <div className="p-4">
             <div className="rounded-control border border-matte bg-danger-soft p-3 text-xs text-danger">{activeTab.error}</div>
+          </div>
+        ) : activeTab.tooLarge ? (
+          <div className="flex h-full flex-col items-center justify-center p-6 text-center">
+            <AlertTriangle className="mb-2 h-8 w-8 text-warning" />
+            <p className="text-sm font-medium text-primary">{t('tooLargeTitle')}</p>
+            <p className="mt-1 max-w-[260px] text-xs text-secondary">{t('tooLargeHint')}</p>
+            {effectiveRoot && (
+              <button
+                type="button"
+                onClick={() => void revealInFolder(joinPath(effectiveRoot, activeTab.path))}
+                className="mt-3 inline-flex items-center gap-1.5 rounded-control border border-matte bg-pill px-3 py-1.5 text-xs text-primary hover:bg-pill-hover"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                {t('revealInFinder')}
+              </button>
+            )}
           </div>
         ) : activeTab.binary ? (
           <div className="flex h-full flex-col items-center justify-center p-6 text-center">

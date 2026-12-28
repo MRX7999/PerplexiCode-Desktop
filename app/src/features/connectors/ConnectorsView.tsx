@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type {
   McpCatalogTemplate,
+  McpPromptSummary,
   McpScope,
   McpServerSummary,
   McpTransportKind,
@@ -14,6 +15,7 @@ import {
   Lock,
   LogIn,
   LogOut,
+  Play,
   Plug,
   Plus,
   RefreshCw,
@@ -27,7 +29,7 @@ import {
 import { rpc, RpcCallError } from '../../lib/rpc';
 import { MarkdownView } from '../../lib/markdown-view';
 import { common } from '../../i18n/common';
-import { toast } from '../../stores';
+import { toast, useUi } from '../../stores';
 import {
   ActionButton,
   ConfirmDialog,
@@ -61,6 +63,12 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [testingName, setTestingName] = useState<string | null>(null);
   const [removingServer, setRemovingServer] = useState<McpServerSummary | null>(null);
+
+  // Prompt runner modal state
+  const [activePrompt, setActivePrompt] = useState<{ server: McpServerSummary; prompt: McpPromptSummary } | null>(null);
+  const [promptArgs, setPromptArgs] = useState<Record<string, string>>({});
+  const [promptError, setPromptError] = useState<string | null>(null);
+  const [runningPrompt, setRunningPrompt] = useState(false);
 
   // Add Connector Modal state
   const [addOpen, setAddOpen] = useState(false);
@@ -150,13 +158,65 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
       if (updated.status === 'connected') {
         toast.success(t('connectedToast', { name: updated.name }));
       } else if (updated.error) {
-        toast.error(updated.error, t('connect'));
+        toast.error(updated.error, t('testReconnect'));
       }
     } catch (err) {
       handleError(err);
     } finally {
       setTestingName(null);
     }
+  };
+
+  const executePrompt = async (
+    server: McpServerSummary,
+    prompt: McpPromptSummary,
+    args: Record<string, string>,
+  ) => {
+    setRunningPrompt(true);
+    setPromptError(null);
+    try {
+      const res = await rpc.call('mcp.getPrompt', {
+        name: server.name,
+        prompt: prompt.name,
+        args,
+        cwd,
+      });
+      const ui = useUi.getState();
+      ui.setDraft(ui.tab, res.text);
+      ui.closePage();
+      ui.focusComposer();
+      setActivePrompt(null);
+      toast.success(t('promptInsertedToast', { name: prompt.name }));
+    } catch (err) {
+      handleError(err);
+    } finally {
+      setRunningPrompt(false);
+    }
+  };
+
+  const openPromptRunner = (server: McpServerSummary, prompt: McpPromptSummary) => {
+    const argDefs = prompt.arguments ?? [];
+    if (argDefs.length === 0) {
+      void executePrompt(server, prompt, {});
+      return;
+    }
+    const init: Record<string, string> = {};
+    for (const a of argDefs) init[a.name] = '';
+    setPromptArgs(init);
+    setPromptError(null);
+    setActivePrompt({ server, prompt });
+  };
+
+  const handleSubmitPromptModal = async () => {
+    if (!activePrompt) return;
+    const argDefs = activePrompt.prompt.arguments ?? [];
+    for (const a of argDefs) {
+      if (a.required && !(promptArgs[a.name] || '').trim()) {
+        setPromptError(t('promptRequiredArg', { name: a.name }));
+        return;
+      }
+    }
+    await executePrompt(activePrompt.server, activePrompt.prompt, promptArgs);
   };
 
   const handleOAuthLogin = async (server: McpServerSummary) => {
@@ -603,15 +663,37 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                           )}
 
                           {server.prompts.length > 0 && (
-                            <div className="space-y-1">
+                            <div className="space-y-1.5">
                               <div className="text-[11px] font-semibold text-[var(--pc-text-secondary)]">
                                 {t('promptsCount', { count: server.prompts.length })}
                               </div>
-                              <div className="flex flex-wrap gap-1.5">
+                              <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                                 {server.prompts.map((p) => (
-                                  <StatusBadge key={p.name} tone="info">
-                                    /{p.name}
-                                  </StatusBadge>
+                                  <div
+                                    key={p.name}
+                                    className="flex items-start justify-between gap-2 rounded border border-[var(--pc-matte-border)] bg-[var(--pc-matte-card)] px-2.5 py-2"
+                                  >
+                                    <div className="min-w-0">
+                                      <div className="font-mono text-[11px] font-medium text-[var(--pc-text-primary)]">
+                                        /{p.name}
+                                      </div>
+                                      {p.description && (
+                                        <div className="mt-0.5 line-clamp-2 text-[11px] text-[var(--pc-text-secondary)]">
+                                          {p.description}
+                                        </div>
+                                      )}
+                                    </div>
+                                    <ActionButton
+                                      variant="secondary"
+                                      size="xs"
+                                      data-testid={`mcp-prompt-${server.name}-${p.name}`}
+                                      disabled={runningPrompt}
+                                      onClick={() => openPromptRunner(server, p)}
+                                    >
+                                      <Play className="h-3 w-3" />
+                                      <span>{t('runPrompt')}</span>
+                                    </ActionButton>
+                                  </div>
                                 ))}
                               </div>
                             </div>
@@ -715,11 +797,11 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                   <p className="mt-1 text-xs text-[var(--pc-text-secondary)]">{selectedTemplate.description}</p>
                 </div>
 
-                {selectedTemplate.requirements.length > 0 && (
+                {(selectedTemplate.requirements?.length ?? 0) > 0 && (
                   <div className="rounded-[var(--pc-radius-control)] bg-[var(--pc-matte-code)] p-3 text-xs">
                     <div className="font-medium text-[var(--pc-text-primary)]">{t('requirements')}</div>
                     <ul className="mt-1 list-disc pl-4 text-[var(--pc-text-secondary)]">
-                      {selectedTemplate.requirements.map((req) => (
+                      {(selectedTemplate.requirements ?? []).map((req) => (
                         <li key={req}>{req}</li>
                       ))}
                     </ul>
@@ -1133,6 +1215,64 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
         <p className="text-xs leading-relaxed text-[var(--pc-text-secondary)]">
           {t('trustPromptBody', { cwd: cwd || '' })}
         </p>
+      </ModalDialog>
+      <ModalDialog
+        open={Boolean(activePrompt)}
+        title={t('promptModalTitle', { name: activePrompt?.prompt.name || '' })}
+        onClose={() => setActivePrompt(null)}
+        footer={
+          <>
+            <ActionButton variant="ghost" onClick={() => setActivePrompt(null)}>
+              {common.t('cancel')}
+            </ActionButton>
+            <ActionButton
+              variant="primary"
+              data-testid="mcp-prompt-submit"
+              disabled={runningPrompt}
+              onClick={() => void handleSubmitPromptModal()}
+            >
+              {runningPrompt ? t('promptRunning') : t('promptInsertBtn')}
+            </ActionButton>
+          </>
+        }
+      >
+        {activePrompt && (
+          <div className="space-y-3">
+            {activePrompt.prompt.description && (
+              <p className="text-xs leading-relaxed text-[var(--pc-text-secondary)]">
+                {activePrompt.prompt.description}
+              </p>
+            )}
+            {(activePrompt.prompt.arguments ?? []).length === 0 ? (
+              <p className="text-xs text-[var(--pc-text-muted)]">{t('promptNoArgs')}</p>
+            ) : (
+              (activePrompt.prompt.arguments ?? []).map((arg) => (
+                <div key={arg.name} className="space-y-1">
+                  <label
+                    htmlFor={`mcp-prompt-arg-${arg.name}`}
+                    className="block text-xs font-medium text-[var(--pc-text-primary)]"
+                  >
+                    {arg.name}
+                    {arg.required && <span className="ml-0.5 text-[var(--pc-danger)]">*</span>}
+                  </label>
+                  {arg.description && (
+                    <p className="text-[11px] text-[var(--pc-text-muted)]">{arg.description}</p>
+                  )}
+                  <TextInput
+                    id={`mcp-prompt-arg-${arg.name}`}
+                    value={promptArgs[arg.name] ?? ''}
+                    onChange={(v) => setPromptArgs((prev) => ({ ...prev, [arg.name]: v }))}
+                  />
+                </div>
+              ))
+            )}
+            {promptError && (
+              <p role="alert" className="text-xs text-[var(--pc-danger)]">
+                {promptError}
+              </p>
+            )}
+          </div>
+        )}
       </ModalDialog>
     </div>
   );

@@ -13,7 +13,7 @@ function ConnectionPill() {
   const info = useApp((s) => s.info);
   const tone = connection === 'ready' ? 'success' : connection === 'offline' ? 'danger' : 'warning';
   const label = connection === 'ready' ? t('statusReady') : connection === 'offline' ? t('statusOffline') : connection === 'reconnecting' ? t('statusReconnecting') : t('statusConnecting');
-  const detail = info ? `${label} · v${info.version}` : label;
+  const detail = info ? `${label} · v${info.appVersion}` : label;
   return (
     <Tooltip content={detail} side="bottom">
       <span

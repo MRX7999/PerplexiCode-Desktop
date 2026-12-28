@@ -12,6 +12,7 @@ try {
   assert.ok(info.nodeVersion && info.appVersion && info.coreVersion);
   const state = await client.call('app.bootstrap', {});
   assert.deepEqual(state.info, info);
+  assert.deepEqual(state.issues, [], 'Expected clean bootstrap with a fresh home');
   assert.ok(state.settings.ui && state.settings.agent);
   for (const name of ['accounts', 'sessions', 'projects', 'models', 'computeModes', 'modes']) {
     assert.ok(Array.isArray(state[name]), `Expected bootstrap.${name} array`);

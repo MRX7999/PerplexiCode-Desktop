@@ -44,6 +44,8 @@ export function AnsiOutput({ text, follow }: { text: string; follow: boolean }) 
     <pre
       ref={ref}
       data-testid="command-output"
+      // Scrollable output must be reachable by keyboard (WCAG 2.1.1, axe scrollable-region-focusable).
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
       aria-label={t('commandOutput')}
       onScroll={(event) => {

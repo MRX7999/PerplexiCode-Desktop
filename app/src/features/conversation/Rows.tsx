@@ -24,6 +24,7 @@ import { Badge, Button, ConfirmDialog, IconButton, Spinner, Tooltip } from '@/co
 import { replaceComposerText } from '@/features/composer/bridge';
 import { workbenchActions } from '@/features/workbench/store';
 import { openExternal } from '@/lib/shell';
+import { safeExternalUrl } from '@/lib/markdown';
 import { copyText, MarkdownView, type CodeBlockInfo } from '@/lib/markdown-view';
 import { useSessions } from '@/stores/sessions';
 import { toast } from '@/stores/toasts';
@@ -43,6 +44,11 @@ const ARTIFACT_KINDS: Record<string, 'markdown' | 'html' | 'mermaid' | 'svg' | '
   json: 'json',
   csv: 'csv',
 };
+
+/** Only inline image data is rendered; a remote URL in a stored snapshot must not auto-load. */
+export function isInlineImage(src: string): boolean {
+  return /^data:image\/(png|jpe?g|gif|webp|bmp|avif);/i.test(src) || src.startsWith('blob:');
+}
 
 export function openCodeAsArtifact(block: CodeBlockInfo, title: string): void {
   const language = block.language || undefined;
@@ -80,7 +86,7 @@ export const UserBubble = memo(function UserBubble({ message }: { message: UiMes
     <div className="group/row flex flex-col items-end gap-1">
       {message.images && message.images.length > 0 && (
         <div className="flex flex-wrap justify-end gap-1.5">
-          {message.images.map((src, i) => (
+          {message.images.filter(isInlineImage).map((src, i) => (
             <img key={i} src={src} alt={t('attachedImage', { n: i + 1 })} className="h-20 max-w-[160px] rounded-control border border-matte object-cover" />
           ))}
         </div>
@@ -143,17 +149,24 @@ function Sources({ urls }: { urls: string[] }) {
         {t('sources', { n: urls.length })}
       </summary>
       <ol className="mt-1 flex flex-col gap-0.5 pl-5">
-        {urls.map((url, i) => (
-          <li key={i} className="truncate">
-            <span className="mr-1.5 text-muted">{i + 1}.</span>
-            <a href={url} data-external="true" className="text-link hover:underline" onClick={(event) => {
-              event.preventDefault();
-              void openExternal(url);
-            }}>
-              {url}
-            </a>
-          </li>
-        ))}
+        {urls.map((raw, i) => {
+          const url = safeExternalUrl(raw);
+          return (
+            <li key={i} className="truncate">
+              <span className="mr-1.5 text-muted">{i + 1}.</span>
+              {url ? (
+                <a href={url} rel="noopener noreferrer" data-external="true" className="text-link hover:underline" onClick={(event) => {
+                  event.preventDefault();
+                  void openExternal(url);
+                }}>
+                  {url}
+                </a>
+              ) : (
+                <span>{raw}</span>
+              )}
+            </li>
+          );
+        })}
       </ol>
     </details>
   );

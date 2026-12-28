@@ -4,7 +4,7 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import WebSocket from 'ws';
 import { startDevServer } from '../../tests/support/dev-server.mjs';
-import { startMockOpenAI } from '../../tests/support/mock-openai.mjs';
+import { scenarios, startMockOpenAI } from '../../tests/support/mock-openai.mjs';
 
 type Desktop = {
   call: RpcClient['call'];
@@ -45,7 +45,10 @@ export const test = base.extend<Options & { desktop: Desktop }>({
     const server = await startDevServer();
     try {
       const call = transport(String(server.url));
-      const mock = await startMockOpenAI({ scenario });
+      const script = scenario === 'gallery'
+        ? [scenarios.html[0], ...scenarios.update_todo_list, ...scenarios.write_to_file]
+        : scenario;
+      const mock = await startMockOpenAI({ scenario: script });
       try {
         const workspace = join(server.home, 'Example');
         await mkdir(workspace);

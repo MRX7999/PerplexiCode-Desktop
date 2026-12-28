@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { memo, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { ensureLanguage } from './highlight';
 import { hostOf, renderMarkdownDetailed } from './markdown';
@@ -64,18 +64,21 @@ export const MarkdownView = memo(function MarkdownView({ text, streaming, citati
   const [preview, setPreview] = useState<CitationPreview>();
 
   const hasArtifact = Boolean(onOpenArtifact);
+  // While streaming, React may skip intermediate chunks under load instead of re-parsing each one.
+  const deferred = useDeferredValue(text);
+  const source = streaming ? deferred : text;
   const result = useMemo(
     () => {
       // grammarTick: render again once a lazily loaded grammar is registered.
       void grammarTick;
-      return renderMarkdownDetailed(text, {
+      return renderMarkdownDetailed(source, {
         streaming,
         citations,
         artifactButton: hasArtifact,
         labels: { copy: t('copy'), wrap: t('wrap'), artifact: t('artifact'), image: t('image') },
       });
     },
-    [text, streaming, citations, hasArtifact, t, grammarTick]
+    [source, streaming, citations, hasArtifact, t, grammarTick]
   );
 
   useEffect(() => {
@@ -156,6 +159,10 @@ export const MarkdownView = memo(function MarkdownView({ text, streaming, citati
         ref={ref}
         className={`pc-markdown${className ? ` ${className}` : ''}`}
         onClick={onClick}
+        onAuxClick={(event) => {
+          // Middle-click must never navigate the webview.
+          if ((event.target as HTMLElement).closest('a[href]')) event.preventDefault();
+        }}
         onMouseOver={(event) => showPreview(event.target)}
         onMouseOut={(event) => hidePreview(event.target)}
         onFocus={(event) => showPreview(event.target)}

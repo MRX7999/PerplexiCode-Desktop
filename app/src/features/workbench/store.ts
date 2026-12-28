@@ -4,7 +4,7 @@ import type { ArtifactKind } from '@/features/artifacts/extract';
 import { insertIntoComposer } from '@/features/composer/bridge';
 import { useUi } from '@/stores/ui';
 
-export type WorkbenchTab = 'files' | 'editor' | 'changes' | 'terminal';
+export type WorkbenchTab = 'files' | 'editor' | 'changes' | 'terminal' | 'context';
 export type DiffViewMode = 'unified' | 'split';
 export type ArtifactViewMode = 'preview' | 'code';
 
@@ -16,6 +16,7 @@ export interface EditorTab {
   loading: boolean;
   binary: boolean;
   truncated: boolean;
+  tooLarge?: boolean;
   size: number;
   error?: string;
   dirty: boolean;

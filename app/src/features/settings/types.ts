@@ -42,10 +42,11 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
 
 export interface SettingsViewProps {
   /** Initial or controlled active section (supports deep links like settings/accounts). */
-  section?: SettingsSection;
+  section?: SettingsSection | string;
   initialSection?: SettingsSection;
   onSectionChange?: (section: SettingsSection) => void;
   /** Currently active workspace cwd (for project-scoped MCP, permissions, hooks, space). */
+  cwd?: string;
   activeCwd?: string;
   /** Optional external language override; falls back to settings.ui.language. */
   language?: UiLanguage;

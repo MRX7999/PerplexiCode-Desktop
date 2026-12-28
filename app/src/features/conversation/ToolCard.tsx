@@ -27,6 +27,7 @@ import {
 import { memo, useMemo, type ReactNode } from 'react';
 import { Badge, IconButton, Spinner, Tooltip } from '@/components/ui';
 import { workbenchActions } from '@/features/workbench/store';
+import { safeExternalUrl } from '@/lib/markdown';
 import { openExternal } from '@/lib/shell';
 import { useScope } from './context';
 import { DiffView, numberDiff } from './DiffView';
@@ -232,11 +233,12 @@ export const ToolCard = memo(function ToolCard({ message, children }: { message:
   const headerId = `tool-${message.id}`;
 
   const openTarget = () => {
-    if (family === 'web' && tool.url) void openExternal(tool.url);
+    const url = safeExternalUrl(tool.url);
+    if (family === 'web' && url) void openExternal(url);
     else if (family === 'edit' && tool.diff) workbenchActions.openDiff({ path: tool.path, diff: tool.diff, title: tool.title });
     else if (tool.path) workbenchActions.openFile(tool.path, { root: cwd });
   };
-  const canOpen = (family === 'web' && Boolean(tool.url)) || Boolean(tool.path && family !== 'mcp');
+  const canOpen = (family === 'web' && Boolean(safeExternalUrl(tool.url))) || Boolean(tool.path && family !== 'mcp');
 
   return (
     <section

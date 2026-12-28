@@ -1,9 +1,10 @@
-import { FileCode2, FolderTree, GitCompareArrows, Terminal } from 'lucide-react';
-import { useEffect, type KeyboardEvent } from 'react';
+import { FileCode2, FolderTree, GitCompareArrows, Layers, Terminal } from 'lucide-react';
+import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { rpc } from '@/lib/rpc';
 import { useSessionSummary } from '@/stores/sessions';
 import { useUi } from '@/stores/ui';
 import { ChangesTab } from './ChangesTab';
+import { ContextTab } from './ContextTab';
 import { EditorTab } from './EditorTab';
 import { FilesTab } from './FilesTab';
 import { useWorkbenchStore, type WorkbenchTab } from './store';
@@ -16,7 +17,7 @@ export interface WorkbenchPanelProps {
 
 const WRITE_TOOLS = new Set(['write_to_file', 'apply_diff', 'edit_file', 'create_file', 'replace_in_file', 'insert_content']);
 
-const TAB_ORDER: WorkbenchTab[] = ['files', 'editor', 'changes', 'terminal'];
+const TAB_ORDER: WorkbenchTab[] = ['files', 'editor', 'changes', 'terminal', 'context'];
 
 export function WorkbenchPanel({ sessionId }: WorkbenchPanelProps) {
   const t = workbenchStrings.useT();
@@ -51,14 +52,27 @@ export function WorkbenchPanel({ sessionId }: WorkbenchPanelProps) {
     });
   }, [sessionId, setAgentEditing]);
 
+  const tabRefs = useRef<Partial<Record<WorkbenchTab, HTMLButtonElement | null>>>({});
+
+  const focusTab = (next: WorkbenchTab) => {
+    setActiveTab(next);
+    tabRefs.current[next]?.focus();
+  };
+
   const handleTabKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const idx = TAB_ORDER.indexOf(activeTab);
     if (e.key === 'ArrowRight') {
       e.preventDefault();
-      setActiveTab(TAB_ORDER[(idx + 1) % TAB_ORDER.length]!);
+      focusTab(TAB_ORDER[(idx + 1) % TAB_ORDER.length]!);
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      setActiveTab(TAB_ORDER[(idx - 1 + TAB_ORDER.length) % TAB_ORDER.length]!);
+      focusTab(TAB_ORDER[(idx - 1 + TAB_ORDER.length) % TAB_ORDER.length]!);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      focusTab(TAB_ORDER[0]!);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      focusTab(TAB_ORDER[TAB_ORDER.length - 1]!);
     }
   };
 
@@ -82,6 +96,7 @@ export function WorkbenchPanel({ sessionId }: WorkbenchPanelProps) {
     { id: 'editor', label: t('tabEditor'), icon: FileCode2, badge: dirtyCount || openTabsCount || undefined },
     { id: 'changes', label: t('tabChanges'), icon: GitCompareArrows },
     { id: 'terminal', label: t('tabTerminal'), icon: Terminal },
+    { id: 'context', label: t('tabContext'), icon: Layers },
   ];
 
   const cwd = summary?.cwd;
@@ -96,8 +111,9 @@ export function WorkbenchPanel({ sessionId }: WorkbenchPanelProps) {
       <div
         role="separator"
         aria-orientation="vertical"
+        aria-label={t('panelTitle')}
         onPointerDown={startResize}
-        className="absolute inset-y-0 left-0 z-10 w-1 cursor-col-resize bg-transparent transition-colors hover:bg-accent/50"
+        className="absolute inset-y-0 left-0 z-10 w-1 cursor-col-resize bg-transparent transition-colors motion-reduce:transition-none hover:bg-accent/50"
       />
 
       {/* Top tab bar */}
@@ -105,19 +121,25 @@ export function WorkbenchPanel({ sessionId }: WorkbenchPanelProps) {
         role="tablist"
         aria-label={t('panelTitle')}
         onKeyDown={handleTabKeyDown}
-        className="flex shrink-0 items-center gap-1 border-b border-matte bg-header px-2 py-1.5"
+        className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-matte bg-header px-2 py-1.5"
       >
         {tabMeta.map(({ id, label, icon: Icon, badge }) => {
           const selected = activeTab === id;
           return (
             <button
               key={id}
+              ref={(el) => {
+                tabRefs.current[id] = el;
+              }}
+              id={`workbench-tab-${id}`}
               type="button"
               role="tab"
+              tabIndex={selected ? 0 : -1}
               data-testid={`workbench-tab-${id}`}
               aria-selected={selected}
+              aria-controls={`workbench-tabpanel-${id}`}
               onClick={() => setActiveTab(id)}
-              className={`inline-flex items-center gap-1.5 rounded-chip px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-chip px-2.5 py-1 text-xs font-medium transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                 selected ? 'bg-card text-primary shadow-xs border border-matte' : 'text-secondary hover:bg-hover hover:text-primary'
               }`}
             >
@@ -130,7 +152,7 @@ export function WorkbenchPanel({ sessionId }: WorkbenchPanelProps) {
       </div>
 
       {/* Active tab content */}
-      <div role="tabpanel" className="min-h-0 flex-1 overflow-hidden">
+      <div id={`workbench-tabpanel-${activeTab}`} role="tabpanel" aria-labelledby={`workbench-tab-${activeTab}`} className="min-h-0 flex-1 overflow-hidden">
         {!sessionId ? (
           <div className="flex h-full items-center justify-center p-6 text-center text-xs text-muted">{t('noWorkspace')}</div>
         ) : activeTab === 'files' ? (
@@ -139,8 +161,10 @@ export function WorkbenchPanel({ sessionId }: WorkbenchPanelProps) {
           <EditorTab sessionId={sessionId} cwd={cwd} />
         ) : activeTab === 'changes' ? (
           <ChangesTab sessionId={sessionId} cwd={cwd} />
-        ) : (
+        ) : activeTab === 'terminal' ? (
           <TerminalTab sessionId={sessionId} />
+        ) : (
+          <ContextTab sessionId={sessionId} />
         )}
       </div>
     </section>

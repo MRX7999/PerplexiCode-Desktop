@@ -49,6 +49,8 @@ export const scenarios = {
   ],
   retry: [{ status: 503, text: 'Temporary fixture failure' }, finish('Recovered.')],
   long: [{ text: markdown, delayMs: 30, chunkSize: 16 }, finish()],
+  html: ['Here is the preview.\n\n```html\n<h1>Offline preview</h1>\n```'],
+  svg: ['Here is the graphic.\n\n```svg\n<svg xmlns="http://www.w3.org/2000/svg"><text x="5" y="20">Offline preview</text></svg>\n```'],
 };
 
 /**

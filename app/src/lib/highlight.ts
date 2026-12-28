@@ -139,7 +139,19 @@ export function ensureLanguage(lang: string | undefined): Promise<boolean> {
 }
 
 /** Highlighted HTML (hljs spans, input escaped by hljs) or null when the grammar is not loaded yet. */
+/** Larger blocks are shown as plain text: synchronous highlighting would block the UI thread. */
+export const HIGHLIGHT_MAX_CHARS = 30_000;
+export const HIGHLIGHT_MAX_LINES = 1_000;
+
+export function isOverHighlightBudget(code: string): boolean {
+  if (code.length > HIGHLIGHT_MAX_CHARS) return true;
+  let lines = 1;
+  for (let i = 0; i < code.length; i++) if (code.charCodeAt(i) === 10 && ++lines > HIGHLIGHT_MAX_LINES) return true;
+  return false;
+}
+
 export function highlightCode(code: string, lang: string | undefined): string | null {
+  if (isOverHighlightBudget(code)) return null;
   const name = resolveLanguage(lang);
   if (!name || !hljs.getLanguage(name)) return null;
   try {

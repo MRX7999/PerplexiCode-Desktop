@@ -41,9 +41,12 @@ test.describe('code', () => {
     const file = join(desktop.workspace, 'example.txt');
     await writeFile(file, 'before\n');
     await desktop.open();
-    const title = 'Review fixture edit';
-    await desktop.call('sessions.create', { kind: 'code', cwd: desktop.workspace, title });
-    await page.getByText(title, { exact: true }).first().click();
+    await page.getByTestId('tab-code').click();
+    await page.getByTestId('folder-picker').click();
+    await page.getByRole('menuitem', { name: /Choose folder/ }).click();
+    await page.getByTestId('folder-path-input').fill(desktop.workspace);
+    await page.getByTestId('folder-path-submit').click();
+    await expect(page.getByTestId('folder-picker')).toContainText('Example');
     await page.getByTestId('composer-input').fill('Update example.txt');
     await page.getByTestId('composer-send').click();
     await expect(page.getByTestId('approval-bar')).toBeVisible();
@@ -57,9 +60,29 @@ test.describe('code', () => {
   });
 });
 
+for (const scenario of ['html', 'svg']) {
+  test.describe(`${scenario} artifact`, () => {
+    test.use({ scenario });
+    test('preview uses an opaque sandbox with a local-only policy', async ({ desktop, page }) => {
+      await desktop.open();
+      await page.getByTestId('composer-input').fill('Create an offline preview');
+      await page.getByTestId('composer-send').click();
+      await expect(page.getByTestId('msg-text')).toContainText('Offline preview');
+      const toggle = page.getByTestId('toggle-right-panel');
+      await expect(toggle).toBeVisible();
+      if (await toggle.getAttribute('aria-pressed') === 'false') await toggle.click();
+      const preview = page.getByTestId('artifact-sandbox-frame');
+      await expect(preview).toHaveAttribute('sandbox', scenario === 'html' ? 'allow-scripts' : '');
+      await expect(preview).toHaveAttribute('srcdoc', /connect-src 'none'/);
+      await expect(preview).toHaveAttribute('srcdoc', /frame-src 'none'/);
+      await expect(preview.contentFrame().locator('body')).toContainText('Offline preview');
+    });
+  });
+}
+
 test('appearance and language persist after reload', async ({ desktop, page }) => {
   await desktop.open();
-  await page.getByRole('button', { name: 'Settings', exact: true }).first().click();
+  await page.getByTestId('nav-settings').click();
   await page.getByTestId('settings-nav-appearance').click();
   await page.getByTestId('settings-theme-light').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -68,7 +91,7 @@ test('appearance and language persist after reload', async ({ desktop, page }) =
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect.poll(async () => (await desktop.call('settings.get', {})).ui).toMatchObject({ language: 'ru', theme: 'light' });
   await page.reload();
-  await expect(page.getByTestId('composer-input')).toHaveAccessibleName('Сообщение');
+  await expect(page.getByTestId('settings-language-select')).toHaveValue('ru');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
 });
@@ -78,6 +101,6 @@ test('connectors shows the local stdio MCP fixture', async ({ desktop, page }) =
   const fixture = fileURLToPath(new URL('../../packages/sidecar/test/fixtures/mcp-test-server.js', import.meta.url));
   await desktop.call('mcp.add', { name, transport: 'stdio', scope: 'user', command: process.execPath, args: [fixture] });
   await desktop.open();
-  await page.getByRole('button', { name: 'Connectors', exact: true }).first().click();
+  await page.getByTestId('nav-connectors').click();
   await expect(page.getByTestId('connectors-view')).toContainText(name);
 });

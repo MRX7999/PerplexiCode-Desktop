@@ -1,29 +1,42 @@
-import { useEffect, useState } from 'react';
-import type { AppInfo } from '@pcd/protocol';
-import { PROTOCOL_VERSION } from '@pcd/protocol';
-import { rpc } from './lib/rpc';
+import { lazy, useEffect, useSyncExternalStore, type ComponentType } from 'react';
+import { FeatureBoundary, ToastViewport, TooltipProvider } from '@/components/ui';
+import { Shell } from '@/features/shell/Shell';
+import { startStores } from '@/stores';
 
-/** Placeholder shell: proves the UI ↔ sidecar round trip. The UI shell owner replaces this file. */
+const quickModules = import.meta.glob<Record<string, unknown>>('./features/quick-entry/QuickEntry.tsx');
+const quickLoader = quickModules['./features/quick-entry/QuickEntry.tsx'];
+const QuickEntry: ComponentType | null = quickLoader ? lazy(async () => ({ default: (await quickLoader()).QuickEntry as ComponentType })) : null;
+
+function subscribeHash(cb: () => void): () => void {
+  window.addEventListener('hashchange', cb);
+  return () => window.removeEventListener('hashchange', cb);
+}
+
+/** '#/quick' is the separate Quick Entry window (label quick-entry); everything else is the main window. */
+function useIsQuickEntry(): boolean {
+  return useSyncExternalStore(subscribeHash, () => /^#\/quick(\/|$|\?)/.test(window.location.hash));
+}
+
 export function App() {
-  const [info, setInfo] = useState<AppInfo>();
-  const [error, setError] = useState<string>();
-
+  const quick = useIsQuickEntry();
   useEffect(() => {
-    rpc
-      .call('app.hello', { clientVersion: '0.1.0', protocolVersion: PROTOCOL_VERSION })
-      .then(setInfo)
-      .catch((reason: Error) => setError(reason.message));
+    startStores();
   }, []);
 
+  useEffect(() => {
+    document.documentElement.dataset.window = quick ? 'quick-entry' : 'main';
+  }, [quick]);
+
   return (
-    <main className="flex h-full flex-col items-center justify-center gap-3">
-      <h1 className="text-2xl font-semibold">PerplexiCode Desktop</h1>
-      {info && (
-        <p className="text-[var(--pc-text-secondary)]">
-          core {info.coreVersion} ({info.coreCommit.slice(0, 7)}) · {info.platform}/{info.arch} · transport {rpc.transportKind}
-        </p>
+    <TooltipProvider>
+      {quick && QuickEntry ? (
+        <FeatureBoundary name="quick-entry">
+          <QuickEntry />
+        </FeatureBoundary>
+      ) : (
+        <Shell />
       )}
-      {error && <p className="text-[var(--pc-danger)]">{error}</p>}
-    </main>
+      <ToastViewport />
+    </TooltipProvider>
   );
 }

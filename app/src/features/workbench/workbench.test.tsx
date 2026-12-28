@@ -1,11 +1,13 @@
-import type { SessionSnapshot } from '@pcd/protocol';
-import { render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import type { ContextReport, SessionSnapshot } from '@pcd/protocol';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ArtifactsPanel } from '@/features/artifacts';
 import { CoworkPanel } from '@/features/cowork';
+import { rpc } from '@/lib/rpc';
 import { useSessions } from '@/stores/sessions';
 import { useUi } from '@/stores/ui';
 import { parseAnsi, stripAnsi } from './ansi';
+import { ContextTab } from './ContextTab';
 import { useWorkbenchStore, workbenchActions } from './store';
 import { WorkbenchPanel } from './WorkbenchPanel';
 
@@ -129,5 +131,88 @@ describe('Workbench, Artifacts, and Cowork panels', () => {
     workbenchActions.openArtifact({ title: 'Quick Note', kind: 'markdown', content: '# Hi' });
     expect(useWorkbenchStore.getState().adHocArtifacts).toHaveLength(1);
     expect(useUi.getState().rightPanelView[useUi.getState().tab]).toBe('artifacts');
+  });
+
+  it('renders ContextTab usage bar, threshold marker, grouped items, and include/exclude switch', async () => {
+    const sampleReport: ContextReport = {
+      usedChars: 42_000,
+      maxChars: 200_000,
+      usageRatio: 0.21,
+      autoCompactThresholdChars: 160_000,
+      compactedCharsSaved: 12_400,
+      excludedCount: 0,
+      items: [
+        {
+          id: 'sys-1',
+          label: 'System prompt',
+          kind: 'system',
+          chars: 10_000,
+          originalChars: 10_000,
+          status: 'included',
+          reason: 'Core instructions',
+          preview: 'You are a helpful coding assistant.',
+          excluded: false,
+          removable: false,
+        },
+        {
+          id: 'tool-1',
+          label: 'read_file: src/app.ts',
+          kind: 'tool_result',
+          chars: 32_000,
+          originalChars: 32_000,
+          status: 'included',
+          reason: 'Recent tool output',
+          preview: 'export const app = 1;',
+          excluded: false,
+          removable: true,
+        },
+      ],
+    };
+
+    const updatedReport: ContextReport = {
+      ...sampleReport,
+      usedChars: 10_000,
+      usageRatio: 0.05,
+      excludedCount: 1,
+      items: [sampleReport.items[0]!, { ...sampleReport.items[1]!, excluded: true, status: 'excluded' }],
+    };
+
+    const spy = vi.spyOn(rpc, 'call').mockImplementation(async (method) => {
+      if (method === 'context.inspect') return sampleReport as never;
+      if (method === 'context.setExcluded') return updatedReport as never;
+      throw new Error(`Unexpected RPC: ${String(method)}`);
+    });
+
+    try {
+      render(<ContextTab sessionId="sess-1" />);
+      await waitFor(() => expect(screen.getByText('42.0k / 200.0k chars')).toBeInTheDocument());
+      expect(screen.getByTestId('context-threshold-marker')).toBeInTheDocument();
+      expect(screen.getByText('Saved 12.4k via compaction')).toBeInTheDocument();
+      expect(screen.getByText('System prompt')).toBeInTheDocument();
+      expect(screen.getByText('read_file: src/app.ts')).toBeInTheDocument();
+
+      const toggle = screen.getByTestId('context-switch-tool-1');
+      expect(toggle).toHaveAttribute('aria-checked', 'true');
+      fireEvent.click(toggle);
+
+      await waitFor(() => expect(screen.getByText('10.0k / 200.0k chars')).toBeInTheDocument());
+      expect(screen.getByTestId('context-switch-tool-1')).toHaveAttribute('aria-checked', 'false');
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('renders ContextTab empty state when sidecar returns not_found', async () => {
+    const spy = vi.spyOn(rpc, 'call').mockRejectedValue({
+      code: 'not_found',
+      message: 'Start a task before inspecting its context',
+    });
+    try {
+      render(<ContextTab sessionId="sess-1" />);
+      await waitFor(() => expect(screen.getByTestId('context-empty')).toBeInTheDocument());
+      expect(screen.getByText('No active task context')).toBeInTheDocument();
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

@@ -1,6 +1,6 @@
 import DOMPurify from 'dompurify';
 import { Marked, type Tokens, type TokenizerAndRendererExtension } from 'marked';
-import { highlightCode, resolveLanguage } from './highlight';
+import { highlightCode, isOverHighlightBudget, resolveLanguage } from './highlight';
 
 /**
  * Markdown renderer of the conversation (assistant text, reasoning, completion results, artifacts).
@@ -113,7 +113,7 @@ const citationExtension: TokenizerAndRendererExtension = {
     const n = (token as unknown as { n: number }).n;
     const url = safeExternalUrl(ctx.citations[n - 1]);
     if (!url) return escapeHtml(token.raw);
-    return `<a class="pc-cite" href="${escapeHtml(url)}" data-external="1" data-cite="${n}" aria-label="${escapeHtml(`[${n}] ${hostOf(url)}`)}">${n}</a>`;
+    return `<a class="pc-cite" href="${escapeHtml(url)}" data-external="1" rel="noopener noreferrer" data-cite="${n}" aria-label="${escapeHtml(`[${n}] ${hostOf(url)}`)}">${n}</a>`;
   },
 };
 
@@ -154,7 +154,7 @@ const marked = new Marked({
       const label = info.split(/\s+/)[0] || 'text';
       let body = highlightCode(text, info);
       if (body === null) {
-        if (name) ctx.missing.add(name);
+        if (name && !isOverHighlightBudget(text)) ctx.missing.add(name);
         body = escapeHtml(text);
       }
       const index = ctx.codeIndex++;
@@ -171,21 +171,23 @@ const marked = new Marked({
       const inner = this.parser.parseInline(tokens);
       const url = safeExternalUrl(href);
       if (!url) return inner;
-      return `<a href="${escapeHtml(url)}" data-external="1" title="${escapeHtml(title || url)}">${inner}</a>`;
+      return `<a href="${escapeHtml(url)}" data-external="1" rel="noopener noreferrer" title="${escapeHtml(title || url)}">${inner}</a>`;
     },
     image({ href, text }: Tokens.Image) {
       const url = safeExternalUrl(href);
       const label = text || ctx.labels.image;
       if (!url) return escapeHtml(label);
-      return `<a href="${escapeHtml(url)}" data-external="1" class="pc-md-image" title="${escapeHtml(url)}">${escapeHtml(label)}</a>`;
+      return `<a href="${escapeHtml(url)}" data-external="1" rel="noopener noreferrer" class="pc-md-image" title="${escapeHtml(url)}">${escapeHtml(label)}</a>`;
     },
   },
 });
 
 const PURIFY_CONFIG = {
   USE_PROFILES: { html: true, svg: true },
-  FORBID_TAGS: ['style', 'form', 'textarea', 'select', 'iframe', 'object', 'embed', 'img', 'video', 'audio', 'source', 'link', 'meta', 'base'],
+  FORBID_TAGS: ['style', 'form', 'textarea', 'select', 'iframe', 'object', 'embed', 'img', 'video', 'audio', 'source', 'link', 'meta', 'base', 'image', 'feImage', 'use', 'foreignObject', 'script', 'animate', 'set'],
   FORBID_ATTR: ['style', 'srcset', 'action', 'formaction', 'xlink:href'],
+  // DOMPurify's default pattern narrowed to http(s)/mailto; scheme-less values (e.g. type="checkbox") stay valid.
+  ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto):|[^a-z]|[a-z+.-]+(?:[^a-z+.\-:]|$))/i,
   ALLOW_DATA_ATTR: true,
 };
 

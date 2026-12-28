@@ -22,8 +22,8 @@ test('workspace policy: only the registered project is readable and writable', a
     { root, path: '../other/note.txt' },
     { root, path: 'alias/note.txt' },
   ]) {
-    await assert.rejects(c.call('fs.read', target), { code: /^(denied|bad_request|not_trusted)$/ });
-    await assert.rejects(c.call('fs.write', { ...target, content: 'local' }), { code: /^(denied|bad_request|not_trusted)$/ });
+    await assert.rejects(c.call('fs.read', target), { code: 'denied' });
+    await assert.rejects(c.call('fs.write', { ...target, content: 'local' }), { code: 'denied' });
   }
   assert.equal(await readFile(join(sibling, 'note.txt'), 'utf8'), 'unchanged');
 });

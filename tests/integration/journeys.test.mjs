@@ -42,7 +42,11 @@ async function fixture(t, scenario, kind = 'chat') {
   const message = async (predicate, id = sessionId) => (await c.waitForEvent(
     'session.message', (e) => e.sessionId === id && e.root && predicate(e.message),
   )).message;
-  const done = () => message((m) => m.type === 'completion' && !m.partial && !!m.text);
+  const done = async () => {
+    const result = await message((m) => m.type === 'completion' && !m.partial && !!m.text);
+    await c.waitForEvent('session.status', (e) => e.sessionId === sessionId && e.status.state === 'completed');
+    return result;
+  };
   const respond = async (askKind, response, text) => {
     const { status } = await c.waitForEvent('session.status', (e) => e.sessionId === sessionId && e.status.askKind === askKind && !!e.status.askId);
     return c.call('sessions.respond', { sessionId, askId: status.askId, response, text });
@@ -56,6 +60,9 @@ test('chat: real provider streams an answer from a full conversation prompt', as
   assert.deepEqual(await f.send('offline-chat-request'), { accepted: true, queued: false });
   const answer = await f.message((m) => m.type === 'text' && !m.partial && !!m.text);
   assert.equal(answer.text, 'Hello from the offline fixture.');
+  const running = f.c.frames.findIndex((e) => e.event === 'session.status' && e.data.status.state === 'running');
+  assert.ok(running >= 0);
+  await f.c.waitForEvent('session.status', (e) => e.sessionId === f.sessionId && e.status.state === 'idle', { since: running + 1 });
   assert.equal(f.mock.requests.length, 1);
   assert.equal(f.mock.requests[0].stream, true);
   assert.match(f.mock.requests[0].messages[0].content, /offline-chat-request/);

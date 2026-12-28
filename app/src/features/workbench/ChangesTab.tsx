@@ -315,7 +315,7 @@ export function ChangesTab({ sessionId, cwd }: ChangesTabProps) {
               aria-label={t('refresh')}
               className="rounded-chip p-1 text-secondary hover:bg-hover hover:text-primary"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${loadingStatus ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${loadingStatus ? 'animate-spin motion-reduce:animate-none' : ''}`} aria-hidden="true" />
             </button>
           )}
         </div>

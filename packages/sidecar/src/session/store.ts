@@ -11,6 +11,8 @@ export type StoredSummary = Omit<SessionSummary, 'live'>;
 export interface SessionFile {
   version: 1;
   summary: StoredSummary;
+  /** true when the session runs on the remote core (its cwd is a path on the remote machine). */
+  remote?: boolean;
   /** Subagent the root task runs as. */
   agent?: string;
   /** Allow rules the user remembered for this session only. */
@@ -19,6 +21,8 @@ export interface SessionFile {
   subtasks: PersistedTask[];
   /** Parent 'subtask' card message id -> child task id. */
   subtaskLinks: Record<string, string>;
+  /** true once the title was set explicitly or the automatic title was attempted. */
+  titled?: boolean;
 }
 
 const ID_RE = /^[A-Za-z0-9_-]{1,80}$/;
