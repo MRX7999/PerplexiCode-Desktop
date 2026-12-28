@@ -4,12 +4,7 @@ import { PROTOCOL_VERSION } from '@pcd/protocol';
 import { DownloadCloud, ExternalLink, RefreshCw } from 'lucide-react';
 import type { TranslateFn } from '../shared/i18n';
 import { ActionButton, SectionCard, SectionHeader, SettingRow, StatusBadge } from '../shared/ui';
-import {
-  shellCheckForUpdate,
-  shellOpenExternal,
-  shellRestartApp,
-  type UpdateInfo,
-} from '../shared/shellBridge';
+import { shellCheckForUpdate, shellOpenExternal, shellRestartApp, type UpdateInfo } from '../shared/shellBridge';
 
 export interface AboutSectionProps {
   info?: AppInfo;
@@ -22,9 +17,9 @@ const UPSTREAM_REPO = 'https://github.com/MRX7999/PerplexiCode-Kilo';
 export function AboutSection({ info, t, onNotify }: AboutSectionProps) {
   const [checking, setChecking] = useState(false);
   const [installing, setInstalling] = useState(false);
-  const [updateState, setUpdateState] = useState<
-    { kind: 'idle' } | { kind: 'upToDate' } | { kind: 'unsupported' } | { kind: 'available'; update: UpdateInfo }
-  >({ kind: 'idle' });
+  const [updateState, setUpdateState] = useState<{ kind: 'idle' } | { kind: 'upToDate' } | { kind: 'unsupported' } | { kind: 'available'; update: UpdateInfo }>(
+    { kind: 'idle' },
+  );
   const pendingUpdateRef = useRef<UpdateInfo | null>(null);
   const installingRef = useRef(false);
 
@@ -115,18 +110,12 @@ export function AboutSection({ info, t, onNotify }: AboutSectionProps) {
         />
         <SettingRow
           label={t('about.protocolVersion')}
-          control={
-            <code className="font-mono text-xs text-[var(--pc-text-primary)]">
-              v{info?.protocolVersion ?? PROTOCOL_VERSION}
-            </code>
-          }
+          control={<code className="font-mono text-xs text-[var(--pc-text-primary)]">v{info?.protocolVersion ?? PROTOCOL_VERSION}</code>}
         />
         <SettingRow
           label={t('about.runtime')}
           control={
-            <code className="font-mono text-xs text-[var(--pc-text-secondary)]">
-              {info ? `${info.platform}/${info.arch} · Node ${info.nodeVersion}` : '—'}
-            </code>
+            <code className="font-mono text-xs text-[var(--pc-text-secondary)]">{info ? `${info.platform}/${info.arch} · Node ${info.nodeVersion}` : '—'}</code>
           }
         />
       </SectionCard>
@@ -142,21 +131,12 @@ export function AboutSection({ info, t, onNotify }: AboutSectionProps) {
       >
         <div className="py-3.5 text-xs text-[var(--pc-text-secondary)]">
           {updateState.kind === 'idle' && <span>{t('about.checkUpdates')}</span>}
-          {updateState.kind === 'upToDate' && (
-            <span className="text-[var(--pc-success)]">{t('about.upToDate')}</span>
-          )}
+          {updateState.kind === 'upToDate' && <span className="text-[var(--pc-success)]">{t('about.upToDate')}</span>}
           {updateState.kind === 'unsupported' && <span>{t('about.updaterUnavailable')}</span>}
           {updateState.kind === 'available' && (
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="font-medium text-[var(--pc-text-primary)]">
-                {t('about.updateAvailable', { version: updateState.update.version })}
-              </span>
-              <ActionButton
-                variant="primary"
-                size="xs"
-                disabled={installing}
-                onClick={() => void handleInstallUpdate(updateState.update)}
-              >
+              <span className="font-medium text-[var(--pc-text-primary)]">{t('about.updateAvailable', { version: updateState.update.version })}</span>
+              <ActionButton variant="primary" size="xs" disabled={installing} onClick={() => void handleInstallUpdate(updateState.update)}>
                 <DownloadCloud className="h-3.5 w-3.5" />
                 <span>{t('about.installRestart')}</span>
               </ActionButton>

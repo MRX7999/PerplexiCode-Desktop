@@ -1,27 +1,10 @@
 import { useRef, useState } from 'react';
 import type { AppInfo, DeepPartial, DesktopSettings } from '@pcd/protocol';
-import {
-  CheckCircle2,
-  Copy,
-  Download,
-  FolderOpen,
-  Stethoscope,
-  Trash2,
-  Upload,
-  XCircle,
-} from 'lucide-react';
+import { CheckCircle2, Copy, Download, FolderOpen, Stethoscope, Trash2, Upload, XCircle } from 'lucide-react';
 import { rpc, RpcCallError } from '../../../lib/rpc';
 import type { LogEntry } from '../types';
 import type { TranslateFn } from '../shared/i18n';
-import {
-  ActionButton,
-  ConfirmDialog,
-  SectionCard,
-  SectionHeader,
-  SelectInput,
-  SettingRow,
-  StatusBadge,
-} from '../shared/ui';
+import { ActionButton, ConfirmDialog, SectionCard, SectionHeader, SelectInput, SettingRow, StatusBadge } from '../shared/ui';
 import { shellRevealInFolder, shellSaveFile } from '../shared/shellBridge';
 
 export interface AdvancedSectionProps {
@@ -41,15 +24,7 @@ interface DoctorCheck {
   detail: string;
 }
 
-export function AdvancedSection({
-  settings,
-  info,
-  logs,
-  onClearLogs,
-  t,
-  onPatch,
-  onNotify,
-}: AdvancedSectionProps) {
+export function AdvancedSection({ settings, info, logs, onClearLogs, t, onPatch, onNotify }: AdvancedSectionProps) {
   const [checks, setChecks] = useState<DoctorCheck[] | null>(null);
   const [runningDoctor, setRunningDoctor] = useState(false);
   const [logLevel, setLogLevel] = useState<'all' | LogEntry['level']>('all');
@@ -87,9 +62,7 @@ export function AdvancedSection({
   const visibleLogs = logLevel === 'all' ? logs : logs.filter((l) => l.level === logLevel);
 
   const handleCopyLogs = async () => {
-    const text = visibleLogs
-      .map((l) => `[${new Date(l.ts).toISOString()}] [${l.level.toUpperCase()}] ${l.line}`)
-      .join('\n');
+    const text = visibleLogs.map((l) => `[${new Date(l.ts).toISOString()}] [${l.level.toUpperCase()}] ${l.line}`).join('\n');
     try {
       await navigator.clipboard.writeText(text);
       onNotify('success', t('advanced.copiedLogs'));
@@ -187,9 +160,7 @@ export function AdvancedSection({
                   <div className="mt-0.5 text-[var(--pc-text-secondary)]">{c.detail}</div>
                 </div>
               </div>
-              <StatusBadge tone={c.ok ? 'success' : 'danger'}>
-                {c.ok ? t('advanced.statusOk') : t('advanced.statusFail')}
-              </StatusBadge>
+              <StatusBadge tone={c.ok ? 'success' : 'danger'}>{c.ok ? t('advanced.statusOk') : t('advanced.statusFail')}</StatusBadge>
             </div>
           ))
         )}
@@ -230,9 +201,7 @@ export function AdvancedSection({
             <div className="max-h-60 overflow-y-auto rounded-[var(--pc-radius-control)] bg-[var(--pc-matte-code)] p-3 font-mono text-[11px] leading-relaxed">
               {visibleLogs.map((entry) => (
                 <div key={entry.id} className="flex gap-2">
-                  <span className="shrink-0 text-[var(--pc-text-muted)]">
-                    {new Date(entry.ts).toLocaleTimeString()}
-                  </span>
+                  <span className="shrink-0 text-[var(--pc-text-muted)]">{new Date(entry.ts).toLocaleTimeString()}</span>
                   <span
                     className={`w-11 shrink-0 uppercase ${
                       entry.level === 'error'

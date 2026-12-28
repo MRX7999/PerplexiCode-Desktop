@@ -12,7 +12,8 @@ import { create } from 'zustand';
  */
 
 export type Tab = SessionKind;
-export type Page = { name: 'workspace' } | { name: 'settings'; section?: string } | { name: 'connectors' } | { name: 'library'; section?: string } | { name: 'onboarding' };
+export type Page =
+  { name: 'workspace' } | { name: 'settings'; section?: string } | { name: 'connectors' } | { name: 'library'; section?: string } | { name: 'onboarding' };
 export type RightPanelView = 'workbench' | 'artifacts' | 'cowork';
 
 interface Persisted {
@@ -178,7 +179,16 @@ export function rightPanelFor(tab: Tab, chosen: RightPanelView | undefined): Rig
 
 if (typeof window !== 'undefined') {
   useUi.subscribe((state, previous) => {
-    const keys: (keyof Persisted)[] = ['tab', 'activeSession', 'sidebarCollapsed', 'sidebarWidth', 'rightPanelOpen', 'rightPanelWidth', 'rightPanelView', 'folder'];
+    const keys: (keyof Persisted)[] = [
+      'tab',
+      'activeSession',
+      'sidebarCollapsed',
+      'sidebarWidth',
+      'rightPanelOpen',
+      'rightPanelWidth',
+      'rightPanelView',
+      'folder',
+    ];
     if (keys.every((key) => state[key] === previous[key])) return;
     const persisted = Object.fromEntries(keys.map((key) => [key, state[key]]));
     try {

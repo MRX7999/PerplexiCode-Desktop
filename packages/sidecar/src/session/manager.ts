@@ -113,13 +113,16 @@ class LiveSession {
     }
     entry.pending = send;
     if (!entry.timer) {
-      entry.timer = setTimeout(() => {
-        entry.timer = undefined;
-        entry.last = Date.now();
-        const pending = entry.pending;
-        entry.pending = undefined;
-        pending?.();
-      }, Math.max(0, PARTIAL_INTERVAL_MS - (now - entry.last)));
+      entry.timer = setTimeout(
+        () => {
+          entry.timer = undefined;
+          entry.last = Date.now();
+          const pending = entry.pending;
+          entry.pending = undefined;
+          pending?.();
+        },
+        Math.max(0, PARTIAL_INTERVAL_MS - (now - entry.last)),
+      );
     }
   }
 
@@ -229,7 +232,7 @@ export class SessionManager implements SessionsAccess {
     private readonly ctx: ServiceContext,
     private readonly projects: ProjectStore,
     private readonly models: ModelsService,
-    private readonly provider: DesktopProvider
+    private readonly provider: DesktopProvider,
   ) {
     this.store = new SessionStore(ctx.desktopDir);
     ctx.rpc.onShell('shell.windowFocus', (data) => {
@@ -300,10 +303,13 @@ export class SessionManager implements SessionsAccess {
     return this.store
       .summaries()
       .map((stored) => this.live.get(stored.id)?.file.summary || stored)
-      .filter((summary) => (!filter.kind || summary.kind === filter.kind)
-        && (!filter.projectId || summary.projectId === filter.projectId)
-        && (filter.includeArchived || !summary.archived)
-        && (!query || summary.title.toLowerCase().includes(query) || (summary.preview || '').toLowerCase().includes(query)))
+      .filter(
+        (summary) =>
+          (!filter.kind || summary.kind === filter.kind) &&
+          (!filter.projectId || summary.projectId === filter.projectId) &&
+          (filter.includeArchived || !summary.archived) &&
+          (!query || summary.title.toLowerCase().includes(query) || (summary.preview || '').toLowerCase().includes(query)),
+      )
       .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt)
       .map((summary) => this.toSummary(summary));
   }
@@ -354,7 +360,16 @@ export class SessionManager implements SessionsAccess {
       requestCount: 0,
       branch: params.kind === 'chat' || useRemote ? undefined : await gitBranch(cwd),
     };
-    const session = new LiveSession({ version: 1, summary, remote: useRemote || undefined, agent: params.agent, extraAllow: [], subtasks: [], subtaskLinks: {}, titled: Boolean(params.title?.trim()) || undefined });
+    const session = new LiveSession({
+      version: 1,
+      summary,
+      remote: useRemote || undefined,
+      agent: params.agent,
+      extraAllow: [],
+      subtasks: [],
+      subtaskLinks: {},
+      titled: Boolean(params.title?.trim()) || undefined,
+    });
     this.live.set(id, session);
     this.remoteIds.set(id, useRemote);
     this.store.write(session.file);
@@ -720,7 +735,10 @@ export class SessionManager implements SessionsAccess {
       this.track(session, root.submitUserMessage(composed.text, composed.images));
     } else {
       if (!root?.hasStarted) session.pendingImages = composed.images;
-      this.track(session, core.run(composed.text).then(() => undefined));
+      this.track(
+        session,
+        core.run(composed.text).then(() => undefined),
+      );
     }
     return { accepted: true, queued: false };
   }
@@ -883,18 +901,33 @@ export class SessionManager implements SessionsAccess {
     const session = this.load(sessionId);
     if (session.root) this.persist(session);
     const file = session.file;
-    const base = file.summary.title.replace(/[^\p{L}\p{N} _-]+/gu, '').trim().replace(/\s+/g, '-').slice(0, 60) || 'session';
+    const base =
+      file.summary.title
+        .replace(/[^\p{L}\p{N} _-]+/gu, '')
+        .trim()
+        .replace(/\s+/g, '-')
+        .slice(0, 60) || 'session';
     if (format === 'json') {
       return { filename: `${base}.json`, content: JSON.stringify(file, null, 2) };
     }
-    const lines: string[] = [`# ${file.summary.title}`, '', `- Kind: ${file.summary.kind}`, `- Folder: ${file.summary.cwd}`, `- Mode: ${file.summary.mode}`, `- Created: ${new Date(file.summary.createdAt).toISOString()}`, ''];
+    const lines: string[] = [
+      `# ${file.summary.title}`,
+      '',
+      `- Kind: ${file.summary.kind}`,
+      `- Folder: ${file.summary.cwd}`,
+      `- Mode: ${file.summary.mode}`,
+      `- Created: ${new Date(file.summary.createdAt).toISOString()}`,
+      '',
+    ];
     for (const message of file.root?.uiMessages || []) {
       if (message.type === 'user') lines.push('## You', '', message.text || '', '');
       else if (message.type === 'text' && message.text) lines.push('## Assistant', '', message.text, '');
       else if (message.type === 'completion') lines.push('## Result', '', message.text || '', '');
       else if (message.type === 'followup') lines.push('## Question', '', message.text || '', '');
-      else if (message.type === 'tool' && message.tool) lines.push(`> Tool: ${message.tool.title || message.tool.name}${message.status ? ` (${message.status})` : ''}`, '');
-      else if (message.type === 'command' && message.command) lines.push('```sh', `$ ${message.command.command}`, (message.command.output || '').slice(0, 4000), '```', '');
+      else if (message.type === 'tool' && message.tool)
+        lines.push(`> Tool: ${message.tool.title || message.tool.name}${message.status ? ` (${message.status})` : ''}`, '');
+      else if (message.type === 'command' && message.command)
+        lines.push('```sh', `$ ${message.command.command}`, (message.command.output || '').slice(0, 4000), '```', '');
       else if (message.type === 'error' && message.text) lines.push(`> Error: ${message.text}`, '');
     }
     return { filename: `${base}.md`, content: lines.join('\n') };
@@ -992,7 +1025,12 @@ export class SessionManager implements SessionsAccess {
       answer ? `Assistant: ${answer}` : '',
     ].join('\n');
     const raw = await this.completeText(prompt, session.file.summary.selection);
-    const title = raw.split('\n')[0].replace(/^["'«“]+|["'»”.]+$/g, '').trim().slice(0, 80) || firstUser.slice(0, 60);
+    const title =
+      raw
+        .split('\n')[0]
+        .replace(/^["'«“]+|["'»”.]+$/g, '')
+        .trim()
+        .slice(0, 80) || firstUser.slice(0, 60);
     await this.configure({ sessionId, title });
     return { title };
   }

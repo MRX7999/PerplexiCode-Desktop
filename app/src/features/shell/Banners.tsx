@@ -1,6 +1,6 @@
 import type { Update } from '@tauri-apps/plugin-updater';
 import { Download, KeyRound, PlugZap, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, IconButton, Notice } from '@/components/ui';
 import { common } from '@/i18n/common';
 import { checkForUpdate, isTauri, restartApp } from '@/lib/shell';
@@ -25,7 +25,9 @@ export function OfflineScreen() {
             <h1 className="text-[16px] font-semibold text-primary">{t('offlineTitle')}</h1>
             <p className="mt-1.5 text-[13px] leading-relaxed text-secondary">{t('offlineBody')}</p>
             {!isTauri() && <p className="mt-2 text-[12.5px] leading-relaxed text-muted">{t('offlineBrowser')}</p>}
-            {details && error && <pre className="mt-3 max-h-40 overflow-auto whitespace-pre-wrap rounded-chip bg-code p-2.5 font-mono text-[12px] text-secondary">{error}</pre>}
+            {details && error && (
+              <pre className="mt-3 max-h-40 overflow-auto whitespace-pre-wrap rounded-chip bg-code p-2.5 font-mono text-[12px] text-secondary">{error}</pre>
+            )}
             <div className="mt-4 flex items-center gap-2">
               <Button variant="primary" onClick={() => void bootstrap()} data-testid="offline-retry">
                 {t('reconnect')}
@@ -74,14 +76,26 @@ export function UpdateBanner() {
   const [update, setUpdate] = useState<Update | null>(null);
   const [dismissed, setDismissed] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
+  // Update objects hold a native resource: close every one we stop using
+  // (replaced, dismissed, unmounted) unless it is being installed.
+  const current = useRef<Update | null>(null);
+  const installing = useRef(false);
+  const dismissedRef = useRef(false);
 
   useEffect(() => {
     if (!isTauri()) return;
     let cancelled = false;
+    const release = (update: Update | null) => {
+      if (update) void update.close().catch(() => undefined);
+    };
     const run = () =>
       checkForUpdate()
         .then((found) => {
-          if (!cancelled && found) setUpdate(found);
+          if (!found) return;
+          if (cancelled || dismissedRef.current || installing.current || found.version === current.current?.version) return release(found);
+          release(current.current);
+          current.current = found;
+          setUpdate(found);
         })
         .catch(() => undefined);
     const first = window.setTimeout(run, 8000);
@@ -90,12 +104,23 @@ export function UpdateBanner() {
       cancelled = true;
       window.clearTimeout(first);
       window.clearInterval(interval);
+      if (!installing.current) release(current.current);
+      current.current = null;
     };
   }, []);
+
+  const dismiss = () => {
+    setDismissed(true);
+    dismissedRef.current = true;
+    const update = current.current;
+    current.current = null;
+    if (update) void update.close().catch(() => undefined);
+  };
 
   if (!update || dismissed) return null;
 
   const install = async () => {
+    installing.current = true;
     setProgress(0);
     let total = 0;
     let done = 0;
@@ -109,6 +134,7 @@ export function UpdateBanner() {
       });
       await restartApp();
     } catch (error) {
+      installing.current = false;
       setProgress(null);
       toast.error(error, t('updateFailed'));
     }
@@ -122,7 +148,7 @@ export function UpdateBanner() {
         <Button size="sm" variant="secondary" loading={progress !== null} onClick={() => void install()}>
           {progress === null ? t('updateInstall') : progress > 0 ? t('updateDownloading', { percent: progress }) : t('updateInstalling')}
         </Button>
-        {progress === null && <IconButton label={tc('dismiss')} icon={<X size={14} />} size="xs" onClick={() => setDismissed(true)} />}
+        {progress === null && <IconButton label={tc('dismiss')} icon={<X size={14} />} size="xs" onClick={dismiss} />}
       </div>
     </div>
   );

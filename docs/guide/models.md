@@ -14,17 +14,17 @@ Every session carries a `ModelSelection` (`baseModelId`, `thinking`, `webSearch`
 
 Choose how Perplexity executes a request (`ComputeMode` in `packages/protocol/src/wire.ts`):
 
-| Compute Mode | Description |
-| --- | --- |
-| `search` | Standard Perplexity model request with optional web search. |
-| `computer` | Perplexity Computer harness (default tier). |
-| `light` | Computer harness — light compute budget. |
-| `standard` | Computer harness — standard compute budget. |
-| `high` | Computer harness — high compute budget. |
-| `ultra` | Computer harness — maximum compute budget (plan-dependent). |
-| `research` | Deep Research mode for multi-source synthesis. |
-| `agentic_research` | Agentic Research mode. |
-| `labs` | Perplexity Labs mode. |
+| Compute Mode       | Description                                                 |
+| ------------------ | ----------------------------------------------------------- |
+| `search`           | Standard Perplexity model request with optional web search. |
+| `computer`         | Perplexity Computer harness (default tier).                 |
+| `light`            | Computer harness — light compute budget.                    |
+| `standard`         | Computer harness — standard compute budget.                 |
+| `high`             | Computer harness — high compute budget.                     |
+| `ultra`            | Computer harness — maximum compute budget (plan-dependent). |
+| `research`         | Deep Research mode for multi-source synthesis.              |
+| `agentic_research` | Agentic Research mode.                                      |
+| `labs`             | Perplexity Labs mode.                                       |
 
 If your active account's plan does not include a chosen compute mode, the core falls back cleanly and reports the reason in the request's `routeLine`.
 

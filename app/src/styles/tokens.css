@@ -20,11 +20,13 @@
   /* Layer 0 */
   --pc-canvas: #090a0f;
   --pc-canvas-elevated: #0d1017;
-  --pc-canvas-glow: radial-gradient(1200px 520px at 50% -10%, rgba(99, 114, 229, 0.16), transparent 62%),
+  --pc-canvas-glow:
+    radial-gradient(1200px 520px at 50% -10%, rgba(99, 114, 229, 0.16), transparent 62%),
     radial-gradient(900px 420px at 85% 110%, rgba(56, 189, 248, 0.07), transparent 60%);
 
   /* Layer 1 */
-  --pc-glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.028) 42%, rgba(255, 255, 255, 0.018) 74%, rgba(255, 255, 255, 0.055) 100%),
+  --pc-glass-bg:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.028) 42%, rgba(255, 255, 255, 0.018) 74%, rgba(255, 255, 255, 0.055) 100%),
     rgba(22, 25, 36, 0.56);
   --pc-glass-bg-strong: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%), rgba(19, 22, 32, 0.86);
   --pc-glass-solid: #151824;
@@ -33,7 +35,8 @@
   --pc-glass-pill-active: rgba(255, 255, 255, 0.14);
   --pc-glass-border: rgba(255, 255, 255, 0.15);
   --pc-glass-border-subtle: rgba(255, 255, 255, 0.085);
-  --pc-glass-specular: inset 0 1px 0 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 0 rgba(255, 255, 255, 0.09), inset 1px 0 0 0 rgba(255, 255, 255, 0.11),
+  --pc-glass-specular:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 0 rgba(255, 255, 255, 0.09), inset 1px 0 0 0 rgba(255, 255, 255, 0.11),
     inset -1px 0 0 0 rgba(255, 255, 255, 0.11);
   --pc-glass-blur: blur(32px) saturate(190%);
   --pc-glass-shadow: 0 22px 54px rgba(0, 0, 0, 0.62), 0 4px 16px rgba(0, 0, 0, 0.38);
@@ -94,7 +97,8 @@
 
   --pc-canvas: #f4f5f8;
   --pc-canvas-elevated: #ffffff;
-  --pc-canvas-glow: radial-gradient(1200px 520px at 50% -10%, rgba(129, 140, 248, 0.14), transparent 62%),
+  --pc-canvas-glow:
+    radial-gradient(1200px 520px at 50% -10%, rgba(129, 140, 248, 0.14), transparent 62%),
     radial-gradient(900px 420px at 85% 110%, rgba(52, 211, 153, 0.08), transparent 60%);
 
   --pc-glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.66) 100%), rgba(246, 247, 251, 0.72);

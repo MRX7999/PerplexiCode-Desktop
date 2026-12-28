@@ -8,10 +8,12 @@ const parse = async (file) => JSON.parse(await readFile(new URL(file, shell), 'u
 test('production shell CSP keeps script execution local and connections on IPC', async () => {
   const config = await parse('tauri.conf.json');
   const csp = config.app.security.csp;
-  const rules = new Map(csp.split(';').map((rule) => {
-    const [name, ...values] = rule.trim().split(/\s+/);
-    return [name, values];
-  }));
+  const rules = new Map(
+    csp.split(';').map((rule) => {
+      const [name, ...values] = rule.trim().split(/\s+/);
+      return [name, values];
+    }),
+  );
   assert.deepEqual(rules.get('default-src'), ["'none'"]);
   assert.deepEqual(rules.get('script-src'), ["'self'"]);
   assert.deepEqual(rules.get('base-uri'), ["'none'"]);

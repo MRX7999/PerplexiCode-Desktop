@@ -75,7 +75,10 @@ export class AccountsBackend implements AccountsAccess {
   private transportInstance?: PerplexityTransport;
   private rotationKey = '';
 
-  constructor(private readonly ctx: ServiceContext, private readonly registry: SecretRegistry) {
+  constructor(
+    private readonly ctx: ServiceContext,
+    private readonly registry: SecretRegistry,
+  ) {
     this.rotation = this.buildRotation();
     setRuntimeModelCatalog(this.modelFetcher.getFallbackModels());
     ctx.settings.onDidChange(() => {

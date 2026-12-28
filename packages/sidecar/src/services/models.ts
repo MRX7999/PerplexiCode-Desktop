@@ -39,14 +39,28 @@ function planAvailable(accounts: AccountSession[], required: AccountPlan): boole
 }
 
 export class ModelsService {
-  constructor(private readonly ctx: ServiceContext, private readonly accounts: AccountsBackend) {}
+  constructor(
+    private readonly ctx: ServiceContext,
+    private readonly accounts: AccountsBackend,
+  ) {}
 
   async catalog(): Promise<{ models: ModelInfo[]; computeModes: ComputeModeOption[]; modes: ModeInfo[]; defaultModelId: string }> {
     const settings = this.ctx.settings.get();
     if (settings.provider === 'openai') {
       const model = settings.openai.model;
       return {
-        models: [{ id: model, label: model, category: 'OpenAI-compatible', description: settings.openai.baseUrl, requiredPlan: 'free', supportsThinking: false, provider: 'openai', available: true }],
+        models: [
+          {
+            id: model,
+            label: model,
+            category: 'OpenAI-compatible',
+            description: settings.openai.baseUrl,
+            requiredPlan: 'free',
+            supportsThinking: false,
+            provider: 'openai',
+            available: true,
+          },
+        ],
         computeModes: [],
         modes: listModes(),
         defaultModelId: model,
@@ -67,9 +81,7 @@ export class ModelsService {
         supportsThinking: model.supportsThinking,
         provider: model.provider,
         isNew: model.isNew,
-        available:
-          planAvailable(accounts, model.requiredPlan) &&
-          accounts.some((account) => !account.capabilities?.blockedModelIds?.includes(model.id)),
+        available: planAvailable(accounts, model.requiredPlan) && accounts.some((account) => !account.capabilities?.blockedModelIds?.includes(model.id)),
       }));
     const computeModes: ComputeModeOption[] = COMPUTE_MODES.map((mode) => ({
       id: mode.id,
@@ -100,7 +112,13 @@ export function routingPresets(): RoutingPreset[] {
 }
 
 export function routingRoles(): RoutingRoleInfo[] {
-  return MODEL_ACTION_ROLES.map((role) => ({ role: role.id, label: role.label, shortLabel: role.shortLabel, description: role.description, category: role.category }));
+  return MODEL_ACTION_ROLES.map((role) => ({
+    role: role.id,
+    label: role.label,
+    shortLabel: role.shortLabel,
+    description: role.description,
+    category: role.category,
+  }));
 }
 
 export function registerModels(ctx: ServiceContext, models: ModelsService, accounts: AccountsBackend, store: SettingsStore): void {

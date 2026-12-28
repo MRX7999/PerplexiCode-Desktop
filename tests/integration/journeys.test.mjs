@@ -27,10 +27,13 @@ async function fixture(t, scenario, kind = 'chat', autoTitle = false) {
   await writeFile(file, 'before\n');
   const c = await connect();
   const patch = {
-    provider: 'openai', openai: { baseUrl: mock.url, model: 'fixture' },
+    provider: 'openai',
+    openai: { baseUrl: mock.url, model: 'fixture' },
     ui: { autoTitle },
     agent: {
-      maxRequests: 8, autoSkills: false, fullAuto: false,
+      maxRequests: 8,
+      autoSkills: false,
+      fullAuto: false,
       autoApprove: { enabled: true, read: true, write: false, execute: false, retry: false, todo: true, subtasks: false },
     },
   };
@@ -40,9 +43,8 @@ async function fixture(t, scenario, kind = 'chat', autoTitle = false) {
   const create = async () => (await c.call('sessions.create', { kind, cwd: kind === 'chat' ? undefined : cwd })).summary.id;
   const sessionId = await create();
   const send = (text = 'Please process the fixture.', id = sessionId) => c.call('sessions.send', { sessionId: id, text });
-  const message = async (predicate, id = sessionId) => (await c.waitForEvent(
-    'session.message', (e) => e.sessionId === id && e.root && predicate(e.message),
-  )).message;
+  const message = async (predicate, id = sessionId) =>
+    (await c.waitForEvent('session.message', (e) => e.sessionId === id && e.root && predicate(e.message))).message;
   const done = async () => {
     const result = await message((m) => m.type === 'completion' && !m.partial && !!m.text);
     await c.waitForEvent('session.status', (e) => e.sessionId === sessionId && e.status.state === 'completed');
@@ -126,7 +128,10 @@ test('follow-up: suggested replies and selected answer reach the next prompt', a
   const f = await fixture(t, 'ask_followup_question', 'code');
   await f.send();
   const question = await f.message((m) => m.type === 'followup' && !m.partial && m.suggestions?.length);
-  assert.deepEqual(question.suggestions.map((s) => s.text), ['Blue', 'Green']);
+  assert.deepEqual(
+    question.suggestions.map((s) => s.text),
+    ['Blue', 'Green'],
+  );
   await f.respond('followup', 'message', 'Choose turquoise');
   await f.done();
   assert.match(f.mock.requests[1].messages[0].content, /Choose turquoise/);
@@ -165,13 +170,15 @@ test('parallel chats: streamed messages are scoped to their own session', async 
     const tag = body.messages[0].content.match(/parallel-\d+/)?.[0];
     return { text: `Received ${tag}.`, delayMs: 25, chunkSize: 5 };
   });
-  const ids = [f.sessionId, ...await Promise.all([f.create(), f.create()])];
+  const ids = [f.sessionId, ...(await Promise.all([f.create(), f.create()]))];
   assert.equal(new Set(ids).size, 3);
-  await Promise.all(ids.map(async (id, i) => {
-    await f.send(`parallel-${i}`, id);
-    const m = await f.message((msg) => msg.type === 'text' && !msg.partial && !!msg.text, id);
-    assert.equal(m.text, `Received parallel-${i}.`);
-  }));
+  await Promise.all(
+    ids.map(async (id, i) => {
+      await f.send(`parallel-${i}`, id);
+      const m = await f.message((msg) => msg.type === 'text' && !msg.partial && !!msg.text, id);
+      assert.equal(m.text, `Received parallel-${i}.`);
+    }),
+  );
   assert.equal(f.mock.requests.length, ids.length);
 });
 
@@ -189,7 +196,10 @@ test('Cowork: todo list appears in events and snapshot', async (t) => {
   const f = await fixture(t, 'update_todo_list', 'cowork');
   await f.send();
   const event = await f.c.waitForEvent('session.todos', (e) => e.sessionId === f.sessionId && e.todos.length === 3);
-  assert.deepEqual(event.todos.map((todo) => todo.status), ['completed', 'in_progress', 'pending']);
+  assert.deepEqual(
+    event.todos.map((todo) => todo.status),
+    ['completed', 'in_progress', 'pending'],
+  );
   assert.deepEqual((await f.open()).todos, event.todos);
 });
 

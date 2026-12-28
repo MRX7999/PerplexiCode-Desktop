@@ -127,10 +127,7 @@ const mathExtension: TokenizerAndRendererExtension = {
   },
   tokenizer(src) {
     const match =
-      /^\$\$([\s\S]+?)\$\$/.exec(src) ||
-      /^\\\[([\s\S]+?)\\\]/.exec(src) ||
-      /^\\\(([\s\S]+?)\\\)/.exec(src) ||
-      /^\$(?=\S)([^$\n]*?\S)\$(?!\d)/.exec(src);
+      /^\$\$([\s\S]+?)\$\$/.exec(src) || /^\\\[([\s\S]+?)\\\]/.exec(src) || /^\\\(([\s\S]+?)\\\)/.exec(src) || /^\$(?=\S)([^$\n]*?\S)\$(?!\d)/.exec(src);
     if (!match) return undefined;
     return { type: 'math', raw: match[0], display: match[0].startsWith('$$') || match[0].startsWith('\\[') };
   },
@@ -184,7 +181,29 @@ const marked = new Marked({
 
 const PURIFY_CONFIG = {
   USE_PROFILES: { html: true, svg: true },
-  FORBID_TAGS: ['style', 'form', 'textarea', 'select', 'iframe', 'object', 'embed', 'img', 'video', 'audio', 'source', 'link', 'meta', 'base', 'image', 'feImage', 'use', 'foreignObject', 'script', 'animate', 'set'],
+  FORBID_TAGS: [
+    'style',
+    'form',
+    'textarea',
+    'select',
+    'iframe',
+    'object',
+    'embed',
+    'img',
+    'video',
+    'audio',
+    'source',
+    'link',
+    'meta',
+    'base',
+    'image',
+    'feImage',
+    'use',
+    'foreignObject',
+    'script',
+    'animate',
+    'set',
+  ],
   FORBID_ATTR: ['style', 'srcset', 'action', 'formaction', 'xlink:href'],
   // DOMPurify's default pattern narrowed to http(s)/mailto; scheme-less values (e.g. type="checkbox") stay valid.
   ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto):|[^a-z]|[a-z+.-]+(?:[^a-z+.\-:]|$))/i,

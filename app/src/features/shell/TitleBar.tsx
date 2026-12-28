@@ -12,7 +12,14 @@ function ConnectionPill() {
   const connection = useApp((s) => s.connection);
   const info = useApp((s) => s.info);
   const tone = connection === 'ready' ? 'success' : connection === 'offline' ? 'danger' : 'warning';
-  const label = connection === 'ready' ? t('statusReady') : connection === 'offline' ? t('statusOffline') : connection === 'reconnecting' ? t('statusReconnecting') : t('statusConnecting');
+  const label =
+    connection === 'ready'
+      ? t('statusReady')
+      : connection === 'offline'
+        ? t('statusOffline')
+        : connection === 'reconnecting'
+          ? t('statusReconnecting')
+          : t('statusConnecting');
   const detail = info ? `${label} · v${info.appVersion}` : label;
   return (
     <Tooltip content={detail} side="bottom">
@@ -53,8 +60,23 @@ export function TitleBar({ rightPanelAvailable }: { rightPanelAvailable: boolean
       style={{ paddingLeft: inset + 8 }}
     >
       <div className="pc-no-drag flex items-center gap-0.5">
-        <IconButton label={t('toggleSidebar')} shortcut="mod+b" icon={<PanelLeft size={16} />} onClick={toggleSidebar} active={!sidebarCollapsed} tooltipSide="bottom" data-testid="toggle-sidebar" />
-        <IconButton label={newLabel} shortcut="mod+n" icon={<SquarePen size={16} />} onClick={() => newSession()} tooltipSide="bottom" data-testid="new-session" />
+        <IconButton
+          label={t('toggleSidebar')}
+          shortcut="mod+b"
+          icon={<PanelLeft size={16} />}
+          onClick={toggleSidebar}
+          active={!sidebarCollapsed}
+          tooltipSide="bottom"
+          data-testid="toggle-sidebar"
+        />
+        <IconButton
+          label={newLabel}
+          shortcut="mod+n"
+          icon={<SquarePen size={16} />}
+          onClick={() => newSession()}
+          tooltipSide="bottom"
+          data-testid="new-session"
+        />
       </div>
 
       <div data-tauri-drag-region className="flex flex-1 items-center justify-center">
@@ -72,9 +94,24 @@ export function TitleBar({ rightPanelAvailable }: { rightPanelAvailable: boolean
 
       <div className="pc-no-drag flex items-center gap-0.5">
         <ConnectionPill />
-        <IconButton label={t('commandPalette')} shortcut="mod+k" icon={<Search size={15} />} onClick={() => setPaletteOpen(true)} tooltipSide="bottom" data-testid="open-palette" />
+        <IconButton
+          label={t('commandPalette')}
+          shortcut="mod+k"
+          icon={<Search size={15} />}
+          onClick={() => setPaletteOpen(true)}
+          tooltipSide="bottom"
+          data-testid="open-palette"
+        />
         {rightPanelAvailable && (
-          <IconButton label={t('toggleRightPanel')} shortcut="mod+\" icon={<PanelRight size={16} />} onClick={() => toggleRightPanel()} active={rightPanelOpen} tooltipSide="bottom" data-testid="toggle-right-panel" />
+          <IconButton
+            label={t('toggleRightPanel')}
+            shortcut="mod+\"
+            icon={<PanelRight size={16} />}
+            onClick={() => toggleRightPanel()}
+            active={rightPanelOpen}
+            tooltipSide="bottom"
+            data-testid="toggle-right-panel"
+          />
         )}
       </div>
     </header>

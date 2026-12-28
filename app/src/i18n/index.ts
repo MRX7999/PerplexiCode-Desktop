@@ -146,11 +146,14 @@ const namespaces = new Map<string, StringTable<string>>();
 /** Registers the strings of a feature. `ru` must have exactly the keys of `en`. */
 export function defineStrings<const E extends Record<string, string>>(
   namespace: string,
-  tables: { en: E; ru: { [K in keyof E]: string } }
+  tables: { en: E; ru: { [K in keyof E]: string } },
 ): StringTable<Extract<keyof E, string>> {
   type K = Extract<keyof E, string>;
   const all = tables as unknown as Record<Language, Record<K, string>>;
-  const translate = (language: Language): Translator<K> => (key, vars) => format(all[language][key] ?? all.en[key] ?? key, vars, language);
+  const translate =
+    (language: Language): Translator<K> =>
+    (key, vars) =>
+      format(all[language][key] ?? all.en[key] ?? key, vars, language);
   const cache = new Map<Language, Translator<K>>();
   const forLanguage = (language: Language): Translator<K> => {
     let fn = cache.get(language);

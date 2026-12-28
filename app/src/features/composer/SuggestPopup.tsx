@@ -13,14 +13,33 @@ export interface Suggestion {
  * Suggestion list above the textarea (slash commands, @mentions). The textarea keeps the focus and
  * drives the active item (aria-activedescendant), as in a combobox.
  */
-export function SuggestPopup({ id, items, active, onPick, onHover, label, empty }: { id: string; items: Suggestion[]; active: number; onPick(index: number): void; onHover(index: number): void; label: string; empty?: string }) {
+export function SuggestPopup({
+  id,
+  items,
+  active,
+  onPick,
+  onHover,
+  label,
+  empty,
+}: {
+  id: string;
+  items: Suggestion[];
+  active: number;
+  onPick(index: number): void;
+  onHover(index: number): void;
+  label: string;
+  empty?: string;
+}) {
   const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     listRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`)?.scrollIntoView({ block: 'nearest' });
   }, [active]);
   let lastGroup: string | undefined;
   return (
-    <div className="pc-glass-strong absolute inset-x-0 bottom-full z-30 mb-2 overflow-hidden rounded-card p-1.5 shadow-[var(--pc-glass-shadow)]" data-testid="composer-popup">
+    <div
+      className="pc-glass-strong absolute inset-x-0 bottom-full z-30 mb-2 overflow-hidden rounded-card p-1.5 shadow-[var(--pc-glass-shadow)]"
+      data-testid="composer-popup"
+    >
       <div ref={listRef} id={id} role="listbox" aria-label={label} className="max-h-[300px] overflow-y-auto">
         {items.length === 0 && empty && <div className="px-2.5 py-2 text-[12.5px] text-muted">{empty}</div>}
         {items.map((item, index) => {

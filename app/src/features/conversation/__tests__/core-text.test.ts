@@ -31,6 +31,8 @@ describe('core text localization', () => {
     expect(routeText(asRequested, false)).toBeUndefined();
     expect(routeText('Pro (GPT) → Pro (claude), model chosen by server', true)).toBeUndefined();
     expect(routeText('Pro (GPT) → Pro (claude), model chosen by server', false)).toBe('Requested Pro (GPT) → served Pro (claude): the server chose the model');
-    expect(routeText('Pro (GPT) → Standard (not reported), quota exhausted', false)).toBe('Requested Pro (GPT) → served Standard (model not reported): quota exhausted');
+    expect(routeText('Pro (GPT) → Standard (not reported), quota exhausted', false)).toBe(
+      'Requested Pro (GPT) → served Standard (model not reported): quota exhausted',
+    );
   });
 });

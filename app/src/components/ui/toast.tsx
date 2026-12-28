@@ -44,7 +44,12 @@ function ToastItem({ toast }: { toast: Toast }) {
           </button>
         )}
       </div>
-      <button type="button" onClick={() => dismiss(toast.id)} aria-label={t('dismiss')} className="-mr-1 -mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-chip text-muted hover:bg-pill hover:text-primary">
+      <button
+        type="button"
+        onClick={() => dismiss(toast.id)}
+        aria-label={t('dismiss')}
+        className="-mr-1 -mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-chip text-muted hover:bg-pill hover:text-primary"
+      >
         <X size={14} />
       </button>
     </div>
@@ -67,11 +72,7 @@ export function ToastViewport({ className, suspended = false }: { className?: st
     <div
       aria-live="polite"
       aria-hidden={suspended || undefined}
-      className={clsx(
-        'pointer-events-none fixed right-4 top-[96px] z-[80] flex flex-col items-end gap-2',
-        suspended && 'invisible',
-        className
-      )}
+      className={clsx('pointer-events-none fixed right-4 top-[96px] z-[80] flex flex-col items-end gap-2', suspended && 'invisible', className)}
     >
       {toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} />

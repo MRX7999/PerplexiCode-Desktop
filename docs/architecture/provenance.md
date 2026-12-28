@@ -5,6 +5,7 @@ PerplexiCode Desktop does **not** reimplement the agent loop, Perplexity client,
 ## Pinning & Integrity (`core/UPSTREAM.json`)
 
 Every vendored file is recorded in `core/UPSTREAM.json` with:
+
 - Upstream repository (`MRX7999/PerplexiCode-Kilo`)
 - Exact git commit SHA (`daadd62cf8475f8bae443240066dc33e63528e38`)
 - Upstream release version (`4.6.0`)

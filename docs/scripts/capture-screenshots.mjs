@@ -143,7 +143,7 @@ async function runAppCapture() {
             return t.length >= min && !t.includes('Starting engine');
           },
           minText,
-          { timeout: 10000 }
+          { timeout: 10000 },
         );
         await page.waitForTimeout(350);
         if (s.closeRightPanel) {

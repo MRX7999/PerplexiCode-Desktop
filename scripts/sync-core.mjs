@@ -67,7 +67,9 @@ if (args.includes('--verify')) {
   }
   const commit = git('rev-parse', 'HEAD');
   const version = JSON.parse(fs.readFileSync(path.join(src, 'package.json'), 'utf8')).version;
-  const tracked = git('ls-files', '--', ...INCLUDE).split('\n').filter(Boolean);
+  const tracked = git('ls-files', '--', ...INCLUDE)
+    .split('\n')
+    .filter(Boolean);
   fs.rmSync(dest, { recursive: true, force: true });
   const files = {};
   for (const file of tracked) {

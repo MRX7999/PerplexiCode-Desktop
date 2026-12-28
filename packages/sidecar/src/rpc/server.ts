@@ -15,7 +15,11 @@ import type {
 
 /** Thrown by handlers to return a typed error to the UI. Anything else becomes `internal`. */
 export class RpcFailure extends Error {
-  constructor(readonly code: RpcErrorCode, message: string, readonly data?: unknown) {
+  constructor(
+    readonly code: RpcErrorCode,
+    message: string,
+    readonly data?: unknown,
+  ) {
     super(message);
   }
 }

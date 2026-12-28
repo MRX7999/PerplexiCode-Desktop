@@ -1,22 +1,13 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "lib": [
-      "ES2022"
-    ],
-    "types": [
-      "node",
-      "vscode"
-    ],
+    "lib": ["ES2022"],
+    "types": ["node", "vscode"],
     "noEmit": true,
     "baseUrl": ".",
     "paths": {
-      "@core/*": [
-        "../../core/upstream/src/*"
-      ]
+      "@core/*": ["../../core/upstream/src/*"]
     }
   },
-  "include": [
-    "src"
-  ]
+  "include": ["src"]
 }

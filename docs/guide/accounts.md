@@ -6,15 +6,16 @@ PerplexiCode Desktop connects to your Perplexity Pro / Max subscription without 
 
 Open **Settings → Accounts** (or the onboarding dialog):
 
-| Method | How It Works |
-| --- | --- |
-| **Isolated Sign-In Window** | Opens a dedicated Tauri WebView for `perplexity.ai`. Once you log in, the Rust shell captures the session cookie, passes it directly to the sidecar via `shell.loginCookies`, and stores it in your OS keychain. The main UI WebView never touches the cookie. |
-| **Import from `pcode` CLI / Extension** | Calls `accounts.importCli` to import accounts already saved in `~/.perplexicode` by PerplexiCode Kilo or `pcode`. |
-| **Manual Cookie Paste** | Calls `accounts.addCookie` with a pasted `Cookie` header or session token and an optional alias. |
+| Method                                  | How It Works                                                                                                                                                                                                                                                   |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Isolated Sign-In Window**             | Opens a dedicated Tauri WebView for `perplexity.ai`. Once you log in, the Rust shell captures the session cookie, passes it directly to the sidecar via `shell.loginCookies`, and stores it in your OS keychain. The main UI WebView never touches the cookie. |
+| **Import from `pcode` CLI / Extension** | Calls `accounts.importCli` to import accounts already saved in `~/.perplexicode` by PerplexiCode Kilo or `pcode`.                                                                                                                                              |
+| **Manual Cookie Paste**                 | Calls `accounts.addCookie` with a pasted `Cookie` header or session token and an optional alias.                                                                                                                                                               |
 
 ## Account Status & Quotas
 
 Each account entry (`AccountSummary`) displays:
+
 - **Alias & color tag** (editable via `accounts.update`)
 - **Plan tier** (e.g., Pro, Max) and account email (when reported by the session)
 - **Status** (`active`, cooldown timestamp, error count, daily query count)

@@ -30,7 +30,12 @@ export interface SlashItem {
 
 /** MCP prompt slash names: lowercase, [a-z0-9_-] (the extension's sanitizeMcpSlashSegment). */
 export function slashSegment(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'prompt';
+  return (
+    value
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'prompt'
+  );
 }
 
 export interface SlashSources {
@@ -54,11 +59,24 @@ export function buildSlashItems(src: SlashSources): SlashItem[] {
     { id: 'mcp', command: 'mcp', description: t('slashMcp'), group: 'commands', action: { type: 'page', page: 'connectors' } },
   ];
   for (const mode of src.modes) {
-    items.push({ id: `mode:${mode.slug}`, command: `mode ${mode.slug}`, description: t('slashMode', { name: mode.name }), group: 'modes', action: { type: 'mode', slug: mode.slug } });
+    items.push({
+      id: `mode:${mode.slug}`,
+      command: `mode ${mode.slug}`,
+      description: t('slashMode', { name: mode.name }),
+      group: 'modes',
+      action: { type: 'mode', slug: mode.slug },
+    });
   }
   if (src.hasSession) {
     for (const cp of [...src.checkpoints].sort((a, b) => b.seq - a.seq)) {
-      items.push({ id: `rewind:${cp.seq}`, command: `rewind ${cp.seq}`, description: t('slashRewind', { path: cp.path }), group: 'checkpoints', action: { type: 'rewind', seq: cp.seq, path: cp.path }, needsSession: true });
+      items.push({
+        id: `rewind:${cp.seq}`,
+        command: `rewind ${cp.seq}`,
+        description: t('slashRewind', { path: cp.path }),
+        group: 'checkpoints',
+        action: { type: 'rewind', seq: cp.seq, path: cp.path },
+        needsSession: true,
+      });
     }
   }
   for (const item of src.library) {
@@ -69,12 +87,32 @@ export function buildSlashItems(src: SlashSources): SlashItem[] {
         command: item.name,
         description: t('slashPreset', { title: item.details.title ?? item.name }),
         group: 'presets',
-        action: { type: 'preset', name: item.name, mode: item.details.mode, model: item.details.model, agent: item.details.agent, inputRequired: item.details.inputRequired, title: item.details.title ?? item.name },
+        action: {
+          type: 'preset',
+          name: item.name,
+          mode: item.details.mode,
+          model: item.details.model,
+          agent: item.details.agent,
+          inputRequired: item.details.inputRequired,
+          title: item.details.title ?? item.name,
+        },
       });
     } else if (item.kind === 'agent' && !src.hasSession) {
-      items.push({ id: `agent:${item.name}`, command: `agent ${item.name}`, description: item.description || t('slashAgent'), group: 'agents', action: { type: 'agent', name: item.name } });
+      items.push({
+        id: `agent:${item.name}`,
+        command: `agent ${item.name}`,
+        description: item.description || t('slashAgent'),
+        group: 'agents',
+        action: { type: 'agent', name: item.name },
+      });
     } else if (item.kind === 'skill') {
-      items.push({ id: `skill:${item.name}`, command: `skill ${item.name}`, description: item.description || t('slashSkill'), group: 'skills', action: { type: 'skill', name: item.name } });
+      items.push({
+        id: `skill:${item.name}`,
+        command: `skill ${item.name}`,
+        description: item.description || t('slashSkill'),
+        group: 'skills',
+        action: { type: 'skill', name: item.name },
+      });
     }
   }
   for (const server of src.mcp) {

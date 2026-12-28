@@ -3,15 +3,7 @@ import { AlertCircle, CheckCircle2, Info, Plus, RotateCcw, X, AlertTriangle } fr
 import { common } from '../../../i18n/common';
 import type { ToastItem } from '../types';
 
-export function SectionHeader({
-  title,
-  description,
-  actions,
-}: {
-  title: string;
-  description?: string;
-  actions?: React.ReactNode;
-}) {
+export function SectionHeader({ title, description, actions }: { title: string; description?: string; actions?: React.ReactNode }) {
   return (
     <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-[220px] flex-1">
@@ -39,10 +31,7 @@ export function SectionCard({
   className?: string;
 }) {
   return (
-    <section
-      className={`pc-matte mb-4 overflow-hidden ${className}`}
-      style={{ borderRadius: 'var(--pc-radius-card)' }}
-    >
+    <section className={`pc-matte mb-4 overflow-hidden ${className}`} style={{ borderRadius: 'var(--pc-radius-card)' }}>
       {(title || description || actions) && (
         <div className="flex flex-wrap items-start justify-between gap-2.5 border-b border-[var(--pc-matte-border)] bg-[var(--pc-matte-header)] px-4 py-3">
           <div className="min-w-[200px] flex-1">
@@ -121,9 +110,7 @@ export function ToggleSwitch({
       disabled={disabled}
       onClick={() => !disabled && onChange(!checked)}
       className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pc-focus)] disabled:cursor-not-allowed disabled:opacity-50 ${
-        checked
-          ? 'border-transparent bg-[var(--pc-accent)]'
-          : 'border-[var(--pc-glass-border)] bg-[var(--pc-glass-pill)]'
+        checked ? 'border-transparent bg-[var(--pc-accent)]' : 'border-[var(--pc-glass-border)] bg-[var(--pc-glass-pill)]'
       }`}
     >
       <span
@@ -158,12 +145,7 @@ export function ActionButton({
   className?: string;
   'data-testid'?: string;
 }) {
-  const sizeCls =
-    size === 'xs'
-      ? 'h-7 px-2.5 text-xs gap-1'
-      : size === 'md'
-        ? 'h-9 px-4 text-sm gap-2'
-        : 'h-8 px-3 text-xs gap-1.5';
+  const sizeCls = size === 'xs' ? 'h-7 px-2.5 text-xs gap-1' : size === 'md' ? 'h-9 px-4 text-sm gap-2' : 'h-8 px-3 text-xs gap-1.5';
 
   const variantCls =
     variant === 'primary'
@@ -208,11 +190,7 @@ export function StatusBadge({
             : tone === 'info'
               ? 'bg-[var(--pc-accent-soft)] text-[var(--pc-info)]'
               : 'bg-[var(--pc-glass-pill)] text-[var(--pc-text-secondary)]';
-  return (
-    <span className={`inline-flex items-center gap-1 rounded-[var(--pc-radius-chip)] px-2 py-0.5 text-[11px] font-medium ${cls}`}>
-      {children}
-    </span>
-  );
+  return <span className={`inline-flex items-center gap-1 rounded-[var(--pc-radius-chip)] px-2 py-0.5 text-[11px] font-medium ${cls}`}>{children}</span>;
 }
 
 export function SelectInput({
@@ -401,7 +379,7 @@ export function ChipListEditor({
   const tryAdd = () => {
     const trimmed = draft.trim();
     if (!trimmed) {
-      setError(validate ? validate(trimmed).error ?? null : null);
+      setError(validate ? (validate(trimmed).error ?? null) : null);
       return;
     }
     if (validate) {
@@ -527,10 +505,7 @@ export function ModalDialog({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div
-        ref={panelRef}
-        className={`pc-glass-strong flex max-h-[85vh] w-full flex-col overflow-hidden rounded-[var(--pc-radius-card)] ${maxWidth}`}
-      >
+      <div ref={panelRef} className={`pc-glass-strong flex max-h-[85vh] w-full flex-col overflow-hidden rounded-[var(--pc-radius-card)] ${maxWidth}`}>
         <div className="flex items-center justify-between border-b border-[var(--pc-glass-border-subtle)] px-5 py-3.5">
           <h3 className="text-sm font-semibold text-[var(--pc-text-primary)]">{title}</h3>
           <button
@@ -543,11 +518,7 @@ export function ModalDialog({
           </button>
         </div>
         <div className="overflow-y-auto px-5 py-4">{children}</div>
-        {footer && (
-          <div className="flex items-center justify-end gap-2 border-t border-[var(--pc-glass-border-subtle)] px-5 py-3">
-            {footer}
-          </div>
-        )}
+        {footer && <div className="flex items-center justify-end gap-2 border-t border-[var(--pc-glass-border-subtle)] px-5 py-3">{footer}</div>}
       </div>
     </div>
   );
@@ -603,28 +574,12 @@ export function ResetSectionButton({ label, onClick }: { label: string; onClick:
   );
 }
 
-export function ToastStack({
-  toasts,
-  onDismiss,
-}: {
-  toasts: ToastItem[];
-  onDismiss: (id: string) => void;
-}) {
+export function ToastStack({ toasts, onDismiss }: { toasts: ToastItem[]; onDismiss: (id: string) => void }) {
   if (toasts.length === 0) return null;
   return (
-    <div
-      aria-live="polite"
-      className="pointer-events-none fixed right-5 bottom-5 z-50 flex max-w-sm flex-col gap-2"
-    >
+    <div aria-live="polite" className="pointer-events-none fixed right-5 bottom-5 z-50 flex max-w-sm flex-col gap-2">
       {toasts.map((toast) => {
-        const Icon =
-          toast.tone === 'success'
-            ? CheckCircle2
-            : toast.tone === 'error'
-              ? AlertCircle
-              : toast.tone === 'warning'
-                ? AlertTriangle
-                : Info;
+        const Icon = toast.tone === 'success' ? CheckCircle2 : toast.tone === 'error' ? AlertCircle : toast.tone === 'warning' ? AlertTriangle : Info;
         const accent =
           toast.tone === 'success'
             ? 'text-[var(--pc-success)]'

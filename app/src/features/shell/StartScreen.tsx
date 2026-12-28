@@ -24,7 +24,16 @@ const CODE_SCENARIOS: Scenario[] = [
   { id: 'architect', icon: Layers, title: 'architectTitle', badge: 'architectBadge', desc: 'architectDesc', prompt: 'architectPrompt', mode: 'architect' },
   { id: 'review', icon: ShieldCheck, title: 'reviewTitle', badge: 'reviewBadge', desc: 'reviewDesc', prompt: 'reviewPrompt', mode: 'review' },
   { id: 'debug', icon: Bug, title: 'debugTitle', badge: 'debugBadge', desc: 'debugDesc', prompt: 'debugPrompt', mode: 'debug' },
-  { id: 'worktree', icon: GitBranch, title: 'worktreeTitle', badge: 'worktreeBadge', desc: 'worktreeDesc', prompt: 'worktreePrompt', mode: 'code', worktree: true },
+  {
+    id: 'worktree',
+    icon: GitBranch,
+    title: 'worktreeTitle',
+    badge: 'worktreeBadge',
+    desc: 'worktreeDesc',
+    prompt: 'worktreePrompt',
+    mode: 'code',
+    worktree: true,
+  },
 ];
 
 const COWORK_SCENARIOS: Scenario[] = [
@@ -80,7 +89,8 @@ export function StartScreen({ tab }: { tab: Tab }) {
 
   const onCreated = (snapshot: SessionSnapshot) => openSession(tab, snapshot.summary.id);
   const title = tab === 'chat' ? t('chatTitle') : tab === 'cowork' ? t('coworkTitle') : t('codeTitle');
-  const subtitle = tab === 'chat' ? t(provider === 'openai' ? 'chatSubtitleLocal' : 'chatSubtitle') : tab === 'cowork' ? t('coworkSubtitle') : t('codeSubtitle');
+  const subtitle =
+    tab === 'chat' ? t(provider === 'openai' ? 'chatSubtitleLocal' : 'chatSubtitle') : tab === 'cowork' ? t('coworkSubtitle') : t('codeSubtitle');
 
   return (
     // my-auto (not justify-center) keeps the top reachable when the content is taller than the pane.
@@ -89,8 +99,12 @@ export function StartScreen({ tab }: { tab: Tab }) {
         <div className="flex flex-col items-center text-center">
           <OpalMark />
           <h1 className="text-[26px] [@media(max-height:760px)]:text-[22px] font-semibold tracking-[-0.01em] text-primary">{title}</h1>
-          <p className="mt-2 max-w-[560px] text-[14px] text-secondary">{subtitle}</p>
-          {chatProject && <Badge tone="accent" className="mt-3">{t('inProject', { name: chatProject.name })}</Badge>}
+          <p className="mt-2 max-w-[560px] text-[14px] text-secondary [@media(max-height:620px)]:hidden">{subtitle}</p>
+          {chatProject && (
+            <Badge tone="accent" className="mt-3">
+              {t('inProject', { name: chatProject.name })}
+            </Badge>
+          )}
         </div>
 
         {!usable && (
@@ -116,29 +130,33 @@ export function StartScreen({ tab }: { tab: Tab }) {
         )}
 
         {scenarios.length > 0 && (
-          <div className={`mt-6 grid gap-3 [@media(max-height:760px)]:mt-4 [@media(max-height:760px)]:gap-2 ${scenarios.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
-            {scenarios.map((scenario) => {
-              const Icon = scenario.icon;
-              return (
-                <button
-                  key={scenario.id}
-                  type="button"
-                  data-testid={`scenario-${scenario.id}`}
-                  onClick={() => void runScenario(scenario)}
-                  title={t(scenario.desc)}
-                  className="pc-matte group flex flex-col gap-1.5 p-4 text-left [@media(max-height:760px)]:px-3 [@media(max-height:760px)]:py-2.5 transition-[background,border-color] duration-[var(--pc-duration)] hover:border-glass-border hover:bg-[var(--pc-matte-header)]"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-chip border border-glass-border-subtle bg-pill text-secondary group-hover:text-primary">
-                      <Icon size={15} />
+          <div className="@container mt-6 [@media(max-height:760px)]:mt-4">
+            <div className={`grid gap-3 [@media(max-height:760px)]:gap-2 ${scenarios.length === 3 ? '@[600px]:grid-cols-3' : '@[440px]:grid-cols-2'}`}>
+              {scenarios.map((scenario) => {
+                const Icon = scenario.icon;
+                return (
+                  <button
+                    key={scenario.id}
+                    type="button"
+                    data-testid={`scenario-${scenario.id}`}
+                    onClick={() => void runScenario(scenario)}
+                    title={t(scenario.desc)}
+                    className="pc-matte group flex flex-col gap-1.5 p-4 text-left [@media(max-height:760px)]:px-3 [@media(max-height:760px)]:py-2.5 transition-[background,border-color] duration-[var(--pc-duration)] hover:border-glass-border hover:bg-[var(--pc-matte-header)]"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-chip border border-glass-border-subtle bg-pill text-secondary group-hover:text-primary">
+                        <Icon size={15} />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-primary">{t(scenario.title)}</span>
+                      <span className={scenarios.length === 3 ? 'hidden @[760px]:inline-flex' : 'hidden @[620px]:inline-flex'}>
+                        <Badge>{t(scenario.badge)}</Badge>
+                      </span>
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-primary">{t(scenario.title)}</span>
-                    <Badge>{t(scenario.badge)}</Badge>
-                  </span>
-                  <span className="text-[12.5px] leading-snug text-secondary [@media(max-height:760px)]:sr-only">{t(scenario.desc)}</span>
-                </button>
-              );
-            })}
+                    <span className="text-[12.5px] leading-snug text-secondary [@media(max-height:760px)]:sr-only">{t(scenario.desc)}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
 
@@ -160,14 +178,24 @@ export function StartScreen({ tab }: { tab: Tab }) {
 
         <div className="mt-8 [@media(max-height:760px)]:mt-5">
           <FeatureBoundary name="composer">
-            <Composer key={`${tab}:${folder?.cwd ?? ''}`} kind={tab} cwd={needsFolder ? folder?.cwd : undefined} projectId={needsFolder ? folder?.projectId : projectFilter} variant="hero" autoFocus onSessionCreated={onCreated} />
+            <Composer
+              key={`${tab}:${folder?.cwd ?? ''}`}
+              kind={tab}
+              cwd={needsFolder ? folder?.cwd : undefined}
+              projectId={needsFolder ? folder?.projectId : projectFilter}
+              variant="hero"
+              autoFocus
+              onSessionCreated={onCreated}
+            />
           </FeatureBoundary>
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-center gap-4 text-[12px] text-muted [@media(max-height:640px)]:hidden">
           {tab !== 'chat' && (
             <span className="inline-flex items-center gap-1.5">
-              <span className="rounded-chip border border-glass-border-subtle bg-pill px-1.5 py-0.5 font-mono text-[11px] text-secondary">{t('hintMention')}</span>
+              <span className="rounded-chip border border-glass-border-subtle bg-pill px-1.5 py-0.5 font-mono text-[11px] text-secondary">
+                {t('hintMention')}
+              </span>
               {t('hintMentionLabel')}
             </span>
           )}

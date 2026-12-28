@@ -63,7 +63,13 @@ function RightPanel({ tab, sessionId }: { tab: Tab; sessionId: string }) {
       </div>
       <div className="flex min-h-0 flex-1 flex-col">
         <FeatureBoundary name={view}>
-          {view === 'workbench' ? <WorkbenchPanel sessionId={sessionId} /> : view === 'cowork' ? <CoworkPanel sessionId={sessionId} /> : <ArtifactsPanel sessionId={sessionId} />}
+          {view === 'workbench' ? (
+            <WorkbenchPanel sessionId={sessionId} />
+          ) : view === 'cowork' ? (
+            <CoworkPanel sessionId={sessionId} />
+          ) : (
+            <ArtifactsPanel sessionId={sessionId} />
+          )}
         </FeatureBoundary>
       </div>
     </aside>
@@ -189,7 +195,15 @@ export function Shell() {
             <div className="flex min-h-0 shrink-0 flex-col" style={{ width: sidebarWidth }}>
               <Sidebar />
             </div>
-            <Resizer side="left" label={t('resizeSidebar')} width={sidebarWidth} min={SIDEBAR_MIN} max={Math.max(SIDEBAR_MIN, Math.min(SIDEBAR_MAX, windowWidth - CHROME - MAIN_MIN - (layout.panel ?? 0)))} defaultWidth={272} onResize={setSidebarWidth} />
+            <Resizer
+              side="left"
+              label={t('resizeSidebar')}
+              width={sidebarWidth}
+              min={SIDEBAR_MIN}
+              max={Math.max(SIDEBAR_MIN, Math.min(SIDEBAR_MAX, windowWidth - CHROME - MAIN_MIN - (layout.panel ?? 0)))}
+              defaultWidth={272}
+              onResize={setSidebarWidth}
+            />
           </>
         )}
         <main className="pc-matte ml-1 flex min-h-0 min-w-[420px] flex-1 flex-col overflow-hidden" data-testid="main">
@@ -197,7 +211,15 @@ export function Shell() {
         </main>
         {showPanel && activeId && (
           <>
-            <Resizer side="right" label={t('resizePanel')} width={layout.panel ?? rightPanelWidth} min={RIGHT_MIN} max={Math.max(RIGHT_MIN, Math.min(RIGHT_MAX, windowWidth - CHROME - MAIN_MIN - (layout.sidebar ?? 0)))} defaultWidth={460} onResize={setRightPanelWidth} />
+            <Resizer
+              side="right"
+              label={t('resizePanel')}
+              width={layout.panel ?? rightPanelWidth}
+              min={RIGHT_MIN}
+              max={Math.max(RIGHT_MIN, Math.min(RIGHT_MAX, windowWidth - CHROME - MAIN_MIN - (layout.sidebar ?? 0)))}
+              defaultWidth={460}
+              onResize={setRightPanelWidth}
+            />
             <div className="pc-matte ml-1 flex min-h-0 shrink-0 flex-col overflow-hidden" style={{ width: layout.panel ?? rightPanelWidth }}>
               <RightPanel tab={tab} sessionId={activeId} />
             </div>

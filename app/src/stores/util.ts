@@ -21,7 +21,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 
 /** Applies a settings patch: objects merge recursively, arrays and primitives replace. */
 export function deepMerge<T>(base: T, patch: DeepPartial<T> | undefined): T {
-  if (!isPlainObject(base) || !isPlainObject(patch)) return (patch === undefined ? base : (patch as T));
+  if (!isPlainObject(base) || !isPlainObject(patch)) return patch === undefined ? base : (patch as T);
   const out: Record<string, unknown> = { ...base };
   for (const [key, value] of Object.entries(patch)) {
     if (value === undefined) continue;

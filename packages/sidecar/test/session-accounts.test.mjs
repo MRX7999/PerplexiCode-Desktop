@@ -76,7 +76,10 @@ test('session accounts: a keychain failure leaves no phantom account, and a retr
       sidecar.call('accounts.addCookie', { cookie: other }),
       sidecar.call('accounts.addCookie', { cookie }),
     ]);
-    assert.deepEqual(results.map((result) => result.status), ['fulfilled', 'rejected', 'rejected']);
+    assert.deepEqual(
+      results.map((result) => result.status),
+      ['fulfilled', 'rejected', 'rejected'],
+    );
     assert.equal((await sidecar.call('accounts.list')).length, 2);
     assert.ok([...sidecar.keychain.values()].includes(fakeToken), 'the retry stored the token in the keychain');
     assert.ok(!JSON.stringify(sidecar.state.frames.filter((frame) => !frame.hostId)).includes(fakeToken), 'the token never appears in an RPC frame');

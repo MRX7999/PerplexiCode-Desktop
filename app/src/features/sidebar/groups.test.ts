@@ -7,9 +7,23 @@ const DAY = 86_400_000;
 
 function s(id: string, updatedAt: number, extra: Partial<SessionSummary> = {}): SessionSummary {
   return {
-    id, kind: 'chat', title: id, cwd: `/tmp/${id}`, mode: 'ask', selection: { baseModelId: 'm', thinking: false },
-    permissionMode: 'default' as SessionSummary['permissionMode'], fullAuto: false, worktree: false, state: 'idle',
-    pinned: false, archived: false, createdAt: updatedAt, updatedAt, requestCount: 1, live: false, ...extra,
+    id,
+    kind: 'chat',
+    title: id,
+    cwd: `/tmp/${id}`,
+    mode: 'ask',
+    selection: { baseModelId: 'm', thinking: false },
+    permissionMode: 'default' as SessionSummary['permissionMode'],
+    fullAuto: false,
+    worktree: false,
+    state: 'idle',
+    pinned: false,
+    archived: false,
+    createdAt: updatedAt,
+    updatedAt,
+    requestCount: 1,
+    live: false,
+    ...extra,
   };
 }
 
@@ -26,7 +40,14 @@ describe('sidebar groups', () => {
   it('builds header + session rows in group order, filtered by query and project', () => {
     const list = [s('today-one', now - 1000, { projectId: 'p1' }), s('old', now - 40 * DAY), s('pin', now - 50 * DAY, { pinned: true, projectId: 'p1' })];
     const rows = buildRows(list, { query: '', now });
-    expect(rows.map((r) => (r.type === 'header' ? `#${r.key}:${r.count}` : r.session.id))).toEqual(['#pinned:1', 'pin', '#today:1', 'today-one', '#older:1', 'old']);
+    expect(rows.map((r) => (r.type === 'header' ? `#${r.key}:${r.count}` : r.session.id))).toEqual([
+      '#pinned:1',
+      'pin',
+      '#today:1',
+      'today-one',
+      '#older:1',
+      'old',
+    ]);
     expect(buildRows(list, { query: 'OLD', now }).length).toBe(2);
     expect(buildRows(list, { query: '', projectId: 'p1', now }).filter((r) => r.type === 'session').length).toBe(2);
   });

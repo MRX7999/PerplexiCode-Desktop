@@ -3,15 +3,7 @@ import type { DeepPartial, DesktopSettings, Project, ProjectSpaceStatus } from '
 import { ExternalLink, RefreshCw, RotateCcw } from 'lucide-react';
 import { rpc, RpcCallError } from '../../../lib/rpc';
 import { formatLocalizedDateTime, type TranslateFn } from '../shared/i18n';
-import {
-  ActionButton,
-  NumberInput,
-  SectionCard,
-  SectionHeader,
-  SettingRow,
-  StatusBadge,
-  ToggleSwitch,
-} from '../shared/ui';
+import { ActionButton, NumberInput, SectionCard, SectionHeader, SettingRow, StatusBadge, ToggleSwitch } from '../shared/ui';
 import { shellOpenExternal } from '../shared/shellBridge';
 
 export interface ProjectSpaceSectionProps {
@@ -23,23 +15,11 @@ export interface ProjectSpaceSectionProps {
   onNotify: (tone: 'info' | 'success' | 'warning' | 'error', message: string) => void;
 }
 
-export function ProjectSpaceSection({
-  settings,
-  projects,
-  activeCwd,
-  t,
-  onPatch,
-  onNotify,
-}: ProjectSpaceSectionProps) {
+export function ProjectSpaceSection({ settings, projects, activeCwd, t, onPatch, onNotify }: ProjectSpaceSectionProps) {
   const [statuses, setStatuses] = useState<Record<string, ProjectSpaceStatus>>({});
   const [busyCwd, setBusyCwd] = useState<string | null>(null);
 
-  const workspaces = Array.from(
-    new Set([
-      ...projects.map((p) => p.path).filter((p): p is string => Boolean(p)),
-      ...(activeCwd ? [activeCwd] : []),
-    ]),
-  );
+  const workspaces = Array.from(new Set([...projects.map((p) => p.path).filter((p): p is string => Boolean(p)), ...(activeCwd ? [activeCwd] : [])]));
 
   useEffect(() => {
     let mounted = true;
@@ -102,10 +82,7 @@ export function ProjectSpaceSection({
     <div>
       <SectionHeader title={t('space.title')} description={t('space.desc')} />
 
-      <SectionCard
-        title={t('space.settingsCard')}
-        badge={<StatusBadge tone="warning">{t('space.experimental')}</StatusBadge>}
-      >
+      <SectionCard title={t('space.settingsCard')} badge={<StatusBadge tone="warning">{t('space.experimental')}</StatusBadge>}>
         <SettingRow
           label={t('space.enable')}
           description={t('space.enableDesc')}
@@ -176,31 +153,17 @@ export function ProjectSpaceSection({
                   </div>
 
                   <div className="flex shrink-0 items-center gap-1.5">
-                    <ActionButton
-                      variant="secondary"
-                      size="xs"
-                      disabled={isBusy || !settings.agent.projectMode}
-                      onClick={() => void handleSync(cwd)}
-                    >
+                    <ActionButton variant="secondary" size="xs" disabled={isBusy || !settings.agent.projectMode} onClick={() => void handleSync(cwd)}>
                       <RefreshCw className={`h-3.5 w-3.5 ${isBusy ? 'animate-spin' : ''}`} />
                       <span>{isBusy ? t('space.syncing') : t('space.syncNow')}</span>
                     </ActionButton>
                     {st?.spaceUrl && (
-                      <ActionButton
-                        variant="ghost"
-                        size="xs"
-                        onClick={() => void shellOpenExternal(st.spaceUrl!)}
-                      >
+                      <ActionButton variant="ghost" size="xs" onClick={() => void shellOpenExternal(st.spaceUrl!)}>
                         <ExternalLink className="h-3.5 w-3.5" />
                         <span>{t('space.openSpace')}</span>
                       </ActionButton>
                     )}
-                    <ActionButton
-                      variant="ghost"
-                      size="xs"
-                      disabled={isBusy}
-                      onClick={() => void handleReset(cwd)}
-                    >
+                    <ActionButton variant="ghost" size="xs" disabled={isBusy} onClick={() => void handleReset(cwd)}>
                       <RotateCcw className="h-3.5 w-3.5" />
                       <span>{t('space.resetLink')}</span>
                     </ActionButton>

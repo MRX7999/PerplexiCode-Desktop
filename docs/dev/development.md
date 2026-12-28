@@ -44,23 +44,30 @@ bash scripts/npm-install-locked.sh
 ## Running in Development
 
 ### Full Native Desktop App (Tauri)
+
 ```bash
 npm run dev
 ```
 
 ### Browser-Only UI + Dev Sidecar (Fast Iteration)
+
 Start the sidecar on loopback WebSocket (`ws://127.0.0.1:47821`) with a freshly generated random local token and an isolated `PERPLEXICODE_HOME` (note: browser dev mode without Tauri defaults to the local file secret backend):
+
 ```bash
 export PCD_DEV_TOKEN="$(openssl rand -hex 24)"
 PERPLEXICODE_HOME=/tmp/pcd-dev PCD_DEV_TOKEN="$PCD_DEV_TOKEN" npm run dev:sidecar
 ```
+
 In a second terminal, start Vite with the same token:
+
 ```bash
 VITE_PCD_WS_URL="ws://127.0.0.1:47821/?token=$PCD_DEV_TOKEN" npm run dev:app
 ```
+
 For UI work without a live sidecar, open the Vite dev server with `?mock=1` to use the built-in mock transport and fixtures.
 
 ### Documentation Site (VitePress)
+
 ```bash
 npm run docs:dev     # serves on http://localhost:5173/PerplexiCode-Desktop/
 npm run docs:build   # regenerates protocol/settings docs + builds static site

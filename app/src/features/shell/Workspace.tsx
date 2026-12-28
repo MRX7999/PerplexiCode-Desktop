@@ -82,7 +82,11 @@ function SessionHeader({ sessionId }: { sessionId: string }) {
         </span>
       )}
       <div className="ml-auto flex min-w-0 shrink items-center gap-1.5">
-        {project && (!showFolder || project.path !== summary.cwd) && <span className="hidden @[720px]:inline-flex"><Badge tone="accent">{project.name}</Badge></span>}
+        {project && (!showFolder || project.path !== summary.cwd) && (
+          <span className="hidden @[720px]:inline-flex">
+            <Badge tone="accent">{project.name}</Badge>
+          </span>
+        )}
         {showFolder && (
           <Tooltip content={summary.cwd}>
             <button
@@ -98,7 +102,10 @@ function SessionHeader({ sessionId }: { sessionId: string }) {
           </Tooltip>
         )}
         {showFolder && summary.branch && (
-          <span className="hidden h-6 min-w-0 items-center gap-1 rounded-pill border @[640px]:inline-flex border-glass-border-subtle bg-pill px-2 text-[12px] text-secondary" aria-label={`${t('branch')}: ${summary.branch}`}>
+          <span
+            className="hidden h-6 min-w-0 items-center gap-1 rounded-pill border @[640px]:inline-flex border-glass-border-subtle bg-pill px-2 text-[12px] text-secondary"
+            aria-label={`${t('branch')}: ${summary.branch}`}
+          >
             <GitBranch size={12} />
             <span className="max-w-[140px] truncate font-mono text-[11.5px]">{summary.branch}</span>
           </span>

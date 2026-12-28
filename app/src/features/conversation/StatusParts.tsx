@@ -40,8 +40,8 @@ export const StatusBanner = memo(function StatusBanner({ status }: { status: Tas
       <div className="min-w-0 flex-1">
         <div className="font-medium text-primary">{bannerLabel(banner, t)}</div>
         {banner.reason && <div className="break-words text-secondary">{bannerReason(banner.reason, t)}</div>}
+        {banner.rule && <RuleChip rule={banner.rule} />}
       </div>
-      {banner.rule && <RuleChip rule={banner.rule} />}
     </div>
   );
 });
@@ -50,7 +50,7 @@ function RuleChip({ rule }: { rule: string }) {
   const t = strings.useT();
   const openSettings = useUi((s) => s.openSettings);
   const info = ruleInfo(rule, t);
-  const chip = 'max-w-[45%] shrink-0 truncate rounded-chip bg-pill px-1.5 py-0.5 text-[11px] text-secondary';
+  const chip = 'mt-1 inline-block max-w-full break-words rounded-chip bg-pill px-1.5 py-0.5 text-left text-[11px] text-secondary';
   return (
     <Tooltip content={t('ruleTechnical', { rule })}>
       {info.settings ? (

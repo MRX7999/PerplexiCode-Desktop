@@ -96,7 +96,11 @@ export class HostSecretStore implements SecretStore {
   private readonly file: FileSecrets;
   private readonly forceFile: boolean;
 
-  constructor(private readonly rpc: RpcServer, desktopDir: string, private readonly registry: SecretRegistry) {
+  constructor(
+    private readonly rpc: RpcServer,
+    desktopDir: string,
+    private readonly registry: SecretRegistry,
+  ) {
     this.file = new FileSecrets(path.join(desktopDir, 'secrets.json'));
     this.forceFile = process.env.PCD_SECRET_BACKEND === 'file';
   }
@@ -106,7 +110,7 @@ export class HostSecretStore implements SecretStore {
   }
 
   async get(key: string): Promise<string | undefined> {
-    const value = this.backend() === 'keychain' ? (await this.rpc.host('secrets.get', { key })).value ?? undefined : this.file.get(key);
+    const value = this.backend() === 'keychain' ? ((await this.rpc.host('secrets.get', { key })).value ?? undefined) : this.file.get(key);
     this.registry.add(value);
     return value;
   }

@@ -28,7 +28,8 @@ const variants: Record<ButtonVariant, string> = {
   secondary: 'bg-pill text-primary hover:bg-pill-hover active:bg-pill-active border border-glass-border-subtle',
   outline: 'bg-transparent text-primary hover:bg-hover border border-glass-border',
   ghost: 'bg-transparent text-secondary hover:bg-pill hover:text-primary',
-  danger: 'bg-danger-soft text-danger hover:bg-[color-mix(in_srgb,var(--pc-danger)_22%,transparent)] border border-[color-mix(in_srgb,var(--pc-danger)_30%,transparent)]',
+  danger:
+    'bg-danger-soft text-danger hover:bg-[color-mix(in_srgb,var(--pc-danger)_22%,transparent)] border border-[color-mix(in_srgb,var(--pc-danger)_30%,transparent)]',
 };
 
 const sizes: Record<ButtonSize, string> = {
@@ -39,7 +40,7 @@ const sizes: Record<ButtonSize, string> = {
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant = 'secondary', size = 'md', loading, icon, iconEnd, asChild, className, children, disabled, type, ...rest },
-  ref
+  ref,
 ) {
   const Component = asChild ? Slot : 'button';
   return (
@@ -82,7 +83,7 @@ const iconSizes = { xs: 'h-6 w-6 rounded-chip', sm: 'h-7 w-7 rounded-chip', md: 
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
   { label, icon, size = 'sm', variant = 'ghost', shortcut, active, tooltip = true, tooltipSide, className, type, ...rest },
-  ref
+  ref,
 ) {
   const button = (
     <button
@@ -95,7 +96,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
         iconSizes[size],
         variant === 'primary' ? 'pc-opal' : variant === 'secondary' ? variants.secondary : 'text-secondary hover:bg-pill hover:text-primary',
         active && 'bg-pill-active text-primary',
-        className
+        className,
       )}
       {...rest}
     >

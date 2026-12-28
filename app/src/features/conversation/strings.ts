@@ -56,7 +56,8 @@ export const strings = defineStrings('conversation', {
     restored: 'Restored',
     restoreHere: 'Restore to here',
     restoreTitle: 'Restore to before this change?',
-    restoreDescription: 'The file change recorded at this checkpoint and everything after it are undone, and the messages from this point on are removed. This cannot be undone.',
+    restoreDescription:
+      'The file change recorded at this checkpoint and everything after it are undone, and the messages from this point on are removed. This cannot be undone.',
     restoreConfirm: 'Restore',
     restoreDone: 'Restored to the checkpoint',
     restoreFailed: 'Could not restore the checkpoint',
@@ -311,7 +312,8 @@ export const strings = defineStrings('conversation', {
     restored: 'Восстановлено',
     restoreHere: 'Вернуться сюда',
     restoreTitle: 'Вернуться к состоянию до этого изменения?',
-    restoreDescription: 'Изменение файла в этой контрольной точке и всё, что было после него, будут отменены, а сообщения начиная с этого места удалены. Отменить это нельзя.',
+    restoreDescription:
+      'Изменение файла в этой контрольной точке и всё, что было после него, будут отменены, а сообщения начиная с этого места удалены. Отменить это нельзя.',
     restoreConfirm: 'Восстановить',
     restoreDone: 'Восстановлено до контрольной точки',
     restoreFailed: 'Не удалось восстановить контрольную точку',
@@ -427,7 +429,8 @@ export const strings = defineStrings('conversation', {
     ttTodo: 'Список задач обновлён',
     ttSwitchMode: 'Переключение в режим «{mode}»',
     ttNewTask: 'Новая подзадача в режиме «{mode}»',
-    ttParallel: '{n, plural, one {# параллельная подзадача} few {# параллельные подзадачи} many {# параллельных подзадач} other {# параллельной подзадачи}} (лимит {limit})',
+    ttParallel:
+      '{n, plural, one {# параллельная подзадача} few {# параллельные подзадачи} many {# параллельных подзадач} other {# параллельной подзадачи}} (лимит {limit})',
     ttFetch: 'Загрузка {url}',
     ttMcp: 'MCP {server} / {tool}',
     ttMcpResource: 'Чтение ресурса MCP {uri} из {server}',

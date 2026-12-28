@@ -14,7 +14,17 @@ import { filesToAttachments, isLargePaste, pastedTextAttachment, toWire, type Dr
 import { useComposerBridge } from './bridge';
 import { ContextInspector, ContextMeter } from './ContextInspector';
 import { draftKey, loadDraft, loadHistory, pushHistory, saveDraft } from './drafts';
-import { ComputePicker, ModelPicker, ModePicker, PermissionPicker, WebToggle, WorktreeToggle, type ComposerConfig, type ConfigPatch, useOpenAiProvider } from './pickers';
+import {
+  ComputePicker,
+  ModelPicker,
+  ModePicker,
+  PermissionPicker,
+  WebToggle,
+  WorktreeToggle,
+  type ComposerConfig,
+  type ConfigPatch,
+  useOpenAiProvider,
+} from './pickers';
 import { buildSlashItems, matchSlash, parsePromptArgs, type SlashAction, type SlashItem } from './slash';
 import { strings } from './strings';
 import './composer.css';
@@ -217,16 +227,25 @@ export function Composer({ sessionId, kind, cwd, projectId, onSessionCreated, au
   useEffect(() => {
     if (!slashOpen) return;
     let alive = true;
-    rpc.call('library.list', { cwd: root }).then((r) => alive && setLibrary(r.items)).catch(() => undefined);
-    rpc.call('mcp.list', { cwd: root }).then((r) => alive && setMcp(r.servers)).catch(() => undefined);
+    rpc
+      .call('library.list', { cwd: root })
+      .then((r) => alive && setLibrary(r.items))
+      .catch(() => undefined);
+    rpc
+      .call('mcp.list', { cwd: root })
+      .then((r) => alive && setMcp(r.servers))
+      .catch(() => undefined);
     return () => {
       alive = false;
     };
   }, [slashOpen, root]);
 
   const slashItems = useMemo(
-    () => buildSlashItems({ hasSession: Boolean(sessionId), modes: modesForKind(allModes, kind), checkpoints: view?.checkpoints ?? [], library, mcp }).filter((item) => (!item.needsSession || sessionId) && !(openAi && item.id === 'web')),
-    [sessionId, allModes, kind, view?.checkpoints, library, mcp, openAi]
+    () =>
+      buildSlashItems({ hasSession: Boolean(sessionId), modes: modesForKind(allModes, kind), checkpoints: view?.checkpoints ?? [], library, mcp }).filter(
+        (item) => (!item.needsSession || sessionId) && !(openAi && item.id === 'web'),
+      ),
+    [sessionId, allModes, kind, view?.checkpoints, library, mcp, openAi],
   );
 
   // -- mention search ----------------------------------------------------------------------------
@@ -260,7 +279,16 @@ export function Composer({ sessionId, kind, cwd, projectId, onSessionCreated, au
         label: `/${item.command}`,
         description: item.description,
         group: groupLabel(item.group),
-        icon: item.group === 'skills' ? <Puzzle size={13} /> : item.group === 'agents' ? <Bot size={13} /> : item.group === 'presets' ? <Sparkles size={13} /> : <Slash size={13} />,
+        icon:
+          item.group === 'skills' ? (
+            <Puzzle size={13} />
+          ) : item.group === 'agents' ? (
+            <Bot size={13} />
+          ) : item.group === 'presets' ? (
+            <Sparkles size={13} />
+          ) : (
+            <Slash size={13} />
+          ),
       }));
     if (popup?.kind === 'mention') return mentionResults.map((path) => ({ id: path, label: path, icon: <FileText size={13} /> }));
     return [];
@@ -283,7 +311,7 @@ export function Composer({ sessionId, kind, cwd, projectId, onSessionCreated, au
         toast.error(error, t('configureFailed'));
       }
     },
-    [sessionId, patchLocal, t]
+    [sessionId, patchLocal, t],
   );
 
   const cycleWeb = () => {
@@ -547,7 +575,7 @@ export function Composer({ sessionId, kind, cwd, projectId, onSessionCreated, au
       if (added.length) setAttachments((list) => [...list, ...added]);
       for (const r of rejected) toast.warning(t(r.reason === 'tooLarge' ? 'fileTooLarge' : 'fileUnsupported', { name: r.name }));
     },
-    [t]
+    [t],
   );
 
   const onPaste = (event: ClipboardEvent<HTMLTextAreaElement>) => {
@@ -618,7 +646,11 @@ export function Composer({ sessionId, kind, cwd, projectId, onSessionCreated, au
   const showWorktree = kind === 'code' && noMessages && !sessionId;
 
   return (
-    <div className={clsx('relative mx-auto w-full', variant === 'hero' ? 'max-w-[720px]' : 'max-w-[var(--pc-content-max)] px-6 pb-4')} data-testid="composer" data-variant={variant}>
+    <div
+      className={clsx('relative mx-auto w-full', variant === 'hero' ? 'max-w-[720px]' : 'max-w-[var(--pc-content-max)] px-6 pb-4')}
+      data-testid="composer"
+      data-variant={variant}
+    >
       {(queued > 0 || (running && sessionId)) && (
         <div className="mb-1.5 flex items-center justify-center gap-2 text-[12px] text-muted" aria-live="polite">
           {queued > 0 ? (
@@ -636,7 +668,7 @@ export function Composer({ sessionId, kind, cwd, projectId, onSessionCreated, au
       <div
         className={clsx(
           'pc-glass pc-composer-card relative rounded-[22px] border border-glass-border transition-[box-shadow,border-color]',
-          dragging && 'pc-composer-drop'
+          dragging && 'pc-composer-drop',
         )}
       >
         {popup && (suggestions.length > 0 || popup.kind === 'mention') && (
@@ -658,7 +690,12 @@ export function Composer({ sessionId, kind, cwd, projectId, onSessionCreated, au
         {(preset || agent || attachments.length > 0 || undoText !== null) && (
           <div className="flex flex-wrap items-center gap-1.5 px-3 pt-2.5">
             {preset && (
-              <Chip icon={<Sparkles size={12} />} label={t('presetChip', { title: preset.title })} onRemove={() => setPreset(null)} removeLabel={t('removePreset')} />
+              <Chip
+                icon={<Sparkles size={12} />}
+                label={t('presetChip', { title: preset.title })}
+                onRemove={() => setPreset(null)}
+                removeLabel={t('removePreset')}
+              />
             )}
             {agent && <Chip icon={<Bot size={12} />} label={`@${agent}`} onRemove={() => setAgent(null)} removeLabel={t('removeAgent')} />}
             {attachments.map((a) =>
@@ -684,10 +721,18 @@ export function Composer({ sessionId, kind, cwd, projectId, onSessionCreated, au
                   onRemove={() => setAttachments((list) => list.filter((x) => x.id !== a.id))}
                   removeLabel={t('removeAttachment', { name: a.name })}
                 />
-              )
+              ),
             )}
             {undoText !== null && (
-              <button type="button" onClick={() => { setText(undoText); setUndoText(null); }} className="inline-flex h-6 items-center gap-1 rounded-pill bg-accent-soft px-2 text-[12px] text-accent" data-testid="enhance-undo">
+              <button
+                type="button"
+                onClick={() => {
+                  setText(undoText);
+                  setUndoText(null);
+                }}
+                className="inline-flex h-6 items-center gap-1 rounded-pill bg-accent-soft px-2 text-[12px] text-accent"
+                data-testid="enhance-undo"
+              >
                 <Undo2 size={12} /> {t('undoEnhance')}
               </button>
             )}
@@ -717,7 +762,7 @@ export function Composer({ sessionId, kind, cwd, projectId, onSessionCreated, au
           onBlur={() => setPopup(null)}
           className={clsx(
             'block w-full resize-none bg-transparent px-4 focus:outline-none focus-visible:outline-none focus-visible:shadow-none text-[14.5px] leading-[1.55] text-primary outline-none placeholder:text-muted',
-            variant === 'hero' ? 'min-h-[68px] pt-3.5' : 'min-h-[48px] pt-3'
+            variant === 'hero' ? 'min-h-[68px] pt-3.5' : 'min-h-[48px] pt-3',
           )}
         />
         <div className="flex items-end gap-1 px-2 pb-2 pt-1">
@@ -757,7 +802,12 @@ export function Composer({ sessionId, kind, cwd, projectId, onSessionCreated, au
             <WebToggle value={config.selection.webSearch} onChange={(webSearch) => void applyConfig({ selection: { webSearch } })} />
             {kind !== 'chat' && <PermissionPicker value={config.permissionMode} fullAuto={config.fullAuto} onChange={(patch) => void applyConfig(patch)} />}
             {showWorktree && (
-              <WorktreeToggle value={config.worktree && isRepo} disabled={!isRepo} reason={isRepo ? undefined : t('worktreeNotRepo')} onChange={(worktree) => void applyConfig({ worktree })} />
+              <WorktreeToggle
+                value={config.worktree && isRepo}
+                disabled={!isRepo}
+                reason={isRepo ? undefined : t('worktreeNotRepo')}
+                onChange={(worktree) => void applyConfig({ worktree })}
+              />
             )}
           </div>
           {context && context.maxChars > 0 && sessionId && <ContextMeter used={context.usedChars} max={context.maxChars} onOpen={() => setContextOpen(true)} />}
@@ -769,7 +819,16 @@ export function Composer({ sessionId, kind, cwd, projectId, onSessionCreated, au
             data-testid="composer-enhance"
           />
           {(running || waiting) && sessionId && (
-            <IconButton label={t('stop')} shortcut="esc" icon={<Square size={13} fill="currentColor" />} variant="secondary" size="md" onClick={() => void stop()} data-testid="composer-stop" className="rounded-full" />
+            <IconButton
+              label={t('stop')}
+              shortcut="esc"
+              icon={<Square size={13} fill="currentColor" />}
+              variant="secondary"
+              size="md"
+              onClick={() => void stop()}
+              data-testid="composer-stop"
+              className="rounded-full"
+            />
           )}
           {(!running || hasContent) && (
             <Tooltip content={sendLabel} shortcut={sendShortcut}>
@@ -815,13 +874,35 @@ export function Composer({ sessionId, kind, cwd, projectId, onSessionCreated, au
   );
 }
 
-function Chip({ icon, label, detail, onRemove, removeLabel, testId }: { icon: React.ReactNode; label: string; detail?: string; onRemove(): void; removeLabel: string; testId?: string }) {
+function Chip({
+  icon,
+  label,
+  detail,
+  onRemove,
+  removeLabel,
+  testId,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  detail?: string;
+  onRemove(): void;
+  removeLabel: string;
+  testId?: string;
+}) {
   return (
-    <span data-testid={testId} className="inline-flex h-6 max-w-[260px] items-center gap-1.5 rounded-pill border border-glass-border-subtle bg-pill pl-2 pr-1 text-[12px] text-primary">
+    <span
+      data-testid={testId}
+      className="inline-flex h-6 max-w-[260px] items-center gap-1.5 rounded-pill border border-glass-border-subtle bg-pill pl-2 pr-1 text-[12px] text-primary"
+    >
       <span className="shrink-0 text-secondary">{icon}</span>
       <span className="truncate">{label}</span>
       {detail && <span className="shrink-0 text-muted">{detail}</span>}
-      <button type="button" aria-label={removeLabel} onClick={onRemove} className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-muted hover:bg-pill-hover hover:text-primary">
+      <button
+        type="button"
+        aria-label={removeLabel}
+        onClick={onRemove}
+        className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-muted hover:bg-pill-hover hover:text-primary"
+      >
         <X size={11} />
       </button>
     </span>

@@ -219,7 +219,12 @@ export const useSessions = create<SessionsState>((set, get) => {
             set({
               summaries: {
                 ...get().summaries,
-                [sessionId]: { ...summary, state: status.state, askKind: status.state === 'waiting' ? status.askKind : undefined, requestCount: status.requestCount },
+                [sessionId]: {
+                  ...summary,
+                  state: status.state,
+                  askKind: status.state === 'waiting' ? status.askKind : undefined,
+                  requestCount: status.requestCount,
+                },
               },
             });
           }
@@ -332,7 +337,7 @@ export function useMessageIds(sessionId: string | undefined, taskId?: string): s
   return useSessions((s) => {
     const view = sessionId ? s.views[sessionId] : undefined;
     if (!view) return EMPTY_LIST.ids;
-    return (taskId ? view.subtaskMessages[taskId] ?? EMPTY_LIST : view.messages).ids;
+    return (taskId ? (view.subtaskMessages[taskId] ?? EMPTY_LIST) : view.messages).ids;
   });
 }
 
@@ -340,7 +345,7 @@ export function useMessage(sessionId: string | undefined, messageId: string, tas
   return useSessions((s) => {
     const view = sessionId ? s.views[sessionId] : undefined;
     if (!view) return undefined;
-    return (taskId ? view.subtaskMessages[taskId] ?? EMPTY_LIST : view.messages).byId[messageId];
+    return (taskId ? (view.subtaskMessages[taskId] ?? EMPTY_LIST) : view.messages).byId[messageId];
   });
 }
 
@@ -354,8 +359,8 @@ export function useSessionList(kind?: SessionKind, includeArchived = false): Ses
     useShallow((s) =>
       Object.values(s.summaries)
         .filter((x) => (!kind || x.kind === kind) && (includeArchived || !x.archived))
-        .sort((a, b) => b.updatedAt - a.updatedAt)
-    )
+        .sort((a, b) => b.updatedAt - a.updatedAt),
+    ),
   );
 }
 

@@ -18,10 +18,17 @@ export function attachmentId(): string {
   return `att-${Date.now().toString(36)}-${seq}`;
 }
 
-const TEXT_EXT = /\.(txt|md|markdown|json|jsonc|ya?ml|toml|ini|cfg|conf|csv|tsv|log|xml|html?|css|scss|less|js|jsx|mjs|cjs|ts|tsx|py|rb|go|rs|java|kt|kts|swift|c|h|cc|cpp|hpp|cs|php|sh|bash|zsh|fish|ps1|sql|graphql|gql|proto|lua|r|dart|scala|ex|exs|erl|hs|ml|vue|svelte|astro|env|gitignore|dockerfile|makefile|gradle)$/i;
+const TEXT_EXT =
+  /\.(txt|md|markdown|json|jsonc|ya?ml|toml|ini|cfg|conf|csv|tsv|log|xml|html?|css|scss|less|js|jsx|mjs|cjs|ts|tsx|py|rb|go|rs|java|kt|kts|swift|c|h|cc|cpp|hpp|cs|php|sh|bash|zsh|fish|ps1|sql|graphql|gql|proto|lua|r|dart|scala|ex|exs|erl|hs|ml|vue|svelte|astro|env|gitignore|dockerfile|makefile|gradle)$/i;
 
 export function isTextFile(file: File): boolean {
-  return file.type.startsWith('text/') || file.type === 'application/json' || file.type === 'application/xml' || TEXT_EXT.test(file.name) || /^(Dockerfile|Makefile|LICENSE|README)$/i.test(file.name);
+  return (
+    file.type.startsWith('text/') ||
+    file.type === 'application/json' ||
+    file.type === 'application/xml' ||
+    TEXT_EXT.test(file.name) ||
+    /^(Dockerfile|Makefile|LICENSE|README)$/i.test(file.name)
+  );
 }
 
 function readAs(file: File, kind: 'dataUrl' | 'text'): Promise<string> {

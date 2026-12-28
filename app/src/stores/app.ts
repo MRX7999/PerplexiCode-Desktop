@@ -49,7 +49,10 @@ export const useApp = create<AppState>((set, get) => ({
       set({ connection: 'ready', info: data.info, issues: data.issues ?? [], error: undefined, errorCode: undefined });
       // Reload the snapshots of opened sessions: events may have been missed while disconnected.
       for (const id of Object.keys(useSessions.getState().views)) {
-        useSessions.getState().open(id).catch(() => undefined);
+        useSessions
+          .getState()
+          .open(id)
+          .catch(() => undefined);
       }
     } catch (error) {
       set({ connection: 'offline', error: errorMessage(error), errorCode: errorCode(error) });

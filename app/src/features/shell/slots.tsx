@@ -51,7 +51,16 @@ export interface LibraryViewProps {
 
 type Loader = () => Promise<Record<string, unknown>>;
 
-const modules = import.meta.glob<Record<string, unknown>>(['../conversation/index.ts', '../composer/index.ts', '../workbench/index.ts', '../artifacts/index.ts', '../cowork/index.ts', '../settings/index.ts', '../connectors/index.ts', '../library/index.ts']);
+const modules = import.meta.glob<Record<string, unknown>>([
+  '../conversation/index.ts',
+  '../composer/index.ts',
+  '../workbench/index.ts',
+  '../artifacts/index.ts',
+  '../cowork/index.ts',
+  '../settings/index.ts',
+  '../connectors/index.ts',
+  '../library/index.ts',
+]);
 
 /** true when the feature module exists in this build. */
 export function hasFeature(feature: string): boolean {

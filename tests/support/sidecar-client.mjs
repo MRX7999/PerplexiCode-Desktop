@@ -18,12 +18,13 @@ export function testEnv(home) {
 }
 
 /** Caller-owned homes and fake keychains can be reused across a restart. */
-export async function startSidecar({
-  node = process.execPath, sidecar = bundle, home, keychain = new Map(), timeout = 15000,
-} = {}) {
-  const dir = home ?? await mkdtemp(join(tmpdir(), 'pcd-test-'));
+export async function startSidecar({ node = process.execPath, sidecar = bundle, home, keychain = new Map(), timeout = 15000 } = {}) {
+  const dir = home ?? (await mkdtemp(join(tmpdir(), 'pcd-test-')));
   const child = spawn(node, [resolve(sidecar)], {
-    cwd: dir, env: testEnv(dir), windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'],
+    cwd: dir,
+    env: testEnv(dir),
+    windowsHide: true,
+    stdio: ['pipe', 'pipe', 'ignore'],
   });
   const frames = [];
   const pending = new Set();
@@ -46,11 +47,18 @@ export async function startSidecar({
   }
   function hostReply({ hostId, host, params }) {
     switch (host) {
-      case 'secrets.get': return send({ hostId, result: { value: keychain.get(params.key) ?? null } });
-      case 'secrets.set': keychain.set(params.key, params.value); break;
-      case 'secrets.delete': keychain.delete(params.key); break;
-      case 'notify': return send({ hostId, result: { shown: false } });
-      default: return send({ hostId, error: { code: 'unsupported', message: 'Unknown test host method' } });
+      case 'secrets.get':
+        return send({ hostId, result: { value: keychain.get(params.key) ?? null } });
+      case 'secrets.set':
+        keychain.set(params.key, params.value);
+        break;
+      case 'secrets.delete':
+        keychain.delete(params.key);
+        break;
+      case 'notify':
+        return send({ hostId, result: { shown: false } });
+      default:
+        return send({ hostId, error: { code: 'unsupported', message: 'Unknown test host method' } });
     }
     send({ hostId, result: { ok: true } });
   }
@@ -72,7 +80,10 @@ export async function startSidecar({
         clearTimeout(timer);
       }
       const waiter = {
-        reject(error) { clear(); rejectWait(error); },
+        reject(error) {
+          clear();
+          rejectWait(error);
+        },
         inspect(frame) {
           try {
             if (!predicate(frame)) return false;
@@ -114,6 +125,6 @@ export async function startSidecar({
     clearTimeout(timer);
     if (!home) await rm(dir, { recursive: true, force: true, maxRetries: 4 });
   }
-  const close = () => closing ??= cleanup();
+  const close = () => (closing ??= cleanup());
   return { call, waitForEvent, frames, home: dir, close, [Symbol.asyncDispose]: close };
 }

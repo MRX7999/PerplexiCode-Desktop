@@ -47,7 +47,8 @@ export const onboardingStrings = defineStrings('onboarding', {
     useEndpoint: 'Use this endpoint',
     connected: 'Connected',
     connectedAs: 'Connected as {name}',
-    keychain: 'The system keychain is unavailable, so credentials cannot be stored. Unlock your keychain (on Linux enable a Secret Service provider) and try again.',
+    keychain:
+      'The system keychain is unavailable, so credentials cannot be stored. Unlock your keychain (on Linux enable a Secret Service provider) and try again.',
     modelTitle: 'Choose the default model',
     modelBody: 'Used for new sessions. You can switch it in the composer at any time.',
     modelUnavailable: 'Needs {plan}',
@@ -87,7 +88,8 @@ export const onboardingStrings = defineStrings('onboarding', {
     importTitle: 'Импорт из pcode CLI или расширения',
     importBody: 'Использует аккаунты, сохранённые в ~/.perplexicode.',
     importButton: 'Импортировать',
-    imported: '{n, plural, =0 {Аккаунты не найдены} one {Импортирован # аккаунт} few {Импортировано # аккаунта} many {Импортировано # аккаунтов} other {Импортировано # аккаунта}}',
+    imported:
+      '{n, plural, =0 {Аккаунты не найдены} one {Импортирован # аккаунт} few {Импортировано # аккаунта} many {Импортировано # аккаунтов} other {Импортировано # аккаунта}}',
     importFailed: 'Не удалось импортировать аккаунты',
     cookieTitle: 'Вставить cookie сессии',
     cookieBody: 'Значение __Secure-next-auth.session-token с perplexity.ai.',
@@ -112,7 +114,8 @@ export const onboardingStrings = defineStrings('onboarding', {
     useEndpoint: 'Использовать этот сервер',
     connected: 'Подключено',
     connectedAs: 'Подключено: {name}',
-    keychain: 'Системная связка ключей недоступна, поэтому учётные данные нельзя сохранить. Разблокируйте связку ключей (в Linux включите провайдер Secret Service) и повторите попытку.',
+    keychain:
+      'Системная связка ключей недоступна, поэтому учётные данные нельзя сохранить. Разблокируйте связку ключей (в Linux включите провайдер Secret Service) и повторите попытку.',
     modelTitle: 'Выберите модель по умолчанию',
     modelBody: 'Используется для новых сессий. Её можно сменить в поле ввода в любой момент.',
     modelUnavailable: 'Нужен {plan}',

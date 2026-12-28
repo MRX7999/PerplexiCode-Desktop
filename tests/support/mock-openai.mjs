@@ -2,8 +2,7 @@ import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-export const finish = (text = 'Fixture complete.') =>
-  `<attempt_completion><result>${text}</result></attempt_completion>`;
+export const finish = (text = 'Fixture complete.') => `<attempt_completion><result>${text}</result></attempt_completion>`;
 
 const answer = 'Hello from the offline fixture.';
 const markdown = [
@@ -24,24 +23,14 @@ const markdown = [
 export const scenarios = {
   plain: [answer, finish(answer)],
   read_file: ['<read_file><path>example.txt</path></read_file>', finish()],
-  write_to_file: [
-    '<write_to_file><path>example.txt</path><content>after</content><line_count>1</line_count></write_to_file>',
-    finish(),
-  ],
+  write_to_file: ['<write_to_file><path>example.txt</path><content>after</content><line_count>1</line_count></write_to_file>', finish()],
   execute_command: ['<execute_command><command>echo fixture-output</command></execute_command>', finish()],
   ask_followup_question: [
     '<ask_followup_question><question>Which color?</question><follow_up><suggest>Blue</suggest><suggest>Green</suggest></follow_up></ask_followup_question>',
     finish(),
   ],
-  update_todo_list: [
-    '<update_todo_list><todos>[x] Plan\n[-] Test\n[ ] Report</todos></update_todo_list>',
-    finish(),
-  ],
-  new_task: [
-    '<new_task><mode>ask</mode><message>Summarize the fixture.</message></new_task>',
-    finish('Child finished.'),
-    finish('Parent finished.'),
-  ],
+  update_todo_list: ['<update_todo_list><todos>[x] Plan\n[-] Test\n[ ] Report</todos></update_todo_list>', finish()],
+  new_task: ['<new_task><mode>ask</mode><message>Summarize the fixture.</message></new_task>', finish('Child finished.'), finish('Parent finished.')],
   apply_diff: [
     '<read_file><path>example.txt</path></read_file>',
     '<apply_diff><path>example.txt</path><diff>\n<<<<<<< SEARCH\nbefore\n=======\nafter\n>>>>>>> REPLACE\n</diff></apply_diff>',
@@ -117,9 +106,10 @@ export async function startMockOpenAI({ scenario = 'plain' } = {}) {
   return {
     url: `http://127.0.0.1:${server.address().port}/v1`,
     requests,
-    close: () => new Promise((resolve) => {
-      server.close(resolve);
-      server.closeAllConnections();
-    }),
+    close: () =>
+      new Promise((resolve) => {
+        server.close(resolve);
+        server.closeAllConnections();
+      }),
   };
 }

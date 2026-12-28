@@ -41,12 +41,28 @@ function failure(error: unknown, t: T, fallback: string): Failure {
   return { keychain, text: keychain ? t('keychain') : `${fallback}: ${errorMessage(error)}` };
 }
 
-function OptionCard({ icon, title, body, children, recommended, testId }: { icon: ReactNode; title: string; body: string; children?: ReactNode; recommended?: boolean; testId: string }) {
+function OptionCard({
+  icon,
+  title,
+  body,
+  children,
+  recommended,
+  testId,
+}: {
+  icon: ReactNode;
+  title: string;
+  body: string;
+  children?: ReactNode;
+  recommended?: boolean;
+  testId: string;
+}) {
   const recommendedLabel = onboardingStrings.useT()('recommended');
   return (
     <div className="pc-matte p-4" data-testid={testId}>
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-glass-border-subtle bg-pill text-secondary">{icon}</span>
+        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-glass-border-subtle bg-pill text-secondary">
+          {icon}
+        </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <h3 className="text-[14px] font-medium text-primary">{title}</h3>
@@ -81,7 +97,11 @@ function ConnectStep({ onConnected }: { onConnected(provider: 'perplexity' | 'op
 
   const afterAccount = async (account?: AccountSummary) => {
     await Promise.all([useCatalog.getState().refreshAccounts(), useCatalog.getState().refreshModels(true)]).catch(() => undefined);
-    if (useSettings.getState().settings?.provider !== 'perplexity') await useSettings.getState().update({ provider: 'perplexity' }).catch(() => undefined);
+    if (useSettings.getState().settings?.provider !== 'perplexity')
+      await useSettings
+        .getState()
+        .update({ provider: 'perplexity' })
+        .catch(() => undefined);
     if (account) toast.success(t('connectedAs', { name: account.alias }));
     onConnected('perplexity');
   };
@@ -115,7 +135,7 @@ function ConnectStep({ onConnected }: { onConnected(provider: 'perplexity' | 'op
         if (!data.ok) throw Object.assign(new Error(data.message), { code: data.code });
         await afterAccount(data.account);
       },
-      t('signInFailed')
+      t('signInFailed'),
     );
 
   const importCli = () =>
@@ -127,7 +147,7 @@ function ConnectStep({ onConnected }: { onConnected(provider: 'perplexity' | 'op
         toast.info(t('imported', { n: imported }));
         if (imported > 0) await afterAccount();
       },
-      t('importFailed')
+      t('importFailed'),
     );
 
   const addCookie = () =>
@@ -138,7 +158,7 @@ function ConnectStep({ onConnected }: { onConnected(provider: 'perplexity' | 'op
         setCookie('');
         await afterAccount(account);
       },
-      t('cookieFailed')
+      t('cookieFailed'),
     );
 
   const testEndpoint = () =>
@@ -152,7 +172,7 @@ function ConnectStep({ onConnected }: { onConnected(provider: 'perplexity' | 'op
         setModels(result.models);
         setModel((current) => (current && result.models.includes(current) ? current : result.models[0]));
       },
-      t('testFailed')
+      t('testFailed'),
     );
 
   const applyEndpoint = () =>
@@ -164,7 +184,7 @@ function ConnectStep({ onConnected }: { onConnected(provider: 'perplexity' | 'op
         toast.success(t('connected'));
         onConnected('openai');
       },
-      t('testFailed')
+      t('testFailed'),
     );
 
   return (
@@ -181,13 +201,31 @@ function ConnectStep({ onConnected }: { onConnected(provider: 'perplexity' | 'op
           {t('connectedAs', { name: connectedAccount.alias })}
         </Notice>
       )}
-      <OptionCard testId="onboarding-signin" icon={<LogIn size={16} />} title={t('signInTitle')} body={isTauri() ? t('signInBody') : `${t('signInBody')} ${t('signInDesktopOnly')}`} recommended>
-        <Button variant="primary" loading={busy === 'login'} disabled={!isTauri() || busy !== null} onClick={() => void signIn()} data-testid="onboarding-signin-button">
+      <OptionCard
+        testId="onboarding-signin"
+        icon={<LogIn size={16} />}
+        title={t('signInTitle')}
+        body={isTauri() ? t('signInBody') : `${t('signInBody')} ${t('signInDesktopOnly')}`}
+        recommended
+      >
+        <Button
+          variant="primary"
+          loading={busy === 'login'}
+          disabled={!isTauri() || busy !== null}
+          onClick={() => void signIn()}
+          data-testid="onboarding-signin-button"
+        >
           {busy === 'login' ? t('signInWaiting') : t('signInButton')}
         </Button>
       </OptionCard>
       <OptionCard testId="onboarding-import" icon={<Download size={16} />} title={t('importTitle')} body={t('importBody')}>
-        <Button variant="secondary" loading={busy === 'import'} disabled={busy !== null} onClick={() => void importCli()} data-testid="onboarding-import-button">
+        <Button
+          variant="secondary"
+          loading={busy === 'import'}
+          disabled={busy !== null}
+          onClick={() => void importCli()}
+          data-testid="onboarding-import-button"
+        >
           {t('importButton')}
         </Button>
       </OptionCard>
@@ -201,13 +239,28 @@ function ConnectStep({ onConnected }: { onConnected(provider: 'perplexity' | 'op
             }}
           >
             <Field label={t('cookieLabel')}>
-              <Textarea value={cookie} onChange={(e) => setCookie(e.target.value)} rows={3} mono placeholder={t('cookiePlaceholder')} autoComplete="off" spellCheck={false} data-testid="onboarding-cookie-input" />
+              <Textarea
+                value={cookie}
+                onChange={(e) => setCookie(e.target.value)}
+                rows={3}
+                mono
+                placeholder={t('cookiePlaceholder')}
+                autoComplete="off"
+                spellCheck={false}
+                data-testid="onboarding-cookie-input"
+              />
             </Field>
             <Field label={t('aliasLabel')}>
               <Input value={alias} onChange={(e) => setAlias(e.target.value)} placeholder={t('aliasPlaceholder')} maxLength={60} />
             </Field>
             <div>
-              <Button type="submit" variant="secondary" loading={busy === 'cookie'} disabled={!cookie.trim() || busy !== null} data-testid="onboarding-cookie-submit">
+              <Button
+                type="submit"
+                variant="secondary"
+                loading={busy === 'cookie'}
+                disabled={!cookie.trim() || busy !== null}
+                data-testid="onboarding-cookie-submit"
+              >
                 {t('cookieButton')}
               </Button>
             </div>
@@ -250,11 +303,23 @@ function ConnectStep({ onConnected }: { onConnected(provider: 'perplexity' | 'op
             )}
             <div className="flex items-center gap-2">
               {models && models.length > 0 ? (
-                <Button variant="primary" loading={busy === 'save'} disabled={!model || busy !== null} onClick={() => void applyEndpoint()} data-testid="onboarding-openai-use">
+                <Button
+                  variant="primary"
+                  loading={busy === 'save'}
+                  disabled={!model || busy !== null}
+                  onClick={() => void applyEndpoint()}
+                  data-testid="onboarding-openai-use"
+                >
                   {t('useEndpoint')}
                 </Button>
               ) : null}
-              <Button type="submit" variant={models?.length ? 'ghost' : 'secondary'} loading={busy === 'test'} disabled={!urlValid || busy !== null} data-testid="onboarding-openai-submit">
+              <Button
+                type="submit"
+                variant={models?.length ? 'ghost' : 'secondary'}
+                loading={busy === 'test'}
+                disabled={!urlValid || busy !== null}
+                data-testid="onboarding-openai-submit"
+              >
                 {busy === 'test' ? t('testing') : t('testButton')}
               </Button>
             </div>
@@ -274,7 +339,11 @@ function ModelStep() {
   const models = useCatalog((s) => s.models);
   const defaultModelId = useCatalog((s) => s.defaultModelId);
   const selected = useSettings((s) => s.settings?.defaults.selection.baseModelId) || defaultModelId;
-  const choose = (id: string) => void useSettings.getState().update({ defaults: { selection: { baseModelId: id } } }).catch((e: unknown) => toast.error(e, t('modelTitle')));
+  const choose = (id: string) =>
+    void useSettings
+      .getState()
+      .update({ defaults: { selection: { baseModelId: id } } })
+      .catch((e: unknown) => toast.error(e, t('modelTitle')));
   return (
     <div role="radiogroup" aria-label={t('modelTitle')} className="grid max-h-[46vh] gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
       {models.map((model) => {
@@ -371,9 +440,7 @@ export function Onboarding() {
           <IconButton label={t('close')} icon={<X size={16} />} onClick={finish} data-testid="onboarding-close" />
         </div>
         <div className="mb-6 mt-4">
-          {step === 'welcome' && (
-            <div aria-hidden className="mb-5 h-12 w-12 rounded-full [background:var(--pc-opal-orb)] [box-shadow:var(--pc-opal-glow)]" />
-          )}
+          {step === 'welcome' && <div aria-hidden className="mb-5 h-12 w-12 rounded-full [background:var(--pc-opal-orb)] [box-shadow:var(--pc-opal-glow)]" />}
           <h1 className="text-[24px] font-semibold tracking-[-0.01em] text-primary">{heading[step][0]}</h1>
           <p className="mt-2 text-[14px] leading-relaxed text-secondary">{heading[step][1]}</p>
         </div>
@@ -398,7 +465,12 @@ export function Onboarding() {
                 size="sm"
                 aria-label={t('language')}
                 value={language}
-                onValueChange={(lang) => void useSettings.getState().update({ ui: { language: lang } }).catch(() => undefined)}
+                onValueChange={(lang) =>
+                  void useSettings
+                    .getState()
+                    .update({ ui: { language: lang } })
+                    .catch(() => undefined)
+                }
                 options={LANGUAGES.map((lang) => ({ value: lang, label: lang === 'en' ? 'English' : 'Русский', testId: `onboarding-lang-${lang}` }))}
               />
             </div>

@@ -80,7 +80,14 @@ export function useChooseFolder(): { choose(): Promise<string | null>; dialog: R
         }}
       >
         <Field label={t('enterPath')} hint={t('enterPathHint')}>
-          <Input value={value} onChange={(e) => setValue(e.target.value)} placeholder={PATH_EXAMPLE[platform]} autoComplete="off" spellCheck={false} data-testid="folder-path-input" />
+          <Input
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            placeholder={PATH_EXAMPLE[platform]}
+            autoComplete="off"
+            spellCheck={false}
+            data-testid="folder-path-input"
+          />
         </Field>
       </form>
     </Dialog>
@@ -125,7 +132,11 @@ export function FolderPicker({ tab }: { tab: Tab }) {
             <>
               <DropdownMenuLabel>{t('projects')}</DropdownMenuLabel>
               {withPath.map((project) => (
-                <DropdownMenuItem key={project.id} icon={folder?.projectId === project.id ? <Check size={14} /> : <Folder size={14} />} onSelect={() => select(project.path!)}>
+                <DropdownMenuItem
+                  key={project.id}
+                  icon={folder?.projectId === project.id ? <Check size={14} /> : <Folder size={14} />}
+                  onSelect={() => select(project.path!)}
+                >
                   <span className="block truncate">{project.name}</span>
                   <span className="block truncate text-[11.5px] text-muted">{project.path}</span>
                 </DropdownMenuItem>

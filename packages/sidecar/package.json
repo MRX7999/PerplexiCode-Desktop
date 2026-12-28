@@ -7,7 +7,7 @@
     "build": "node build.mjs",
     "dev": "node build.mjs && node dist/sidecar.cjs --dev-ws 47821",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node build.mjs && node --test test/"
+    "test": "node build.mjs && node --test \"test/*.test.mjs\""
   },
   "dependencies": {
     "@pcd/protocol": "0.1.0",

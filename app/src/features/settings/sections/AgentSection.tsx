@@ -1,17 +1,7 @@
 import { useState } from 'react';
 import type { AppInfo, DeepPartial, DesktopSettings, ModeInfo } from '@pcd/protocol';
 import type { TranslateFn } from '../shared/i18n';
-import {
-  ConfirmDialog,
-  NumberInput,
-  ResetSectionButton,
-  SectionCard,
-  SectionHeader,
-  SelectInput,
-  SettingRow,
-  TextInput,
-  ToggleSwitch,
-} from '../shared/ui';
+import { ConfirmDialog, NumberInput, ResetSectionButton, SectionCard, SectionHeader, SelectInput, SettingRow, TextInput, ToggleSwitch } from '../shared/ui';
 
 export interface AgentSectionProps {
   settings: DesktopSettings;
@@ -38,9 +28,7 @@ export function AgentSection({ settings, info, modes, t, onPatch, onResetAgent }
   const activeRegistries = a.skillRegistries ?? ['clawhub', 'skills-sh'];
 
   const toggleRegistry = (reg: 'clawhub' | 'skills-sh') => {
-    const next = activeRegistries.includes(reg)
-      ? activeRegistries.filter((r) => r !== reg)
-      : [...activeRegistries, reg];
+    const next = activeRegistries.includes(reg) ? activeRegistries.filter((r) => r !== reg) : [...activeRegistries, reg];
     void onPatch({ agent: { skillRegistries: next } });
   };
 
@@ -144,9 +132,7 @@ export function AgentSection({ settings, info, modes, t, onPatch, onResetAgent }
                 { value: 'full', label: t('agent.contextStrategy.full') },
                 { value: 'thread', label: t('agent.contextStrategy.thread') },
               ]}
-              onChange={(val) =>
-                void onPatch({ agent: { contextStrategy: val as DesktopSettings['agent']['contextStrategy'] } })
-              }
+              onChange={(val) => void onPatch({ agent: { contextStrategy: val as DesktopSettings['agent']['contextStrategy'] } })}
             />
           }
         />
@@ -164,9 +150,7 @@ export function AgentSection({ settings, info, modes, t, onPatch, onResetAgent }
                 { value: 'always', label: t('agent.contextLayers.always') },
                 { value: 'off', label: t('agent.contextLayers.off') },
               ]}
-              onChange={(val) =>
-                void onPatch({ agent: { contextLayers: val as DesktopSettings['agent']['contextLayers'] } })
-              }
+              onChange={(val) => void onPatch({ agent: { contextLayers: val as DesktopSettings['agent']['contextLayers'] } })}
             />
           }
         />
@@ -348,11 +332,7 @@ export function AgentSection({ settings, info, modes, t, onPatch, onResetAgent }
           label={t('agent.diffEnabled')}
           description={t('agent.diffEnabledDesc')}
           control={
-            <ToggleSwitch
-              checked={a.diffEnabled}
-              ariaLabel={t('agent.diffEnabled')}
-              onChange={(diffEnabled) => void onPatch({ agent: { diffEnabled } })}
-            />
+            <ToggleSwitch checked={a.diffEnabled} ariaLabel={t('agent.diffEnabled')} onChange={(diffEnabled) => void onPatch({ agent: { diffEnabled } })} />
           }
         />
         <SettingRow
@@ -444,10 +424,7 @@ export function AgentSection({ settings, info, modes, t, onPatch, onResetAgent }
           control={
             <div className="flex flex-wrap gap-3">
               {REGISTRIES.map((reg) => (
-                <label
-                  key={reg.id}
-                  className="inline-flex cursor-pointer items-center gap-2 text-xs text-[var(--pc-text-primary)]"
-                >
+                <label key={reg.id} className="inline-flex cursor-pointer items-center gap-2 text-xs text-[var(--pc-text-primary)]">
                   <input
                     type="checkbox"
                     checked={activeRegistries.includes(reg.id)}
@@ -511,10 +488,7 @@ export function AgentSection({ settings, info, modes, t, onPatch, onResetAgent }
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {modeList.map((mode) => (
               <div key={mode.slug} className="space-y-1">
-                <label
-                  htmlFor={`mode-instr-${mode.slug}`}
-                  className="block text-xs font-medium text-[var(--pc-text-secondary)]"
-                >
+                <label htmlFor={`mode-instr-${mode.slug}`} className="block text-xs font-medium text-[var(--pc-text-secondary)]">
                   {mode.name}
                 </label>
                 <textarea

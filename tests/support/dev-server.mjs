@@ -8,9 +8,11 @@ import { bundle, testEnv } from './sidecar-client.mjs';
 
 /** UI harness only. Keep the dev token local to an isolated, disposable sidecar. */
 export async function startDevServer({ port = 47840, token = 'pcd-local-test-only', home } = {}) {
-  const dir = home ?? await mkdtemp(join(tmpdir(), 'pcd-ws-'));
+  const dir = home ?? (await mkdtemp(join(tmpdir(), 'pcd-ws-')));
   const child = spawn(process.execPath, [bundle, '--dev-ws', String(port)], {
-    cwd: dir, env: { ...testEnv(dir), PCD_DEV_TOKEN: token }, windowsHide: true,
+    cwd: dir,
+    env: { ...testEnv(dir), PCD_DEV_TOKEN: token },
+    windowsHide: true,
     stdio: ['ignore', 'ignore', 'pipe'],
   });
   const exited = once(child, 'close').catch(() => undefined);

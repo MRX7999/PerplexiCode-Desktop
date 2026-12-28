@@ -79,15 +79,15 @@ features:
 
 <p class="pc-landing-lead">Фактическое сравнение с Claude Desktop, расширением PerplexiCode Kilo для VS Code и форком PerKilo.</p>
 
-| Возможность | PerplexiCode Desktop | Claude Desktop | PerplexiCode Kilo (VS Code / `pcode`) | Форк PerKilo (`diilka/PerKilo`) |
-| --- | --- | --- | --- | --- |
-| **Среда и оболочка** | Нативный Tauri 2 (Rust + системный WebView) + Node сайдкар | Electron | Расширение VS Code / Node CLI | Electron 34 (экспериментальный JS-порт) |
-| **Платформы** | macOS (arm64/x64), Windows x64, Linux x64 | macOS, Windows | Кроссплатформенно (в IDE / терминале) | Только macOS |
-| **Основной провайдер** | Подписка Perplexity Pro / Max + OpenAI-совместимые / Ollama | Подписка Anthropic Claude | Подписка Perplexity Pro / Max + OpenAI-совместимые / Ollama | Подписка Perplexity |
-| **Пространства** | Chat, Cowork (папка), Code (репозиторий + worktrees) | Chat, Cowork, Claude Code | Агент в IDE + CLI `pcode` | Редактор кода |
-| **Агентное ядро** | Побайтовая копия PerplexiCode Kilo v4.6.0 (`core/UPSTREAM.json`) | Проприетарная среда Anthropic | Первоисточник (v4.6.0) | Частичный JS-порт раннего коммита |
-| **Хранение секретов** | Системный Keychain через Rust-оболочку (скрыт от WebView) | Системный Keychain | VS Code SecretStorage / файл `0600` в CLI | macOS Keychain |
-| **Общие данные (`~/.perplexicode`)** | Делит сессии, навыки, агентов, MCP и доверие с `pcode` и расширением | Отдельно | Использует `~/.perplexicode` | Отдельно |
-| **Лицензия** | MIT | Проприетарная | MIT | MIT |
+| Возможность                          | PerplexiCode Desktop                                                 | Claude Desktop                | PerplexiCode Kilo (VS Code / `pcode`)                       | Форк PerKilo (`diilka/PerKilo`)         |
+| ------------------------------------ | -------------------------------------------------------------------- | ----------------------------- | ----------------------------------------------------------- | --------------------------------------- |
+| **Среда и оболочка**                 | Нативный Tauri 2 (Rust + системный WebView) + Node сайдкар           | Electron                      | Расширение VS Code / Node CLI                               | Electron 34 (экспериментальный JS-порт) |
+| **Платформы**                        | macOS (arm64/x64), Windows x64, Linux x64                            | macOS, Windows                | Кроссплатформенно (в IDE / терминале)                       | Только macOS                            |
+| **Основной провайдер**               | Подписка Perplexity Pro / Max + OpenAI-совместимые / Ollama          | Подписка Anthropic Claude     | Подписка Perplexity Pro / Max + OpenAI-совместимые / Ollama | Подписка Perplexity                     |
+| **Пространства**                     | Chat, Cowork (папка), Code (репозиторий + worktrees)                 | Chat, Cowork, Claude Code     | Агент в IDE + CLI `pcode`                                   | Редактор кода                           |
+| **Агентное ядро**                    | Побайтовая копия PerplexiCode Kilo v4.6.0 (`core/UPSTREAM.json`)     | Проприетарная среда Anthropic | Первоисточник (v4.6.0)                                      | Частичный JS-порт раннего коммита       |
+| **Хранение секретов**                | Системный Keychain через Rust-оболочку (скрыт от WebView)            | Системный Keychain            | VS Code SecretStorage / файл `0600` в CLI                   | macOS Keychain                          |
+| **Общие данные (`~/.perplexicode`)** | Делит сессии, навыки, агентов, MCP и доверие с `pcode` и расширением | Отдельно                      | Использует `~/.perplexicode`                                | Отдельно                                |
+| **Лицензия**                         | MIT                                                                  | Проприетарная                 | MIT                                                         | MIT                                     |
 
 </div>

@@ -11,7 +11,11 @@ import type { RpcClient, RpcError, RpcEventName, RpcEvents, RpcMethod, RpcParams
  */
 
 export class RpcCallError extends Error {
-  constructor(readonly code: RpcError['code'], message: string, readonly data?: unknown) {
+  constructor(
+    readonly code: RpcError['code'],
+    message: string,
+    readonly data?: unknown,
+  ) {
     super(message);
     this.name = 'RpcCallError';
   }
@@ -42,7 +46,7 @@ function tauriTransport(): Transport {
     },
     subscribe(onEvent) {
       void events.then(({ listen }) =>
-        listen<{ event: string; data: unknown }>('pcd://frame', (message) => onEvent(message.payload.event, message.payload.data))
+        listen<{ event: string; data: unknown }>('pcd://frame', (message) => onEvent(message.payload.event, message.payload.data)),
       );
     },
   };
@@ -114,7 +118,10 @@ function noTransport(): Transport {
   return {
     kind: 'none',
     async request(frame) {
-      return { id: frame.id, error: { code: 'unsupported', message: 'No sidecar: run inside the app, or start `npm run dev:sidecar` and set VITE_PCD_WS_URL.' } };
+      return {
+        id: frame.id,
+        error: { code: 'unsupported', message: 'No sidecar: run inside the app, or start `npm run dev:sidecar` and set VITE_PCD_WS_URL.' },
+      };
     },
     subscribe() {
       /* nothing to listen to */

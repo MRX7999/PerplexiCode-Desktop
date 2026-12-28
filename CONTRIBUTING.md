@@ -16,16 +16,16 @@ bash scripts/npm-install-locked.sh
 
 ## Package & Ownership Map
 
-| Path | Responsibility |
-| --- | --- |
-| `core/upstream/` | Byte-identical vendored PerplexiCode Kilo v4.6.0 core. **Never edit directly.** |
-| `packages/protocol/` | `@pcd/protocol` — plain-JSON wire types, RPC methods, events, host methods, shell notifications. No core imports. |
-| `packages/sidecar/` | `@pcd/sidecar` — Node.js RPC server wiring the vendored core (`src/services/*.ts`). |
-| `app/` | `@pcd/app` — React 19 + Vite + Tailwind 4 UI (features: `shell`, `sidebar`, `onboarding`, `palette`, `quick-entry`, `conversation`, `composer`, `workbench`, `artifacts`, `cowork`, `settings`, `connectors`, `library`). |
-| `src-tauri/` | Rust Tauri 2 shell: windows, tray, global shortcuts, OS keychain, isolated sign-in, sidecar lifecycle, updater. |
-| `docs/` | `@pcd/docs` — VitePress documentation site (EN + RU) and protocol/settings doc generator. |
-| `scripts/` | Installers (`install.sh`, `install.ps1`), `dev-setup.*`, `sync-core.mjs`, `fetch-node*`, `npm-install-locked.sh`. |
-| `tests/` | Cross-package integration tests and local mock OpenAI server (`tests/support/mock-openai.mjs`). |
+| Path                 | Responsibility                                                                                                                                                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core/upstream/`     | Byte-identical vendored PerplexiCode Kilo v4.6.0 core. **Never edit directly.**                                                                                                                                           |
+| `packages/protocol/` | `@pcd/protocol` — plain-JSON wire types, RPC methods, events, host methods, shell notifications. No core imports.                                                                                                         |
+| `packages/sidecar/`  | `@pcd/sidecar` — Node.js RPC server wiring the vendored core (`src/services/*.ts`).                                                                                                                                       |
+| `app/`               | `@pcd/app` — React 19 + Vite + Tailwind 4 UI (features: `shell`, `sidebar`, `onboarding`, `palette`, `quick-entry`, `conversation`, `composer`, `workbench`, `artifacts`, `cowork`, `settings`, `connectors`, `library`). |
+| `src-tauri/`         | Rust Tauri 2 shell: windows, tray, global shortcuts, OS keychain, isolated sign-in, sidecar lifecycle, updater.                                                                                                           |
+| `docs/`              | `@pcd/docs` — VitePress documentation site (EN + RU) and protocol/settings doc generator.                                                                                                                                 |
+| `scripts/`           | Installers (`install.sh`, `install.ps1`), `dev-setup.*`, `sync-core.mjs`, `fetch-node*`, `npm-install-locked.sh`.                                                                                                         |
+| `tests/`             | Cross-package integration tests and local mock OpenAI server (`tests/support/mock-openai.mjs`).                                                                                                                           |
 
 ## Coding Rules
 

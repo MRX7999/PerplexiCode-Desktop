@@ -42,7 +42,10 @@ export function OptionList({ options, selected, onSelect, label, searchPlacehold
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const filtered = useMemo(() => (query ? fuzzyFilter(options, query, (o) => `${o.label} ${o.group ?? ''} ${o.keywords ?? ''}`, 200) : options), [options, query]);
+  const filtered = useMemo(
+    () => (query ? fuzzyFilter(options, query, (o) => `${o.label} ${o.group ?? ''} ${o.keywords ?? ''}`, 200) : options),
+    [options, query],
+  );
   const enabled = filtered.filter((o) => !o.disabled);
   const [active, setActive] = useState<string | undefined>(() => selected ?? enabled[0]?.id);
 
@@ -139,7 +142,7 @@ export function OptionList({ options, selected, onSelect, label, searchPlacehold
                 className={clsx(
                   'flex cursor-default items-start gap-2 rounded-control px-2 py-1.5',
                   isActive && !option.disabled && 'bg-pill-hover',
-                  option.disabled && 'opacity-55'
+                  option.disabled && 'opacity-55',
                 )}
               >
                 <span className="mt-[2px] flex w-4 shrink-0 justify-center text-accent">{option.id === selected ? <Check size={14} /> : option.icon}</span>

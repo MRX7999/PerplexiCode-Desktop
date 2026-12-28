@@ -22,7 +22,8 @@ export const shellStrings = defineStrings('shell', {
     statusReady: 'Engine running',
     offlineTitle: 'The PerplexiCode engine is not reachable',
     offlineBody: 'The desktop app runs the PerplexiCode core in a background process. It did not answer.',
-    offlineBrowser: 'In a browser, start it with “npm run dev:sidecar” and open this page with ?ws=ws://127.0.0.1:47821/?token=…, or add ?mock=1 for the demo data.',
+    offlineBrowser:
+      'In a browser, start it with “npm run dev:sidecar” and open this page with ?ws=ws://127.0.0.1:47821/?token=…, or add ?mock=1 for the demo data.',
     offlineDetails: 'Details',
     reconnect: 'Try again',
     updateAvailable: 'PerplexiCode {version} is available',
@@ -30,7 +31,8 @@ export const shellStrings = defineStrings('shell', {
     updateInstalling: 'Installing…',
     updateFailed: 'Could not install the update',
     keychainTitle: 'The system keychain is unavailable',
-    keychainBody: 'Accounts and tokens are stored only in the OS keychain. Unlock your keychain (or, on Linux, enable a Secret Service provider such as GNOME Keyring or KWallet) and restart the app.',
+    keychainBody:
+      'Accounts and tokens are stored only in the OS keychain. Unlock your keychain (or, on Linux, enable a Secret Service provider such as GNOME Keyring or KWallet) and restart the app.',
     noAccountTitle: 'No account connected',
     noAccountBody: 'Sign in to Perplexity or configure an OpenAI-compatible endpoint to start.',
     noAccountAction: 'Set up',
@@ -86,7 +88,8 @@ export const shellStrings = defineStrings('shell', {
     statusReady: 'Движок работает',
     offlineTitle: 'Движок PerplexiCode недоступен',
     offlineBody: 'Приложение запускает ядро PerplexiCode в фоновом процессе. Оно не ответило.',
-    offlineBrowser: 'В браузере запустите его командой «npm run dev:sidecar» и откройте страницу с ?ws=ws://127.0.0.1:47821/?token=… или добавьте ?mock=1 для демо-данных.',
+    offlineBrowser:
+      'В браузере запустите его командой «npm run dev:sidecar» и откройте страницу с ?ws=ws://127.0.0.1:47821/?token=… или добавьте ?mock=1 для демо-данных.',
     offlineDetails: 'Подробности',
     reconnect: 'Повторить',
     updateAvailable: 'Доступна версия PerplexiCode {version}',
@@ -94,7 +97,8 @@ export const shellStrings = defineStrings('shell', {
     updateInstalling: 'Установка…',
     updateFailed: 'Не удалось установить обновление',
     keychainTitle: 'Системная связка ключей недоступна',
-    keychainBody: 'Аккаунты и токены хранятся только в связке ключей ОС. Разблокируйте её (в Linux включите провайдер Secret Service, например GNOME Keyring или KWallet) и перезапустите приложение.',
+    keychainBody:
+      'Аккаунты и токены хранятся только в связке ключей ОС. Разблокируйте её (в Linux включите провайдер Secret Service, например GNOME Keyring или KWallet) и перезапустите приложение.',
     noAccountTitle: 'Аккаунт не подключён',
     noAccountBody: 'Войдите в Perplexity или настройте OpenAI-совместимый endpoint, чтобы начать.',
     noAccountAction: 'Настроить',

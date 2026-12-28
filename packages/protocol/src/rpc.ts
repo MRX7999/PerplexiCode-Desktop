@@ -178,7 +178,10 @@ export interface CoreMethods {
   'accounts.refresh': { params: Record<string, never>; result: AccountSummary[] };
 
   // -- models ---------------------------------------------------------------------------------
-  'models.list': { params: { refresh?: boolean }; result: { models: ModelInfo[]; computeModes: ComputeModeOption[]; modes: ModeInfo[]; defaultModelId: string } };
+  'models.list': {
+    params: { refresh?: boolean };
+    result: { models: ModelInfo[]; computeModes: ComputeModeOption[]; modes: ModeInfo[]; defaultModelId: string };
+  };
   'routing.get': { params: Record<string, never>; result: { config: ModelRoutingConfig; presets: RoutingPreset[]; roles: RoutingRoleInfo[] } };
   'routing.set': { params: { config: ModelRoutingConfig }; result: ModelRoutingConfig };
   'routing.applyPreset': { params: { presetId: string }; result: ModelRoutingConfig };
@@ -279,7 +282,7 @@ export interface HostMethods {
   'secrets.set': { params: { key: string; value: string }; result: { ok: true } };
   'secrets.delete': { params: { key: string }; result: { ok: true } };
   /** Native notification, shown only when the window is not focused. */
-  'notify': { params: { title: string; body: string; sessionId?: string }; result: { shown: boolean } };
+  notify: { params: { title: string; body: string; sessionId?: string }; result: { shown: boolean } };
 }
 
 export type HostMethod = keyof HostMethods;

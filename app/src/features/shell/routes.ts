@@ -51,10 +51,7 @@ export function formatRoute(tab: Tab, sessionId: string | undefined, page: Page)
 }
 
 export type DeepLink =
-  | { kind: 'new'; tab: Tab; prompt?: string }
-  | { kind: 'session'; sessionId: string }
-  | { kind: 'settings'; section?: string }
-  | { kind: 'page'; route: Route };
+  { kind: 'new'; tab: Tab; prompt?: string } | { kind: 'session'; sessionId: string } | { kind: 'settings'; section?: string } | { kind: 'page'; route: Route };
 
 /**
  * perplexicode://new?tab=code&prompt=…   (prompt goes into the composer, never auto-sent)

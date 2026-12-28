@@ -1,25 +1,9 @@
 import { useEffect, useState } from 'react';
-import type {
-  AutoApproveSettings,
-  DeepPartial,
-  DesktopSettings,
-  PermissionMode,
-  PermissionRuleLayer,
-  Project,
-} from '@pcd/protocol';
+import type { AutoApproveSettings, DeepPartial, DesktopSettings, PermissionMode, PermissionRuleLayer, Project } from '@pcd/protocol';
 import { Lock, ShieldAlert, ShieldCheck, ShieldOff } from 'lucide-react';
 import { rpc, RpcCallError } from '../../../lib/rpc';
 import type { TranslateFn } from '../shared/i18n';
-import {
-  ActionButton,
-  ChipListEditor,
-  SectionCard,
-  SectionHeader,
-  SelectInput,
-  SettingRow,
-  StatusBadge,
-  ToggleSwitch,
-} from '../shared/ui';
+import { ActionButton, ChipListEditor, SectionCard, SectionHeader, SelectInput, SettingRow, StatusBadge, ToggleSwitch } from '../shared/ui';
 import { validateCommandPrefix, validatePermissionRule } from '../shared/validation';
 
 export interface PermissionsSectionProps {
@@ -44,22 +28,9 @@ const AUTO_APPROVE_KEYS: Array<keyof Omit<AutoApproveSettings, 'enabled'>> = [
   'web',
 ];
 
-const RULE_EXAMPLES = [
-  'Bash(npm test:*)',
-  'Read(**/.env)',
-  'Edit(src/**)',
-  'WebFetch(domain:docs.example.com)',
-  'mcp__github__*',
-];
+const RULE_EXAMPLES = ['Bash(npm test:*)', 'Read(**/.env)', 'Edit(src/**)', 'WebFetch(domain:docs.example.com)', 'mcp__github__*'];
 
-export function PermissionsSection({
-  settings,
-  projects,
-  activeCwd,
-  t,
-  onPatch,
-  onNotify,
-}: PermissionsSectionProps) {
+export function PermissionsSection({ settings, projects, activeCwd, t, onPatch, onNotify }: PermissionsSectionProps) {
   const [layers, setLayers] = useState<PermissionRuleLayer[]>([]);
   const [activeScope, setActiveScope] = useState<'user' | 'project' | 'local'>('user');
   const [trustMap, setTrustMap] = useState<Record<string, { trusted: boolean; definesHooks: boolean; definesMcp: boolean }>>({});
@@ -83,12 +54,7 @@ export function PermissionsSection({
   }, [activeCwd]);
 
   // Collect unique project folders (including activeCwd)
-  const folders = Array.from(
-    new Set([
-      ...projects.map((p) => p.path).filter((p): p is string => Boolean(p)),
-      ...(activeCwd ? [activeCwd] : []),
-    ]),
-  );
+  const folders = Array.from(new Set([...projects.map((p) => p.path).filter((p): p is string => Boolean(p)), ...(activeCwd ? [activeCwd] : [])]));
 
   useEffect(() => {
     let mounted = true;
@@ -117,10 +83,7 @@ export function PermissionsSection({
 
   const activeLayer = layers.find((l) => l.scope === activeScope);
 
-  const updateLayerRules = async (
-    scope: 'user' | 'project' | 'local',
-    patch: Partial<Pick<PermissionRuleLayer, 'allow' | 'ask' | 'deny' | 'defaultMode'>>,
-  ) => {
+  const updateLayerRules = async (scope: 'user' | 'project' | 'local', patch: Partial<Pick<PermissionRuleLayer, 'allow' | 'ask' | 'deny' | 'defaultMode'>>) => {
     const existing = layers.find((l) => l.scope === scope);
     if (existing && !existing.editable) return;
     const nextAllow = patch.allow ?? existing?.allow ?? [];
@@ -163,11 +126,7 @@ export function PermissionsSection({
 
   const toggleAllowAllCommands = (enabled: boolean) => {
     const current = settings.agent.allowedCommands;
-    const next = enabled
-      ? current.includes('*')
-        ? current
-        : ['*', ...current]
-      : current.filter((c) => c !== '*');
+    const next = enabled ? (current.includes('*') ? current : ['*', ...current]) : current.filter((c) => c !== '*');
     void onPatch({ agent: { allowedCommands: next } });
   };
 
@@ -203,9 +162,7 @@ export function PermissionsSection({
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pc-warning)]" />
             <div>
               <div className="font-semibold text-[var(--pc-text-primary)]">{t('permissions.fullAutoRefusalsTitle')}</div>
-              <p className="mt-0.5 leading-relaxed text-[var(--pc-text-secondary)]">
-                {t('permissions.fullAutoRefusalsBody')}
-              </p>
+              <p className="mt-0.5 leading-relaxed text-[var(--pc-text-secondary)]">{t('permissions.fullAutoRefusalsBody')}</p>
             </div>
           </div>
         </div>
@@ -269,13 +226,7 @@ export function PermissionsSection({
         <SettingRow
           label={t('permissions.allowAllCommands')}
           description={t('permissions.allowAllCommandsDesc')}
-          control={
-            <ToggleSwitch
-              checked={allowAllCommands}
-              ariaLabel={t('permissions.allowAllCommands')}
-              onChange={toggleAllowAllCommands}
-            />
-          }
+          control={<ToggleSwitch checked={allowAllCommands} ariaLabel={t('permissions.allowAllCommands')} onChange={toggleAllowAllCommands} />}
         />
         <SettingRow
           label={t('permissions.allowedCommands')}
@@ -325,25 +276,15 @@ export function PermissionsSection({
                     aria-pressed={active}
                     onClick={() => setActiveScope(scope)}
                     className={`cursor-pointer rounded-[8px] px-3 py-1 text-xs font-medium transition-colors ${
-                      active
-                        ? 'bg-[var(--pc-accent-soft)] text-[var(--pc-accent)]'
-                        : 'text-[var(--pc-text-secondary)] hover:text-[var(--pc-text-primary)]'
+                      active ? 'bg-[var(--pc-accent-soft)] text-[var(--pc-accent)]' : 'text-[var(--pc-text-secondary)] hover:text-[var(--pc-text-primary)]'
                     }`}
                   >
-                    {scope === 'user'
-                      ? t('permissions.scopeUser')
-                      : scope === 'project'
-                        ? t('permissions.scopeProject')
-                        : t('permissions.scopeLocal')}
+                    {scope === 'user' ? t('permissions.scopeUser') : scope === 'project' ? t('permissions.scopeProject') : t('permissions.scopeLocal')}
                   </button>
                 );
               })}
             </div>
-            {activeLayer?.path && (
-              <code className="truncate font-mono text-[11px] text-[var(--pc-text-muted)]">
-                {activeLayer.path}
-              </code>
-            )}
+            {activeLayer?.path && <code className="truncate font-mono text-[11px] text-[var(--pc-text-muted)]">{activeLayer.path}</code>}
           </div>
 
           {activeLayer && !activeLayer.editable && (
@@ -355,9 +296,7 @@ export function PermissionsSection({
 
           {/* Syntax helper with clickable examples */}
           <div className="rounded-[var(--pc-radius-control)] border border-[var(--pc-matte-border)] bg-[var(--pc-matte-code)] p-3">
-            <div className="text-xs font-medium text-[var(--pc-text-primary)]">
-              {t('permissions.syntaxHelpTitle')}
-            </div>
+            <div className="text-xs font-medium text-[var(--pc-text-primary)]">{t('permissions.syntaxHelpTitle')}</div>
             <p className="mt-0.5 text-[11px] text-[var(--pc-text-secondary)]">{t('permissions.syntaxHelpDesc')}</p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {RULE_EXAMPLES.map((example) => (
@@ -381,9 +320,7 @@ export function PermissionsSection({
 
           <div className="space-y-4">
             <div>
-              <div className="mb-1.5 text-xs font-semibold text-[var(--pc-success)]">
-                {t('permissions.rulesAllow')}
-              </div>
+              <div className="mb-1.5 text-xs font-semibold text-[var(--pc-success)]">{t('permissions.rulesAllow')}</div>
               <ChipListEditor
                 items={activeLayer?.allow ?? []}
                 disabled={Boolean(activeLayer && !activeLayer.editable)}
@@ -397,9 +334,7 @@ export function PermissionsSection({
             </div>
 
             <div>
-              <div className="mb-1.5 text-xs font-semibold text-[var(--pc-warning)]">
-                {t('permissions.rulesAsk')}
-              </div>
+              <div className="mb-1.5 text-xs font-semibold text-[var(--pc-warning)]">{t('permissions.rulesAsk')}</div>
               <ChipListEditor
                 items={activeLayer?.ask ?? []}
                 disabled={Boolean(activeLayer && !activeLayer.editable)}
@@ -413,9 +348,7 @@ export function PermissionsSection({
             </div>
 
             <div>
-              <div className="mb-1.5 text-xs font-semibold text-[var(--pc-danger)]">
-                {t('permissions.rulesDeny')}
-              </div>
+              <div className="mb-1.5 text-xs font-semibold text-[var(--pc-danger)]">{t('permissions.rulesDeny')}</div>
               <ChipListEditor
                 items={activeLayer?.deny ?? []}
                 disabled={Boolean(activeLayer && !activeLayer.editable)}
@@ -459,11 +392,7 @@ export function PermissionsSection({
                     </StatusBadge>
                   </div>
                 </div>
-                <ActionButton
-                  variant={trusted ? 'ghost' : 'secondary'}
-                  size="xs"
-                  onClick={() => void toggleTrust(folder, !trusted)}
-                >
+                <ActionButton variant={trusted ? 'ghost' : 'secondary'} size="xs" onClick={() => void toggleTrust(folder, !trusted)}>
                   {trusted ? t('permissions.untrustFolder') : t('permissions.trustFolder')}
                 </ActionButton>
               </div>

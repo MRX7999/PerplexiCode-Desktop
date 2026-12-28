@@ -15,11 +15,13 @@
 ### Флаги установщиков
 
 **macOS / Linux (`scripts/install.sh`):**
+
 - `--version <vX.Y.Z>` — установить конкретный тег релиза вместо `latest`.
 - `--dry-run` — показать определённую платформу, URL и план действий без скачивания и изменений.
 - `--uninstall` — удалить установленное приложение (каталог данных `~/.perplexicode` сохраняется).
 
 **Windows PowerShell (`scripts/install.ps1`):**
+
 - `-Version <vX.Y.Z>` — установить конкретную версию.
 - `-DryRun` — предварительный просмотр действий без изменений.
 - `-Uninstall` — удалить приложение.
@@ -28,13 +30,13 @@
 
 Установщики также можно скачать вручную со страницы [GitHub Releases](https://github.com/MRX7999/PerplexiCode-Desktop/releases/latest):
 
-| Платформа | Минимальная ОС | Имя файла |
-| --- | --- | --- |
-| macOS (Apple Silicon, arm64) | macOS 13.5+ | `PerplexiCode-Desktop-macos-arm64.dmg` |
-| macOS (Intel, x64) | macOS 13.5+ | `PerplexiCode-Desktop-macos-x64.dmg` |
-| Windows (x64) | Windows 10 / 11 | `PerplexiCode-Desktop-windows-x64-setup.exe` |
-| Linux Debian / Ubuntu (x64) | WebKitGTK 4.1 | `PerplexiCode-Desktop-linux-x64.deb` |
-| Linux Portable (x64) | WebKitGTK 4.1 | `PerplexiCode-Desktop-linux-x64.AppImage` |
+| Платформа                    | Минимальная ОС  | Имя файла                                    |
+| ---------------------------- | --------------- | -------------------------------------------- |
+| macOS (Apple Silicon, arm64) | macOS 13.5+     | `PerplexiCode-Desktop-macos-arm64.dmg`       |
+| macOS (Intel, x64)           | macOS 13.5+     | `PerplexiCode-Desktop-macos-x64.dmg`         |
+| Windows (x64)                | Windows 10 / 11 | `PerplexiCode-Desktop-windows-x64-setup.exe` |
+| Linux Debian / Ubuntu (x64)  | WebKitGTK 4.1   | `PerplexiCode-Desktop-linux-x64.deb`         |
+| Linux Portable (x64)         | WebKitGTK 4.1   | `PerplexiCode-Desktop-linux-x64.AppImage`    |
 
 Приложение поставляется со встроенной средой Node.js 24.24.0 для сайдкара — устанавливать Node.js отдельно конечным пользователям **не требуется**.
 

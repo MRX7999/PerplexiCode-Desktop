@@ -109,13 +109,7 @@ describe('SettingsView', () => {
       return {};
     }) as typeof rpc.call);
 
-    render(
-      <SettingsView
-        initialSettings={initial}
-        initialModels={models}
-        initialSection="models"
-      />,
-    );
+    render(<SettingsView initialSettings={initial} initialModels={models} initialSection="models" />);
 
     await waitFor(() => {
       expect(callSpy).toHaveBeenCalledWith('routing.get', {});

@@ -1,38 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import type {
-  LibraryItem,
-  LibraryKind,
-  LibraryScope,
-  SkillScanReport,
-  SkillSearchResult,
-} from '@pcd/protocol';
-import {
-  Bot,
-  Download,
-  ExternalLink,
-  Eye,
-  FileCode2,
-  Plus,
-  RefreshCw,
-  Search,
-  ShieldAlert,
-  ShieldBan,
-  Sparkles,
-  Trash2,
-} from 'lucide-react';
+import type { LibraryItem, LibraryKind, LibraryScope, SkillScanReport, SkillSearchResult } from '@pcd/protocol';
+import { Bot, Download, ExternalLink, Eye, FileCode2, Plus, RefreshCw, Search, ShieldAlert, ShieldBan, Sparkles, Trash2 } from 'lucide-react';
 import { rpc, RpcCallError } from '../../lib/rpc';
 import { common } from '../../i18n/common';
 import { toast } from '../../stores';
-import {
-  ActionButton,
-  ConfirmDialog,
-  ModalDialog,
-  SectionCard,
-  SectionHeader,
-  SelectInput,
-  StatusBadge,
-  TextInput,
-} from '../settings/shared/ui';
+import { ActionButton, ConfirmDialog, ModalDialog, SectionCard, SectionHeader, SelectInput, StatusBadge, TextInput } from '../settings/shared/ui';
 import { shellOpenExternal } from '../settings/shared/shellBridge';
 import { validateSlug } from '../settings/shared/validation';
 import { libraryStrings } from './strings';
@@ -130,11 +102,7 @@ export function LibraryView({ cwd, section }: LibraryViewProps) {
       if (item.kind !== activeKind) return false;
       if (scopeFilter !== 'all' && item.scope !== scopeFilter) return false;
       if (!q) return true;
-      return (
-        item.name.toLowerCase().includes(q) ||
-        item.description.toLowerCase().includes(q) ||
-        (item.details.title || '').toLowerCase().includes(q)
-      );
+      return item.name.toLowerCase().includes(q) || item.description.toLowerCase().includes(q) || (item.details.title || '').toLowerCase().includes(q);
     });
   }, [items, activeKind, scopeFilter, query]);
 
@@ -245,12 +213,7 @@ export function LibraryView({ cwd, section }: LibraryViewProps) {
     }
   };
 
-  const handleInstallRegistrySkill = async (
-    skill: SkillSearchResult,
-    scope: 'user' | 'project',
-    allowRisky?: boolean,
-    hash?: string,
-  ) => {
+  const handleInstallRegistrySkill = async (skill: SkillSearchResult, scope: 'user' | 'project', allowRisky?: boolean, hash?: string) => {
     setInstallingSkillId(skill.id);
     try {
       const res = await rpc.call('skills.install', {
@@ -275,18 +238,11 @@ export function LibraryView({ cwd, section }: LibraryViewProps) {
       // Clean or confirmed review install succeeded
       setPendingScan(null);
       if (res.item) {
-        setItems((prev) => [
-          ...prev.filter((i) => !(i.kind === res.item!.kind && i.name === res.item!.name && i.scope === res.item!.scope)),
-          res.item!,
-        ]);
+        setItems((prev) => [...prev.filter((i) => !(i.kind === res.item!.kind && i.name === res.item!.name && i.scope === res.item!.scope)), res.item!]);
       } else {
         await loadLibrary();
       }
-      toast.success(
-        res.scan.verdict === 'clean'
-          ? t('scanCleanToast', { name: skill.name })
-          : t('installedToast', { name: skill.name }),
-      );
+      toast.success(res.scan.verdict === 'clean' ? t('scanCleanToast', { name: skill.name }) : t('installedToast', { name: skill.name }));
     } catch (err) {
       handleError(err);
     } finally {
@@ -341,9 +297,7 @@ export function LibraryView({ cwd, section }: LibraryViewProps) {
                   aria-pressed={active}
                   onClick={() => setActiveKind(id)}
                   className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-xs font-medium transition-colors ${
-                    active
-                      ? 'bg-[var(--pc-accent-soft)] text-[var(--pc-accent)]'
-                      : 'text-[var(--pc-text-secondary)] hover:text-[var(--pc-text-primary)]'
+                    active ? 'bg-[var(--pc-accent-soft)] text-[var(--pc-accent)]' : 'text-[var(--pc-text-secondary)] hover:text-[var(--pc-text-primary)]'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -356,13 +310,7 @@ export function LibraryView({ cwd, section }: LibraryViewProps) {
           <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
             <div className="relative min-w-[180px] max-w-xs flex-1">
               <Search className="pointer-events-none absolute top-2 left-2.5 h-3.5 w-3.5 text-[var(--pc-text-muted)]" />
-              <TextInput
-                type="search"
-                value={query}
-                placeholder={t('searchPlaceholder')}
-                onChange={setQuery}
-                className="pl-8"
-              />
+              <TextInput type="search" value={query} placeholder={t('searchPlaceholder')} onChange={setQuery} className="pl-8" />
             </div>
             <SelectInput
               ariaLabel={t('scopeAll')}
@@ -393,9 +341,7 @@ export function LibraryView({ cwd, section }: LibraryViewProps) {
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-sm font-semibold text-[var(--pc-text-primary)]">
-                      {item.details.title || item.name}
-                    </span>
+                    <span className="text-sm font-semibold text-[var(--pc-text-primary)]">{item.details.title || item.name}</span>
                     <code className="font-mono text-[11px] text-[var(--pc-text-muted)]">{item.name}</code>
                     <StatusBadge tone="neutral">
                       {item.scope === 'builtin'
@@ -432,10 +378,7 @@ export function LibraryView({ cwd, section }: LibraryViewProps) {
                   {item.details.tools && item.details.tools.length > 0 && (
                     <div className="mt-1.5 flex flex-wrap gap-1">
                       {item.details.tools.map((tool) => (
-                        <span
-                          key={tool}
-                          className="rounded bg-[var(--pc-matte-code)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--pc-text-secondary)]"
-                        >
+                        <span key={tool} className="rounded bg-[var(--pc-matte-code)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--pc-text-secondary)]">
                           {tool}
                         </span>
                       ))}
@@ -450,20 +393,12 @@ export function LibraryView({ cwd, section }: LibraryViewProps) {
                   </ActionButton>
                   {item.scope === 'builtin' && !item.installed && (
                     <>
-                      <ActionButton
-                        variant="secondary"
-                        size="xs"
-                        onClick={() => void handleInstallBuiltin(item, 'user')}
-                      >
+                      <ActionButton variant="secondary" size="xs" onClick={() => void handleInstallBuiltin(item, 'user')}>
                         <Download className="h-3.5 w-3.5" />
                         <span>{t('installUser')}</span>
                       </ActionButton>
                       {cwd && (
-                        <ActionButton
-                          variant="secondary"
-                          size="xs"
-                          onClick={() => void handleInstallBuiltin(item, 'project')}
-                        >
+                        <ActionButton variant="secondary" size="xs" onClick={() => void handleInstallBuiltin(item, 'project')}>
                           <Download className="h-3.5 w-3.5" />
                           <span>{t('installProject')}</span>
                         </ActionButton>
@@ -471,12 +406,7 @@ export function LibraryView({ cwd, section }: LibraryViewProps) {
                     </>
                   )}
                   {item.scope !== 'builtin' && (
-                    <ActionButton
-                      variant="ghost"
-                      size="xs"
-                      ariaLabel={t('remove')}
-                      onClick={() => setRemovingItem(item)}
-                    >
+                    <ActionButton variant="ghost" size="xs" ariaLabel={t('remove')} onClick={() => setRemovingItem(item)}>
                       <Trash2 className="h-3.5 w-3.5 text-[var(--pc-danger)]" />
                     </ActionButton>
                   )}
@@ -505,12 +435,7 @@ export function LibraryView({ cwd, section }: LibraryViewProps) {
                     className="pl-8"
                   />
                 </div>
-                <ActionButton
-                  variant="primary"
-                  size="sm"
-                  disabled={regSearching || !regQuery.trim()}
-                  onClick={() => void handleSearchSkills()}
-                >
+                <ActionButton variant="primary" size="sm" disabled={regSearching || !regQuery.trim()} onClick={() => void handleSearchSkills()}>
                   {regSearching ? t('registrySearching') : t('registrySearchBtn')}
                 </ActionButton>
               </div>
@@ -531,29 +456,19 @@ export function LibraryView({ cwd, section }: LibraryViewProps) {
               {regResults !== null && (
                 <div className="divide-y divide-[var(--pc-matte-border)]">
                   {regResults.length === 0 ? (
-                    <div className="py-6 text-center text-xs text-[var(--pc-text-muted)]">
-                      {t('registryNoResults')}
-                    </div>
+                    <div className="py-6 text-center text-xs text-[var(--pc-text-muted)]">{t('registryNoResults')}</div>
                   ) : (
                     regResults.map((skill) => {
                       const busy = installingSkillId === skill.id;
                       return (
-                        <div
-                          key={skill.id}
-                          data-testid={`skill-result-${skill.id}`}
-                          className="flex flex-wrap items-start justify-between gap-3 py-3"
-                        >
+                        <div key={skill.id} data-testid={`skill-result-${skill.id}`} className="flex flex-wrap items-start justify-between gap-3 py-3">
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span className="text-xs font-semibold text-[var(--pc-text-primary)]">{skill.name}</span>
                               <StatusBadge tone="accent">{skill.registry}</StatusBadge>
-                              {skill.suspicious && (
-                                <StatusBadge tone="danger">{t('registrySuspicious')}</StatusBadge>
-                              )}
+                              {skill.suspicious && <StatusBadge tone="danger">{t('registrySuspicious')}</StatusBadge>}
                               {typeof skill.installs === 'number' && (
-                                <span className="text-[11px] text-[var(--pc-text-muted)]">
-                                  {t('registryInstalls', { count: skill.installs })}
-                                </span>
+                                <span className="text-[11px] text-[var(--pc-text-muted)]">{t('registryInstalls', { count: skill.installs })}</span>
                               )}
                             </div>
                             <p className="mt-0.5 text-xs text-[var(--pc-text-secondary)]">{skill.description}</p>
@@ -573,22 +488,12 @@ export function LibraryView({ cwd, section }: LibraryViewProps) {
                           </div>
 
                           <div className="flex shrink-0 items-center gap-1.5">
-                            <ActionButton
-                              variant="secondary"
-                              size="xs"
-                              disabled={busy}
-                              onClick={() => void handleInstallRegistrySkill(skill, 'user')}
-                            >
+                            <ActionButton variant="secondary" size="xs" disabled={busy} onClick={() => void handleInstallRegistrySkill(skill, 'user')}>
                               <Download className="h-3 w-3" />
                               <span>{t('registryInstallUser')}</span>
                             </ActionButton>
                             {cwd && (
-                              <ActionButton
-                                variant="secondary"
-                                size="xs"
-                                disabled={busy}
-                                onClick={() => void handleInstallRegistrySkill(skill, 'project')}
-                              >
+                              <ActionButton variant="secondary" size="xs" disabled={busy} onClick={() => void handleInstallRegistrySkill(skill, 'project')}>
                                 <Download className="h-3 w-3" />
                                 <span>{t('registryInstallProject')}</span>
                               </ActionButton>
@@ -677,25 +582,14 @@ export function LibraryView({ cwd, section }: LibraryViewProps) {
             <label htmlFor="lib-create-name" className="block text-xs font-medium text-[var(--pc-text-primary)]">
               {t('nameLabel')}
             </label>
-            <TextInput
-              id="lib-create-name"
-              value={createName}
-              placeholder={t('namePlaceholder')}
-              onChange={setCreateName}
-              className="font-mono"
-            />
+            <TextInput id="lib-create-name" value={createName} placeholder={t('namePlaceholder')} onChange={setCreateName} className="font-mono" />
           </div>
 
           <div className="space-y-1">
             <label htmlFor="lib-create-desc" className="block text-xs font-medium text-[var(--pc-text-primary)]">
               {t('descLabel')}
             </label>
-            <TextInput
-              id="lib-create-desc"
-              value={createDesc}
-              placeholder={t('descPlaceholder')}
-              onChange={setCreateDesc}
-            />
+            <TextInput id="lib-create-desc" value={createDesc} placeholder={t('descPlaceholder')} onChange={setCreateDesc} />
           </div>
 
           <div className="space-y-1">
@@ -738,9 +632,7 @@ export function LibraryView({ cwd, section }: LibraryViewProps) {
       {/* Safety Scan Verdict Modal (review vs blocked) */}
       <ModalDialog
         open={Boolean(pendingScan)}
-        title={
-          pendingScan?.scan.verdict === 'blocked' ? t('scanBlockedTitle') : t('scanReviewTitle')
-        }
+        title={pendingScan?.scan.verdict === 'blocked' ? t('scanBlockedTitle') : t('scanReviewTitle')}
         maxWidth="max-w-xl"
         onClose={() => setPendingScan(null)}
         footer={
@@ -757,15 +649,7 @@ export function LibraryView({ cwd, section }: LibraryViewProps) {
                 variant="danger"
                 data-testid="skill-scan-confirm-risky"
                 disabled={installingSkillId === pendingScan?.skill.id}
-                onClick={() =>
-                  pendingScan &&
-                  void handleInstallRegistrySkill(
-                    pendingScan.skill,
-                    pendingScan.scope,
-                    true,
-                    pendingScan.hash,
-                  )
-                }
+                onClick={() => pendingScan && void handleInstallRegistrySkill(pendingScan.skill, pendingScan.scope, true, pendingScan.hash)}
               >
                 {t('scanReviewConfirm')}
               </ActionButton>
@@ -789,9 +673,7 @@ export function LibraryView({ cwd, section }: LibraryViewProps) {
               )}
               <div>
                 <div className="font-semibold">{pendingScan.skill.name}</div>
-                <p className="mt-0.5 text-[var(--pc-text-secondary)]">
-                  {pendingScan.scan.verdict === 'blocked' ? t('scanBlockedBody') : t('scanReviewBody')}
-                </p>
+                <p className="mt-0.5 text-[var(--pc-text-secondary)]">{pendingScan.scan.verdict === 'blocked' ? t('scanBlockedBody') : t('scanReviewBody')}</p>
               </div>
             </div>
 
@@ -809,15 +691,7 @@ export function LibraryView({ cwd, section }: LibraryViewProps) {
                     {pendingScan.scan.findings.map((f, idx) => (
                       <tr key={`${f.rule}-${idx}`}>
                         <td className="px-3 py-2">
-                          <StatusBadge
-                            tone={
-                              f.severity === 'high'
-                                ? 'danger'
-                                : f.severity === 'medium'
-                                  ? 'warning'
-                                  : 'info'
-                            }
-                          >
+                          <StatusBadge tone={f.severity === 'high' ? 'danger' : f.severity === 'medium' ? 'warning' : 'info'}>
                             {f.severity === 'high'
                               ? t('severity.high')
                               : f.severity === 'medium'

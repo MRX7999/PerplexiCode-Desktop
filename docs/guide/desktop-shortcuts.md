@@ -38,14 +38,14 @@ PerplexiCode Desktop registers the `perplexicode://` URL scheme (with single-ins
 
 Verified against `src-tauri/src/desktop.rs` (native menu & global shortcut) and `app/src/lib/hooks.ts` (in-app shortcuts):
 
-| Action | macOS | Windows / Linux |
-| --- | --- | --- |
-| Toggle Quick Entry (global) | `⌥ Space` (`Alt+Space`) | `Alt+Space` |
-| New Session (current workspace tab; native menu starts New Chat) | `⌘ N` | `Ctrl+N` |
-| Switch to Chat / Cowork / Code | `⌘ 1` / `⌘ 2` / `⌘ 3` | `Ctrl+1` / `Ctrl+2` / `Ctrl+3` |
-| Command Palette / Quick Switcher | `⌘ K` or `⌘ ⇧ P` | `Ctrl+K` or `Ctrl+Shift+P` |
-| Focus Composer | `⌘ L` | `Ctrl+L` |
-| Toggle Sidebar | `⌘ B` | `Ctrl+B` |
-| Toggle Right Panel | `⌘ \` | `Ctrl+\` |
-| Open Settings | `⌘ ,` | `Ctrl+,` |
-| Send Message | `Enter` (or `⌘ Enter` if `sendOnEnter` is off) | `Enter` (or `Ctrl+Enter` if `sendOnEnter` is off) |
+| Action                                                           | macOS                                          | Windows / Linux                                   |
+| ---------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------- |
+| Toggle Quick Entry (global)                                      | `⌥ Space` (`Alt+Space`)                        | `Alt+Space`                                       |
+| New Session (current workspace tab; native menu starts New Chat) | `⌘ N`                                          | `Ctrl+N`                                          |
+| Switch to Chat / Cowork / Code                                   | `⌘ 1` / `⌘ 2` / `⌘ 3`                          | `Ctrl+1` / `Ctrl+2` / `Ctrl+3`                    |
+| Command Palette / Quick Switcher                                 | `⌘ K` or `⌘ ⇧ P`                               | `Ctrl+K` or `Ctrl+Shift+P`                        |
+| Focus Composer                                                   | `⌘ L`                                          | `Ctrl+L`                                          |
+| Toggle Sidebar                                                   | `⌘ B`                                          | `Ctrl+B`                                          |
+| Toggle Right Panel                                               | `⌘ \`                                          | `Ctrl+\`                                          |
+| Open Settings                                                    | `⌘ ,`                                          | `Ctrl+,`                                          |
+| Send Message                                                     | `Enter` (or `⌘ Enter` if `sendOnEnter` is off) | `Enter` (or `Ctrl+Enter` if `sendOnEnter` is off) |

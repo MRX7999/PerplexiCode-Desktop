@@ -15,16 +15,7 @@
 export type DiffLine = { type: ' ' | '+' | '-' | '@'; text: string };
 
 export type AskKind =
-  | 'tool'
-  | 'command'
-  | 'followup'
-  | 'completion_result'
-  | 'mode_switch'
-  | 'new_task'
-  | 'request_limit'
-  | 'mistake_limit'
-  | 'api_failed'
-  | 'resume_task';
+  'tool' | 'command' | 'followup' | 'completion_result' | 'mode_switch' | 'new_task' | 'request_limit' | 'mistake_limit' | 'api_failed' | 'resume_task';
 
 export interface ToolInfo {
   name: string;
@@ -47,18 +38,7 @@ export interface ToolInfo {
 }
 
 export type UiMessageType =
-  | 'user'
-  | 'text'
-  | 'reasoning'
-  | 'tool'
-  | 'command'
-  | 'completion'
-  | 'followup'
-  | 'error'
-  | 'info'
-  | 'checkpoint'
-  | 'subtask'
-  | 'api_req';
+  'user' | 'text' | 'reasoning' | 'tool' | 'command' | 'completion' | 'followup' | 'error' | 'info' | 'checkpoint' | 'subtask' | 'api_req';
 
 export interface UiMessage {
   id: string;
@@ -150,16 +130,7 @@ export type VerificationStatus = 'verified' | 'needs_review' | 'failed' | 'block
 /** Claude Code compatible permission modes. */
 export type PermissionMode = 'default' | 'acceptEdits' | 'plan' | 'bypassPermissions';
 
-export type ComputeMode =
-  | 'search'
-  | 'computer'
-  | 'light'
-  | 'standard'
-  | 'high'
-  | 'ultra'
-  | 'research'
-  | 'agentic_research'
-  | 'labs';
+export type ComputeMode = 'search' | 'computer' | 'light' | 'standard' | 'high' | 'ultra' | 'research' | 'agentic_research' | 'labs';
 
 export interface ModelSelection {
   baseModelId: string;
@@ -174,7 +145,19 @@ export type CoreEvent =
   | { type: 'session_start'; mode: string; cwd: string; resumed: boolean }
   | { type: 'user'; text: string }
   | { type: 'request_start'; model: string }
-  | { type: 'request_end'; model: string; account?: string; promptChars: number; setupChars?: number; setupMessages?: number; durationMs: number; followUp: boolean; ok: boolean; error?: string; routeLine?: string }
+  | {
+      type: 'request_end';
+      model: string;
+      account?: string;
+      promptChars: number;
+      setupChars?: number;
+      setupMessages?: number;
+      durationMs: number;
+      followUp: boolean;
+      ok: boolean;
+      error?: string;
+      routeLine?: string;
+    }
   | { type: 'assistant'; text: string; tools: string[] }
   | { type: 'tool_start'; tool: string; params: Record<string, string> }
   | { type: 'tool_end'; tool: string; ok: boolean; summary: string }
@@ -213,16 +196,7 @@ export interface AutoApproveSettings {
 }
 
 /** Roles of multi-model action routing (core/modelRouting.ts MODEL_ACTION_ROLES). */
-export type ModelActionRole =
-  | 'architect'
-  | 'code'
-  | 'debug'
-  | 'review'
-  | 'ask'
-  | 'orchestrator'
-  | 'subtask'
-  | 'quickEdit'
-  | 'compact';
+export type ModelActionRole = 'architect' | 'code' | 'debug' | 'review' | 'ask' | 'orchestrator' | 'subtask' | 'quickEdit' | 'compact';
 
 export interface ModelRouteRule {
   /** Base model id; undefined = inherit the picker model. */

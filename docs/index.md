@@ -79,15 +79,15 @@ features:
 
 <p class="pc-landing-lead">A factual comparison with Claude Desktop, the PerplexiCode Kilo VS Code extension, and the PerKilo fork.</p>
 
-| Capability | PerplexiCode Desktop | Claude Desktop | PerplexiCode Kilo (VS Code / `pcode`) | PerKilo Fork (`diilka/PerKilo`) |
-| --- | --- | --- | --- | --- |
-| **Runtime & Shell** | Native Tauri 2 (Rust + system WebView) + Node sidecar | Electron | VS Code extension host / Node CLI | Electron 34 (WIP JS rewrite) |
-| **Platforms** | macOS (arm64/x64), Windows x64, Linux x64 | macOS, Windows | Cross-platform (inside IDE / terminal) | macOS only |
-| **Primary Model Backend** | Perplexity Pro / Max subscription + OpenAI-compatible / Ollama | Anthropic Claude subscription | Perplexity Pro / Max subscription + OpenAI-compatible / Ollama | Perplexity subscription |
-| **Workspaces** | Chat, Cowork (folder tasks), Code (repo + worktrees) | Chat, Cowork, Claude Code | IDE Code agent + `pcode` CLI | Coding workbench |
-| **Agent Core** | Byte-identical vendored PerplexiCode Kilo v4.6.0 (`core/UPSTREAM.json`) | Proprietary Anthropic runtime | Source of truth (v4.6.0) | Partial JS port from earlier commit |
-| **Secret Storage** | OS Keychain via Rust shell (never exposed to WebView) | OS Keychain | VS Code SecretStorage / `0600` CLI file | macOS Keychain |
-| **Shared State (`~/.perplexicode`)** | Shares sessions, skills, agents, MCP, trust with `pcode` &amp; extension | Separate | Shares `~/.perplexicode` | Separate |
-| **License** | MIT | Proprietary | MIT | MIT |
+| Capability                           | PerplexiCode Desktop                                                     | Claude Desktop                | PerplexiCode Kilo (VS Code / `pcode`)                          | PerKilo Fork (`diilka/PerKilo`)     |
+| ------------------------------------ | ------------------------------------------------------------------------ | ----------------------------- | -------------------------------------------------------------- | ----------------------------------- |
+| **Runtime & Shell**                  | Native Tauri 2 (Rust + system WebView) + Node sidecar                    | Electron                      | VS Code extension host / Node CLI                              | Electron 34 (WIP JS rewrite)        |
+| **Platforms**                        | macOS (arm64/x64), Windows x64, Linux x64                                | macOS, Windows                | Cross-platform (inside IDE / terminal)                         | macOS only                          |
+| **Primary Model Backend**            | Perplexity Pro / Max subscription + OpenAI-compatible / Ollama           | Anthropic Claude subscription | Perplexity Pro / Max subscription + OpenAI-compatible / Ollama | Perplexity subscription             |
+| **Workspaces**                       | Chat, Cowork (folder tasks), Code (repo + worktrees)                     | Chat, Cowork, Claude Code     | IDE Code agent + `pcode` CLI                                   | Coding workbench                    |
+| **Agent Core**                       | Byte-identical vendored PerplexiCode Kilo v4.6.0 (`core/UPSTREAM.json`)  | Proprietary Anthropic runtime | Source of truth (v4.6.0)                                       | Partial JS port from earlier commit |
+| **Secret Storage**                   | OS Keychain via Rust shell (never exposed to WebView)                    | OS Keychain                   | VS Code SecretStorage / `0600` CLI file                        | macOS Keychain                      |
+| **Shared State (`~/.perplexicode`)** | Shares sessions, skills, agents, MCP, trust with `pcode` &amp; extension | Separate                      | Shares `~/.perplexicode`                                       | Separate                            |
+| **License**                          | MIT                                                                      | Proprietary                   | MIT                                                            | MIT                                 |
 
 </div>

@@ -6,14 +6,15 @@ PerplexiCode Desktop uses the layered permission and hook engine from the vendor
 
 Open **Settings → Permissions** (`permissions.get`, `permissions.setRules`) to inspect and edit rules across scopes (`PermissionRuleLayer`):
 
-| Scope | Description |
-| --- | --- |
-| `user` | Global rules in `~/.perplexicode/settings.json` / `~/.claude/settings.json`. |
+| Scope     | Description                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------------ |
+| `user`    | Global rules in `~/.perplexicode/settings.json` / `~/.claude/settings.json`.                     |
 | `project` | Shared repository rules in `<workspace>/.perplexicode/settings.json` or `.claude/settings.json`. |
-| `local` | Machine-local overrides for a single workspace. |
-| `managed` | Read-only organization/system policy layer when present. |
+| `local`   | Machine-local overrides for a single workspace.                                                  |
+| `managed` | Read-only organization/system policy layer when present.                                         |
 
 Each layer defines three lists plus an optional `defaultMode`:
+
 - **`allow`** — tools or commands allowed without prompting (e.g., `Bash(git status:*)`, `mcp__github__list_issues`).
 - **`ask`** — tools or commands that always prompt for confirmation (and are **refused** in Full Auto).
 - **`deny`** — tools or commands that are always blocked, regardless of permission mode or Full Auto.

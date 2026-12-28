@@ -42,7 +42,19 @@ export function mockInfo(): AppInfo {
 }
 
 export const agentDefaults: AgentSettings = {
-  autoApprove: { enabled: true, read: true, readOutsideWorkspace: false, write: false, execute: false, modeSwitch: true, subtasks: true, todo: true, retry: true, mcp: false, web: true },
+  autoApprove: {
+    enabled: true,
+    read: true,
+    readOutsideWorkspace: false,
+    write: false,
+    execute: false,
+    modeSwitch: true,
+    subtasks: true,
+    todo: true,
+    retry: true,
+    mcp: false,
+    web: true,
+  },
   allowedCommands: ['npm test', 'npm run lint', 'git status', 'git diff'],
   deniedCommands: ['rm -rf /', 'git push --force'],
   maxRequests: 60,
@@ -125,15 +137,98 @@ export function mockAccounts(now: number): AccountSummary[] {
 }
 
 export const mockModels: ModelInfo[] = [
-  { id: 'pplx_pro', label: 'Best', category: 'Auto', description: 'Picks the best model for each request', requiredPlan: 'pro', supportsThinking: false, provider: 'PERPLEXITY', available: true },
-  { id: 'claude_sonnet_5', label: 'Claude Sonnet 5', category: 'Anthropic', description: "Anthropic's fast, capable model", requiredPlan: 'pro', supportsThinking: true, provider: 'ANTHROPIC', isNew: true, available: true },
-  { id: 'claude_opus_48', label: 'Claude Opus 4.8', category: 'Anthropic', description: "Anthropic's most capable model", requiredPlan: 'max', supportsThinking: true, provider: 'ANTHROPIC', available: true },
-  { id: 'gpt56_sol', label: 'GPT-5.6 Sol', category: 'OpenAI', description: "OpenAI's most powerful model", requiredPlan: 'pro', supportsThinking: true, provider: 'OPENAI', available: true },
-  { id: 'gpt56_terra', label: 'GPT-5.6 Terra', category: 'OpenAI', description: "OpenAI's versatile model", requiredPlan: 'pro', supportsThinking: true, provider: 'OPENAI', available: true },
-  { id: 'gemini_35_pro', label: 'Gemini 3.5 Pro', category: 'Google', description: "Google's latest model", requiredPlan: 'pro', supportsThinking: true, provider: 'GOOGLE', available: true },
-  { id: 'grok_5', label: 'Grok 5', category: 'xAI', description: "xAI's latest model", requiredPlan: 'pro', supportsThinking: true, provider: 'XAI', available: true },
-  { id: 'sonar', label: 'Sonar', category: 'Perplexity', description: "Perplexity's fast model", requiredPlan: 'free', supportsThinking: false, provider: 'PERPLEXITY', available: true },
-  { id: 'kimi_k3', label: 'Kimi K3', category: 'Moonshot', description: 'Open-weights model hosted by Perplexity', requiredPlan: 'max', supportsThinking: true, provider: 'MOONSHOT', isNew: true, available: false },
+  {
+    id: 'pplx_pro',
+    label: 'Best',
+    category: 'Auto',
+    description: 'Picks the best model for each request',
+    requiredPlan: 'pro',
+    supportsThinking: false,
+    provider: 'PERPLEXITY',
+    available: true,
+  },
+  {
+    id: 'claude_sonnet_5',
+    label: 'Claude Sonnet 5',
+    category: 'Anthropic',
+    description: "Anthropic's fast, capable model",
+    requiredPlan: 'pro',
+    supportsThinking: true,
+    provider: 'ANTHROPIC',
+    isNew: true,
+    available: true,
+  },
+  {
+    id: 'claude_opus_48',
+    label: 'Claude Opus 4.8',
+    category: 'Anthropic',
+    description: "Anthropic's most capable model",
+    requiredPlan: 'max',
+    supportsThinking: true,
+    provider: 'ANTHROPIC',
+    available: true,
+  },
+  {
+    id: 'gpt56_sol',
+    label: 'GPT-5.6 Sol',
+    category: 'OpenAI',
+    description: "OpenAI's most powerful model",
+    requiredPlan: 'pro',
+    supportsThinking: true,
+    provider: 'OPENAI',
+    available: true,
+  },
+  {
+    id: 'gpt56_terra',
+    label: 'GPT-5.6 Terra',
+    category: 'OpenAI',
+    description: "OpenAI's versatile model",
+    requiredPlan: 'pro',
+    supportsThinking: true,
+    provider: 'OPENAI',
+    available: true,
+  },
+  {
+    id: 'gemini_35_pro',
+    label: 'Gemini 3.5 Pro',
+    category: 'Google',
+    description: "Google's latest model",
+    requiredPlan: 'pro',
+    supportsThinking: true,
+    provider: 'GOOGLE',
+    available: true,
+  },
+  {
+    id: 'grok_5',
+    label: 'Grok 5',
+    category: 'xAI',
+    description: "xAI's latest model",
+    requiredPlan: 'pro',
+    supportsThinking: true,
+    provider: 'XAI',
+    available: true,
+  },
+  {
+    id: 'sonar',
+    label: 'Sonar',
+    category: 'Perplexity',
+    description: "Perplexity's fast model",
+    requiredPlan: 'free',
+    supportsThinking: false,
+    provider: 'PERPLEXITY',
+    available: true,
+  },
+  {
+    id: 'kimi_k3',
+    label: 'Kimi K3',
+    category: 'Moonshot',
+    description: 'Open-weights model hosted by Perplexity',
+    requiredPlan: 'max',
+    supportsThinking: true,
+    provider: 'MOONSHOT',
+    isNew: true,
+    available: false,
+  },
 ];
 
 export const mockComputeModes: ComputeModeOption[] = [
@@ -146,18 +241,72 @@ export const mockComputeModes: ComputeModeOption[] = [
 
 export const mockModes: ModeInfo[] = [
   { slug: 'code', name: 'Code', icon: 'code', description: 'Write, modify and refactor code', whenToUse: 'Implementation work', kinds: ['code', 'cowork'] },
-  { slug: 'architect', name: 'Architect', icon: 'layers', description: 'Plan and design before implementation', whenToUse: 'Design and planning', kinds: ['code', 'cowork', 'chat'] },
-  { slug: 'ask', name: 'Ask', icon: 'message-circle', description: 'Answers and explanations, no edits', whenToUse: 'Questions', kinds: ['code', 'cowork', 'chat'] },
+  {
+    slug: 'architect',
+    name: 'Architect',
+    icon: 'layers',
+    description: 'Plan and design before implementation',
+    whenToUse: 'Design and planning',
+    kinds: ['code', 'cowork', 'chat'],
+  },
+  {
+    slug: 'ask',
+    name: 'Ask',
+    icon: 'message-circle',
+    description: 'Answers and explanations, no edits',
+    whenToUse: 'Questions',
+    kinds: ['code', 'cowork', 'chat'],
+  },
   { slug: 'debug', name: 'Debug', icon: 'bug', description: 'Diagnose and fix problems', whenToUse: 'Bugs and failures', kinds: ['code', 'cowork'] },
-  { slug: 'orchestrator', name: 'Orchestrator', icon: 'workflow', description: 'Splits work into subtasks for other modes', whenToUse: 'Large multi-step tasks', kinds: ['code', 'cowork'] },
-  { slug: 'review', name: 'Review', icon: 'shield-check', description: 'Reviews local changes for bugs and regressions', whenToUse: 'Before committing', kinds: ['code'] },
+  {
+    slug: 'orchestrator',
+    name: 'Orchestrator',
+    icon: 'workflow',
+    description: 'Splits work into subtasks for other modes',
+    whenToUse: 'Large multi-step tasks',
+    kinds: ['code', 'cowork'],
+  },
+  {
+    slug: 'review',
+    name: 'Review',
+    icon: 'shield-check',
+    description: 'Reviews local changes for bugs and regressions',
+    whenToUse: 'Before committing',
+    kinds: ['code'],
+  },
 ];
 
 export function mockProjects(now: number): Project[] {
   return [
-    { id: 'prj-desktop', name: 'perplexicode-desktop', path: `${HOME}/dev/perplexicode-desktop`, instructions: 'TypeScript strict. Tests with vitest. Never edit core/upstream.', pinned: true, trusted: true, createdAt: now - 20 * DAY, updatedAt: now - 2 * HOUR },
-    { id: 'prj-site', name: 'marketing-site', path: `${HOME}/dev/marketing-site`, instructions: '', pinned: false, trusted: false, createdAt: now - 9 * DAY, updatedAt: now - 3 * DAY },
-    { id: 'prj-notes', name: 'Research notes', instructions: 'Answer concisely, cite sources, prefer primary sources.', pinned: false, trusted: false, createdAt: now - 30 * DAY, updatedAt: now - 6 * DAY },
+    {
+      id: 'prj-desktop',
+      name: 'perplexicode-desktop',
+      path: `${HOME}/dev/perplexicode-desktop`,
+      instructions: 'TypeScript strict. Tests with vitest. Never edit core/upstream.',
+      pinned: true,
+      trusted: true,
+      createdAt: now - 20 * DAY,
+      updatedAt: now - 2 * HOUR,
+    },
+    {
+      id: 'prj-site',
+      name: 'marketing-site',
+      path: `${HOME}/dev/marketing-site`,
+      instructions: '',
+      pinned: false,
+      trusted: false,
+      createdAt: now - 9 * DAY,
+      updatedAt: now - 3 * DAY,
+    },
+    {
+      id: 'prj-notes',
+      name: 'Research notes',
+      instructions: 'Answer concisely, cite sources, prefer primary sources.',
+      pinned: false,
+      trusted: false,
+      createdAt: now - 30 * DAY,
+      updatedAt: now - 6 * DAY,
+    },
   ];
 }
 
@@ -171,12 +320,16 @@ export const repoFiles: Record<string, string> = {
   'README.md': '# PerplexiCode Desktop\n\nNative desktop app for PerplexiCode.\n',
   'package.json': '{\n  "name": "perplexicode-desktop",\n  "private": true,\n  "workspaces": ["app", "packages/*"]\n}\n',
   'app/src/App.tsx': "import { Shell } from './features/shell';\n\nexport function App() {\n  return <Shell />;\n}\n",
-  'app/src/main.tsx': "import { createRoot } from 'react-dom/client';\nimport { App } from './App';\n\ncreateRoot(document.getElementById('root')!).render(<App />);\n",
-  'app/src/lib/rpc.ts': "export const rpc = createClient();\n",
+  'app/src/main.tsx':
+    "import { createRoot } from 'react-dom/client';\nimport { App } from './App';\n\ncreateRoot(document.getElementById('root')!).render(<App />);\n",
+  'app/src/lib/rpc.ts': 'export const rpc = createClient();\n',
   'app/src/stores/sessions.ts': "import { create } from 'zustand';\n\nexport const useSessions = create(() => ({ summaries: {} }));\n",
-  'packages/sidecar/src/main.ts': "import { startServer } from './rpc/server';\n\nconst server = startServer(process.stdin, process.stdout);\nprocess.on('SIGTERM', () => server.close());\n",
-  'packages/sidecar/src/rpc/server.ts': "export function startServer(input: NodeJS.ReadableStream, output: NodeJS.WritableStream) {\n  const pending = new Map<string, () => void>();\n  return { close: () => pending.clear() };\n}\n",
-  'packages/sidecar/src/services/sessions.ts': "export class SessionsService {\n  private readonly sessions = new Map<string, unknown>();\n\n  list() {\n    return [...this.sessions.keys()];\n  }\n}\n",
+  'packages/sidecar/src/main.ts':
+    "import { startServer } from './rpc/server';\n\nconst server = startServer(process.stdin, process.stdout);\nprocess.on('SIGTERM', () => server.close());\n",
+  'packages/sidecar/src/rpc/server.ts':
+    'export function startServer(input: NodeJS.ReadableStream, output: NodeJS.WritableStream) {\n  const pending = new Map<string, () => void>();\n  return { close: () => pending.clear() };\n}\n',
+  'packages/sidecar/src/services/sessions.ts':
+    'export class SessionsService {\n  private readonly sessions = new Map<string, unknown>();\n\n  list() {\n    return [...this.sessions.keys()];\n  }\n}\n',
   'packages/protocol/src/wire.ts': 'export type SessionKind = "chat" | "cowork" | "code";\n',
   'src-tauri/src/main.rs': 'fn main() {\n    perplexicode_desktop::run();\n}\n',
   'src-tauri/tauri.conf.json': '{\n  "productName": "PerplexiCode"\n}\n',
@@ -233,7 +386,8 @@ ${diffLines.map((l) => (l.type === '@' ? l.text : `${l.type}${l.text}`)).join('\
 `;
 
 interface Seed {
-  summary: Omit<SessionSummary, 'selection' | 'permissionMode' | 'fullAuto' | 'worktree' | 'live' | 'requestCount' | 'pinned' | 'archived'> & Partial<SessionSummary>;
+  summary: Omit<SessionSummary, 'selection' | 'permissionMode' | 'fullAuto' | 'worktree' | 'live' | 'requestCount' | 'pinned' | 'archived'> &
+    Partial<SessionSummary>;
   messages: UiMessage[];
   extra?: Partial<SessionSnapshot>;
 }
@@ -249,53 +403,143 @@ function seeds(now: number): Seed[] {
   return [
     // ---------------------------------------------------------------- chat
     {
-      summary: { id: 's-chat-rust', kind: 'chat', title: 'Rust ownership vs. borrowing', cwd: `${CHAT_DIR}/s-chat-rust`, mode: 'ask', state: 'completed', createdAt: t(50), updatedAt: t(42), preview: 'Ownership moves a value; borrowing lends a reference…' },
+      summary: {
+        id: 's-chat-rust',
+        kind: 'chat',
+        title: 'Rust ownership vs. borrowing',
+        cwd: `${CHAT_DIR}/s-chat-rust`,
+        mode: 'ask',
+        state: 'completed',
+        createdAt: t(50),
+        updatedAt: t(42),
+        preview: 'Ownership moves a value; borrowing lends a reference…',
+      },
       messages: [
         msg('m1', t(50), 'user', { text: 'Explain Rust ownership vs. borrowing with one short example each.' }),
         msg('m2', t(50), 'api_req', { status: 'done', meta: { model: 'Claude Sonnet 5', account: 'Personal', durationMs: 4200, promptChars: 2140 } }),
         msg('m3', t(49), 'reasoning', { text: 'The user wants a concise comparison. Show a move, then a shared and a mutable borrow.' }),
         msg('m4', t(49), 'text', {
           text: '**Ownership** moves a value: after the move, the old binding cannot be used.\n\n```rust\nlet a = String::from("hi");\nlet b = a; // a is moved into b\n// println!("{a}"); // error: borrow of moved value\n```\n\n**Borrowing** lends a reference without moving:\n\n```rust\nfn len(s: &String) -> usize { s.len() }\nlet s = String::from("hello");\nlet n = len(&s); // s is still usable\n```\n\nRules: any number of `&T` **or** exactly one `&mut T` at a time [1].',
-          meta: { citations: ['https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html', 'https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html'] },
+          meta: {
+            citations: [
+              'https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html',
+              'https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html',
+            ],
+          },
         }),
-        msg('m5', t(42), 'followup', { suggestions: [{ text: 'What are lifetimes?' }, { text: 'When should I use Rc<RefCell<T>>?' }, { text: 'Show a borrow checker error and its fix' }] }),
+        msg('m5', t(42), 'followup', {
+          suggestions: [{ text: 'What are lifetimes?' }, { text: 'When should I use Rc<RefCell<T>>?' }, { text: 'Show a borrow checker error and its fix' }],
+        }),
       ],
     },
     {
-      summary: { id: 's-chat-stream', kind: 'chat', title: 'Compare SQLite and DuckDB for analytics', cwd: `${CHAT_DIR}/s-chat-stream`, mode: 'ask', state: 'running', createdAt: t(2), updatedAt: t(0), preview: 'DuckDB is a columnar engine…' },
+      summary: {
+        id: 's-chat-stream',
+        kind: 'chat',
+        title: 'Compare SQLite and DuckDB for analytics',
+        cwd: `${CHAT_DIR}/s-chat-stream`,
+        mode: 'ask',
+        state: 'running',
+        createdAt: t(2),
+        updatedAt: t(0),
+        preview: 'DuckDB is a columnar engine…',
+      },
       messages: [
         msg('m1', t(2), 'user', { text: 'Compare SQLite and DuckDB for a local analytics dashboard with ~50M rows.' }),
         msg('m2', t(2), 'api_req', { status: 'running', meta: { model: 'GPT-5.6 Sol' } }),
-        msg('m3', t(1), 'text', { partial: true, text: '**DuckDB** is a columnar, vectorised engine built for analytical scans, so aggregations over 50M rows typically run in' }),
+        msg('m3', t(1), 'text', {
+          partial: true,
+          text: '**DuckDB** is a columnar, vectorised engine built for analytical scans, so aggregations over 50M rows typically run in',
+        }),
       ],
     },
     {
-      summary: { id: 's-chat-trip', kind: 'chat', title: 'Weekend in Kazan: itinerary', cwd: `${CHAT_DIR}/s-chat-trip`, mode: 'ask', state: 'completed', createdAt: t(26 * 60), updatedAt: t(25 * 60), preview: 'Day 1: Kremlin and Kul Sharif mosque…', pinned: true },
+      summary: {
+        id: 's-chat-trip',
+        kind: 'chat',
+        title: 'Weekend in Kazan: itinerary',
+        cwd: `${CHAT_DIR}/s-chat-trip`,
+        mode: 'ask',
+        state: 'completed',
+        createdAt: t(26 * 60),
+        updatedAt: t(25 * 60),
+        preview: 'Day 1: Kremlin and Kul Sharif mosque…',
+        pinned: true,
+      },
       messages: [
         msg('m1', t(26 * 60), 'user', { text: 'Plan a relaxed two-day weekend in Kazan in winter.' }),
-        msg('m2', t(26 * 60), 'text', { text: '**Day 1** — Kazan Kremlin and Kul Sharif mosque in the morning, lunch on Bauman Street, evening at the Old Tatar Quarter.\n\n**Day 2** — Temple of All Religions, then the Kazan Family Centre viewpoint at sunset.', meta: { citations: ['https://visit-tatarstan.com/en/'] } }),
+        msg('m2', t(26 * 60), 'text', {
+          text: '**Day 1** — Kazan Kremlin and Kul Sharif mosque in the morning, lunch on Bauman Street, evening at the Old Tatar Quarter.\n\n**Day 2** — Temple of All Religions, then the Kazan Family Centre viewpoint at sunset.',
+          meta: { citations: ['https://visit-tatarstan.com/en/'] },
+        }),
       ],
     },
     {
-      summary: { id: 's-chat-regex', kind: 'chat', title: 'Regex for semantic versions', cwd: `${CHAT_DIR}/s-chat-regex`, mode: 'ask', state: 'completed', createdAt: t(3 * 24 * 60), updatedAt: t(3 * 24 * 60), preview: '^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)…', projectId: 'prj-notes' },
+      summary: {
+        id: 's-chat-regex',
+        kind: 'chat',
+        title: 'Regex for semantic versions',
+        cwd: `${CHAT_DIR}/s-chat-regex`,
+        mode: 'ask',
+        state: 'completed',
+        createdAt: t(3 * 24 * 60),
+        updatedAt: t(3 * 24 * 60),
+        preview: '^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)…',
+        projectId: 'prj-notes',
+      },
       messages: [
         msg('m1', t(3 * 24 * 60), 'user', { text: 'Regex that validates semver 2.0.0 strings?' }),
-        msg('m2', t(3 * 24 * 60), 'text', { text: 'Use the official pattern from semver.org:\n\n```regex\n^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$\n```' }),
+        msg('m2', t(3 * 24 * 60), 'text', {
+          text: 'Use the official pattern from semver.org:\n\n```regex\n^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$\n```',
+        }),
       ],
     },
     {
-      summary: { id: 's-chat-old', kind: 'chat', title: 'Kubernetes liveness vs readiness probes', cwd: `${CHAT_DIR}/s-chat-old`, mode: 'ask', state: 'completed', createdAt: t(19 * 24 * 60), updatedAt: t(19 * 24 * 60), preview: 'Readiness gates traffic; liveness restarts…' },
-      messages: [msg('m1', t(19 * 24 * 60), 'user', { text: 'Liveness vs readiness probes?' }), msg('m2', t(19 * 24 * 60), 'text', { text: '**Readiness** gates traffic; **liveness** restarts a stuck container.' })],
+      summary: {
+        id: 's-chat-old',
+        kind: 'chat',
+        title: 'Kubernetes liveness vs readiness probes',
+        cwd: `${CHAT_DIR}/s-chat-old`,
+        mode: 'ask',
+        state: 'completed',
+        createdAt: t(19 * 24 * 60),
+        updatedAt: t(19 * 24 * 60),
+        preview: 'Readiness gates traffic; liveness restarts…',
+      },
+      messages: [
+        msg('m1', t(19 * 24 * 60), 'user', { text: 'Liveness vs readiness probes?' }),
+        msg('m2', t(19 * 24 * 60), 'text', { text: '**Readiness** gates traffic; **liveness** restarts a stuck container.' }),
+      ],
     },
 
     // ---------------------------------------------------------------- cowork
     {
-      summary: { id: 's-cowork-report', kind: 'cowork', title: 'Quarterly report from the sales folder', cwd: `${HOME}/Documents/Sales Q4`, mode: 'orchestrator', state: 'running', createdAt: t(18), updatedAt: t(1), preview: 'Merging the three regional spreadsheets…' },
+      summary: {
+        id: 's-cowork-report',
+        kind: 'cowork',
+        title: 'Quarterly report from the sales folder',
+        cwd: `${HOME}/Documents/Sales Q4`,
+        mode: 'orchestrator',
+        state: 'running',
+        createdAt: t(18),
+        updatedAt: t(1),
+        preview: 'Merging the three regional spreadsheets…',
+      },
       messages: [
         msg('m1', t(18), 'user', { text: 'Read the spreadsheets in this folder and draft a Q4 report (summary, charts, risks) as report.md.' }),
         msg('m2', t(17), 'tool', { status: 'done', tool: { name: 'list_files', title: 'Listed Sales Q4 (6 files)', path: '.' } }),
-        msg('m3', t(16), 'subtask', { status: 'done', text: 'Extract totals per region', subtaskId: 'sub-1', tool: { name: 'new_task', title: 'Subtask: extract totals per region', mode: 'code' } }),
-        msg('m4', t(9), 'subtask', { status: 'running', text: 'Draft the narrative and risks', subtaskId: 'sub-2', tool: { name: 'new_task', title: 'Subtask: draft the narrative and risks', mode: 'architect' } }),
+        msg('m3', t(16), 'subtask', {
+          status: 'done',
+          text: 'Extract totals per region',
+          subtaskId: 'sub-1',
+          tool: { name: 'new_task', title: 'Subtask: extract totals per region', mode: 'code' },
+        }),
+        msg('m4', t(9), 'subtask', {
+          status: 'running',
+          text: 'Draft the narrative and risks',
+          subtaskId: 'sub-2',
+          tool: { name: 'new_task', title: 'Subtask: draft the narrative and risks', mode: 'architect' },
+        }),
         msg('m5', t(1), 'text', { partial: true, text: 'Merging the three regional spreadsheets. EMEA grew 14% quarter over quarter; APAC is flat' }),
       ],
       extra: {
@@ -311,17 +555,37 @@ function seeds(now: number): Seed[] {
           { taskId: 'sub-2', parentId: 'root', title: 'Draft the narrative and risks', mode: 'architect', state: 'running' },
         ],
         subtaskMessages: {
-          'sub-1': [msg('x1', t(16), 'tool', { status: 'done', tool: { name: 'read_file', title: 'Read emea.csv (1 240 rows)', path: 'emea.csv' } }), msg('x2', t(12), 'completion', { text: 'EMEA 4.1M, APAC 2.7M, AMER 6.3M.' })],
+          'sub-1': [
+            msg('x1', t(16), 'tool', { status: 'done', tool: { name: 'read_file', title: 'Read emea.csv (1 240 rows)', path: 'emea.csv' } }),
+            msg('x2', t(12), 'completion', { text: 'EMEA 4.1M, APAC 2.7M, AMER 6.3M.' }),
+          ],
           'sub-2': [msg('y1', t(8), 'text', { partial: true, text: 'Outline: 1. Summary 2. Regions 3. Risks' })],
         },
       },
     },
     {
-      summary: { id: 's-cowork-photos', kind: 'cowork', title: 'Organise the Downloads folder', cwd: `${HOME}/Downloads`, mode: 'orchestrator', state: 'waiting', askKind: 'command', createdAt: t(70), updatedAt: t(64), preview: 'Ready to move 214 files into 7 folders' },
+      summary: {
+        id: 's-cowork-photos',
+        kind: 'cowork',
+        title: 'Organise the Downloads folder',
+        cwd: `${HOME}/Downloads`,
+        mode: 'orchestrator',
+        state: 'waiting',
+        askKind: 'command',
+        createdAt: t(70),
+        updatedAt: t(64),
+        preview: 'Ready to move 214 files into 7 folders',
+      },
       messages: [
         msg('m1', t(70), 'user', { text: 'Sort my Downloads into folders by type and year. Ask before moving anything.' }),
-        msg('m2', t(68), 'text', { text: 'I grouped 214 files into 7 folders: **Images/2026**, **Images/2025**, **PDF**, **Installers**, **Archives**, **Spreadsheets**, **Other**.' }),
-        msg('m3', t(64), 'command', { status: 'pending', ask: { kind: 'command', resolved: false }, command: { command: 'node organise.mjs --apply', cwd: `${HOME}/Downloads` } }),
+        msg('m2', t(68), 'text', {
+          text: 'I grouped 214 files into 7 folders: **Images/2026**, **Images/2025**, **PDF**, **Installers**, **Archives**, **Spreadsheets**, **Other**.',
+        }),
+        msg('m3', t(64), 'command', {
+          status: 'pending',
+          ask: { kind: 'command', resolved: false },
+          command: { command: 'node organise.mjs --apply', cwd: `${HOME}/Downloads` },
+        }),
       ],
       extra: {
         todos: [
@@ -332,27 +596,79 @@ function seeds(now: number): Seed[] {
       },
     },
     {
-      summary: { id: 's-cowork-research', kind: 'cowork', title: 'Research: local-first sync engines', cwd: `${HOME}/Documents/research`, mode: 'architect', state: 'completed', createdAt: t(5 * 24 * 60), updatedAt: t(5 * 24 * 60 - 30), preview: 'Wrote comparison.md (Automerge, Yjs, ElectricSQL)' },
+      summary: {
+        id: 's-cowork-research',
+        kind: 'cowork',
+        title: 'Research: local-first sync engines',
+        cwd: `${HOME}/Documents/research`,
+        mode: 'architect',
+        state: 'completed',
+        createdAt: t(5 * 24 * 60),
+        updatedAt: t(5 * 24 * 60 - 30),
+        preview: 'Wrote comparison.md (Automerge, Yjs, ElectricSQL)',
+      },
       messages: [
         msg('m1', t(5 * 24 * 60), 'user', { text: 'Research local-first sync engines and write comparison.md.' }),
-        msg('m2', t(5 * 24 * 60 - 20), 'tool', { status: 'done', tool: { name: 'write_to_file', title: 'Created comparison.md', path: 'comparison.md', isNewFile: true, added: 86, removed: 0 } }),
-        msg('m3', t(5 * 24 * 60 - 30), 'completion', { text: 'Wrote **comparison.md** comparing Automerge, Yjs and ElectricSQL on conflict model, storage and maturity.' }),
+        msg('m2', t(5 * 24 * 60 - 20), 'tool', {
+          status: 'done',
+          tool: { name: 'write_to_file', title: 'Created comparison.md', path: 'comparison.md', isNewFile: true, added: 86, removed: 0 },
+        }),
+        msg('m3', t(5 * 24 * 60 - 30), 'completion', {
+          text: 'Wrote **comparison.md** comparing Automerge, Yjs and ElectricSQL on conflict model, storage and maturity.',
+        }),
       ],
     },
 
     // ---------------------------------------------------------------- code
     {
-      summary: { id: 's-code-approval', kind: 'code', title: 'Keep session order by last activity', cwd: REPO, projectId: 'prj-desktop', mode: 'code', state: 'waiting', askKind: 'tool', branch: 'main', createdAt: t(12), updatedAt: t(3), preview: 'Proposed edit to sessions.ts (+9 −2)' },
+      summary: {
+        id: 's-code-approval',
+        kind: 'code',
+        title: 'Keep session order by last activity',
+        cwd: REPO,
+        projectId: 'prj-desktop',
+        mode: 'code',
+        state: 'waiting',
+        askKind: 'tool',
+        branch: 'main',
+        createdAt: t(12),
+        updatedAt: t(3),
+        preview: 'Proposed edit to sessions.ts (+9 −2)',
+      },
       messages: [
         msg('m1', t(12), 'user', { text: 'The sidebar should list sessions by last activity. Fix SessionsService.list().' }),
-        msg('m2', t(11), 'api_req', { status: 'done', meta: { model: 'Claude Sonnet 5', account: 'Personal', durationMs: 6100, promptChars: 18_400, routeLine: 'claude_sonnet_5 → claude_sonnet_5, code role' } }),
-        msg('m3', t(11), 'tool', { status: 'done', tool: { name: 'read_file', title: 'Read packages/sidecar/src/services/sessions.ts', path: 'packages/sidecar/src/services/sessions.ts' } }),
-        msg('m4', t(10), 'tool', { status: 'done', tool: { name: 'search_files', title: 'Searched "sessions.list" in packages (4 results)', regex: 'sessions\\.list', path: 'packages' } }),
-        msg('m5', t(8), 'text', { text: 'The service returns map keys in insertion order. I will keep an explicit order list and move a session to the front whenever it changes.' }),
+        msg('m2', t(11), 'api_req', {
+          status: 'done',
+          meta: {
+            model: 'Claude Sonnet 5',
+            account: 'Personal',
+            durationMs: 6100,
+            promptChars: 18_400,
+            routeLine: 'claude_sonnet_5 → claude_sonnet_5, code role',
+          },
+        }),
+        msg('m3', t(11), 'tool', {
+          status: 'done',
+          tool: { name: 'read_file', title: 'Read packages/sidecar/src/services/sessions.ts', path: 'packages/sidecar/src/services/sessions.ts' },
+        }),
+        msg('m4', t(10), 'tool', {
+          status: 'done',
+          tool: { name: 'search_files', title: 'Searched "sessions.list" in packages (4 results)', regex: 'sessions\\.list', path: 'packages' },
+        }),
+        msg('m5', t(8), 'text', {
+          text: 'The service returns map keys in insertion order. I will keep an explicit order list and move a session to the front whenever it changes.',
+        }),
         msg('m6', t(3), 'tool', {
           status: 'pending',
           ask: { kind: 'tool', resolved: false },
-          tool: { name: 'apply_diff', title: 'Edit packages/sidecar/src/services/sessions.ts', path: 'packages/sidecar/src/services/sessions.ts', diff: diffLines, added: 9, removed: 2 },
+          tool: {
+            name: 'apply_diff',
+            title: 'Edit packages/sidecar/src/services/sessions.ts',
+            path: 'packages/sidecar/src/services/sessions.ts',
+            diff: diffLines,
+            added: 9,
+            removed: 2,
+          },
         }),
       ],
       extra: {
@@ -365,20 +681,72 @@ function seeds(now: number): Seed[] {
       },
     },
     {
-      summary: { id: 's-code-tests', kind: 'code', title: 'Fix flaky rpc reconnect test', cwd: REPO, projectId: 'prj-desktop', mode: 'debug', state: 'running', branch: 'fix/reconnect', createdAt: t(6), updatedAt: t(0), preview: 'Running npm test…' },
+      summary: {
+        id: 's-code-tests',
+        kind: 'code',
+        title: 'Fix flaky rpc reconnect test',
+        cwd: REPO,
+        projectId: 'prj-desktop',
+        mode: 'debug',
+        state: 'running',
+        branch: 'fix/reconnect',
+        createdAt: t(6),
+        updatedAt: t(0),
+        preview: 'Running npm test…',
+      },
       messages: [
         msg('m1', t(6), 'user', { text: 'tests/rpc-reconnect.test.ts fails about 1 run in 5. Find the cause and fix it.' }),
-        msg('m2', t(5), 'command', { status: 'done', command: { command: 'npm test -- rpc-reconnect --repeat 10', cwd: REPO, exitCode: 1, output: ' ✓ reconnects after close (41 ms)\n ✗ replays pending calls (timeout 5000 ms)\n\nTests: 1 failed, 9 passed' } }),
-        msg('m3', t(3), 'reasoning', { partial: false, text: 'The pending map is cleared in onclose before the retry loop re-sends, so a call issued during the close window is lost.' }),
-        msg('m4', t(1), 'command', { status: 'running', command: { command: 'npm test -- rpc-reconnect --repeat 20', cwd: REPO, running: true, output: ' ✓ reconnects after close (39 ms)\n ✓ replays pending calls (55 ms)\n' } }),
+        msg('m2', t(5), 'command', {
+          status: 'done',
+          command: {
+            command: 'npm test -- rpc-reconnect --repeat 10',
+            cwd: REPO,
+            exitCode: 1,
+            output: ' ✓ reconnects after close (41 ms)\n ✗ replays pending calls (timeout 5000 ms)\n\nTests: 1 failed, 9 passed',
+          },
+        }),
+        msg('m3', t(3), 'reasoning', {
+          partial: false,
+          text: 'The pending map is cleared in onclose before the retry loop re-sends, so a call issued during the close window is lost.',
+        }),
+        msg('m4', t(1), 'command', {
+          status: 'running',
+          command: {
+            command: 'npm test -- rpc-reconnect --repeat 20',
+            cwd: REPO,
+            running: true,
+            output: ' ✓ reconnects after close (39 ms)\n ✓ replays pending calls (55 ms)\n',
+          },
+        }),
       ],
-      extra: { todos: [{ text: 'Reproduce', status: 'completed' }, { text: 'Fix the race', status: 'completed' }, { text: 'Verify 20 runs', status: 'in_progress' }] },
+      extra: {
+        todos: [
+          { text: 'Reproduce', status: 'completed' },
+          { text: 'Fix the race', status: 'completed' },
+          { text: 'Verify 20 runs', status: 'in_progress' },
+        ],
+      },
     },
     {
-      summary: { id: 's-code-worktree', kind: 'code', title: 'Add dark mode toggle to the docs site', cwd: `${HOME}/dev/marketing-site`, projectId: 'prj-site', mode: 'code', state: 'completed', worktree: true, branch: 'pcode/dark-toggle', createdAt: t(28 * 60), updatedAt: t(27 * 60), preview: 'Worktree ready: 3 files changed' },
+      summary: {
+        id: 's-code-worktree',
+        kind: 'code',
+        title: 'Add dark mode toggle to the docs site',
+        cwd: `${HOME}/dev/marketing-site`,
+        projectId: 'prj-site',
+        mode: 'code',
+        state: 'completed',
+        worktree: true,
+        branch: 'pcode/dark-toggle',
+        createdAt: t(28 * 60),
+        updatedAt: t(27 * 60),
+        preview: 'Worktree ready: 3 files changed',
+      },
       messages: [
         msg('m1', t(28 * 60), 'user', { text: 'Add a dark mode toggle to the header, remember the choice.' }),
-        msg('m2', t(27 * 60), 'completion', { text: 'Added `ThemeToggle` to the header and persisted the choice in localStorage. Built and checked both themes.' }),
+        msg('m2', t(27 * 60), 'completion', {
+          text: 'Added `ThemeToggle` to the header and persisted the choice in localStorage. Built and checked both themes.',
+        }),
       ],
       extra: {
         status: {
@@ -398,7 +766,11 @@ function seeds(now: number): Seed[] {
             totalAdditions: 56,
             totalDeletions: 4,
             unifiedDiff: '',
-            verify: { status: 'verified', detail: 'npm run build passed', editedFiles: ['src/components/Header.astro', 'src/components/ThemeToggle.astro', 'src/styles/global.css'] },
+            verify: {
+              status: 'verified',
+              detail: 'npm run build passed',
+              editedFiles: ['src/components/Header.astro', 'src/components/ThemeToggle.astro', 'src/styles/global.css'],
+            },
             state: 'pending',
             conflictFiles: [],
           },
@@ -406,7 +778,20 @@ function seeds(now: number): Seed[] {
       },
     },
     {
-      summary: { id: 's-code-error', kind: 'code', title: 'Upgrade to Vite 8', cwd: REPO, projectId: 'prj-desktop', mode: 'code', state: 'error', branch: 'main', createdAt: t(9 * 24 * 60), updatedAt: t(9 * 24 * 60), preview: 'Request failed: account rate limited', archived: false },
+      summary: {
+        id: 's-code-error',
+        kind: 'code',
+        title: 'Upgrade to Vite 8',
+        cwd: REPO,
+        projectId: 'prj-desktop',
+        mode: 'code',
+        state: 'error',
+        branch: 'main',
+        createdAt: t(9 * 24 * 60),
+        updatedAt: t(9 * 24 * 60),
+        preview: 'Request failed: account rate limited',
+        archived: false,
+      },
       messages: [
         msg('m1', t(9 * 24 * 60), 'user', { text: 'Upgrade the app to Vite 8 and fix the config.' }),
         msg('m2', t(9 * 24 * 60), 'error', { text: 'The request failed: all enabled accounts are rate limited. Try again in 14 minutes or add an account.' }),
@@ -540,18 +925,99 @@ export const mockMcpServers: McpServerSummary[] = [
 ];
 
 export const mockMcpCatalog: McpCatalogTemplate[] = [
-  { id: 'github', name: 'GitHub', category: 'general', description: 'Repositories, issues and pull requests', transport: 'http', homepage: 'https://github.com/github/github-mcp-server', installable: true, requirements: [], risk: 'sensitive', fields: [], guide: '' },
-  { id: 'playwright', name: 'Playwright', category: 'general', description: 'Drive a browser for tests and research', transport: 'stdio', homepage: 'https://github.com/microsoft/playwright-mcp', installable: true, requirements: ['Node.js 20+'], risk: 'active', fields: [], guide: '' },
-  { id: 'semgrep', name: 'Semgrep', category: 'security', description: 'Static analysis for security issues', transport: 'stdio', homepage: 'https://semgrep.dev', installable: true, requirements: ['semgrep CLI'], risk: 'standard', fields: [], guide: '' },
+  {
+    id: 'github',
+    name: 'GitHub',
+    category: 'general',
+    description: 'Repositories, issues and pull requests',
+    transport: 'http',
+    homepage: 'https://github.com/github/github-mcp-server',
+    installable: true,
+    requirements: [],
+    risk: 'sensitive',
+    fields: [],
+    guide: '',
+  },
+  {
+    id: 'playwright',
+    name: 'Playwright',
+    category: 'general',
+    description: 'Drive a browser for tests and research',
+    transport: 'stdio',
+    homepage: 'https://github.com/microsoft/playwright-mcp',
+    installable: true,
+    requirements: ['Node.js 20+'],
+    risk: 'active',
+    fields: [],
+    guide: '',
+  },
+  {
+    id: 'semgrep',
+    name: 'Semgrep',
+    category: 'security',
+    description: 'Static analysis for security issues',
+    transport: 'stdio',
+    homepage: 'https://semgrep.dev',
+    installable: true,
+    requirements: ['semgrep CLI'],
+    risk: 'standard',
+    fields: [],
+    guide: '',
+  },
 ];
 
 export const mockLibrary: LibraryItem[] = [
-  { kind: 'agent', name: 'code-reviewer', description: 'Reviews diffs for bugs, security and style', scope: 'builtin', installed: true, details: { tools: ['read', 'search'], model: 'claude_opus_48' } },
-  { kind: 'agent', name: 'test-writer', description: 'Writes focused unit tests for changed code', scope: 'user', path: `${HOME}/.claude/agents/test-writer.md`, installed: true, details: { tools: ['read', 'edit', 'command'] } },
-  { kind: 'skill', name: 'pdf', description: 'Read, fill and merge PDF files', scope: 'user', path: `${HOME}/.claude/skills/pdf/SKILL.md`, installed: true, details: { tags: ['documents'] } },
-  { kind: 'skill', name: 'release-notes', description: 'Drafts release notes from git history', scope: 'project', path: `${REPO}/.claude/skills/release-notes/SKILL.md`, installed: true, details: { tags: ['git'] } },
-  { kind: 'preset', name: 'security-review', description: 'Review the working tree for security issues', scope: 'builtin', installed: true, details: { title: 'Security review', mode: 'review', inputRequired: false } },
-  { kind: 'preset', name: 'write-tests', description: 'Add tests for the current changes', scope: 'builtin', installed: true, details: { title: 'Write tests', mode: 'code', agent: 'test-writer', inputRequired: false } },
+  {
+    kind: 'agent',
+    name: 'code-reviewer',
+    description: 'Reviews diffs for bugs, security and style',
+    scope: 'builtin',
+    installed: true,
+    details: { tools: ['read', 'search'], model: 'claude_opus_48' },
+  },
+  {
+    kind: 'agent',
+    name: 'test-writer',
+    description: 'Writes focused unit tests for changed code',
+    scope: 'user',
+    path: `${HOME}/.claude/agents/test-writer.md`,
+    installed: true,
+    details: { tools: ['read', 'edit', 'command'] },
+  },
+  {
+    kind: 'skill',
+    name: 'pdf',
+    description: 'Read, fill and merge PDF files',
+    scope: 'user',
+    path: `${HOME}/.claude/skills/pdf/SKILL.md`,
+    installed: true,
+    details: { tags: ['documents'] },
+  },
+  {
+    kind: 'skill',
+    name: 'release-notes',
+    description: 'Drafts release notes from git history',
+    scope: 'project',
+    path: `${REPO}/.claude/skills/release-notes/SKILL.md`,
+    installed: true,
+    details: { tags: ['git'] },
+  },
+  {
+    kind: 'preset',
+    name: 'security-review',
+    description: 'Review the working tree for security issues',
+    scope: 'builtin',
+    installed: true,
+    details: { title: 'Security review', mode: 'review', inputRequired: false },
+  },
+  {
+    kind: 'preset',
+    name: 'write-tests',
+    description: 'Add tests for the current changes',
+    scope: 'builtin',
+    installed: true,
+    details: { title: 'Write tests', mode: 'code', agent: 'test-writer', inputRequired: false },
+  },
 ];
 
 /** Text streamed by the mock for a new answer, in chunks. */

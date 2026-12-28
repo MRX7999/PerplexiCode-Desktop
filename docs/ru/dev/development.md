@@ -40,20 +40,25 @@ bash scripts/npm-install-locked.sh
 ```
 
 ### Нативное приложение (Tauri)
+
 ```bash
 npm run dev
 ```
 
 ### Интерфейс в браузере + dev-сайдкар
+
 Используйте случайный локальный токен и изолированный `PERPLEXICODE_HOME` (при запуске вне Tauri по умолчанию используется локальный файловый backend секретов):
+
 ```bash
 export PCD_DEV_TOKEN="$(openssl rand -hex 24)"
 PERPLEXICODE_HOME=/tmp/pcd-dev PCD_DEV_TOKEN="$PCD_DEV_TOKEN" npm run dev:sidecar
 VITE_PCD_WS_URL="ws://127.0.0.1:47821/?token=$PCD_DEV_TOKEN" npm run dev:app
 ```
+
 Для работы над UI без сайдкара откройте dev-сервер с параметром `?mock=1`.
 
 ### Документация (VitePress)
+
 ```bash
 npm run docs:dev
 npm run docs:build

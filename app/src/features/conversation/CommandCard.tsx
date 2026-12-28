@@ -54,7 +54,12 @@ export function AnsiOutput({ text, follow }: { text: string; follow: boolean }) 
       }}
       className="max-h-[340px] overflow-auto whitespace-pre-wrap break-words bg-code px-3 py-2 font-mono text-[12px] leading-[1.55] text-primary"
     >
-      {clipped && <span className="text-muted">{t('outputClipped')}{'\n'}</span>}
+      {clipped && (
+        <span className="text-muted">
+          {t('outputClipped')}
+          {'\n'}
+        </span>
+      )}
       {segments.map((segment, i) => (
         <span key={i} style={segmentStyle(segment)}>
           {segment.text}
@@ -83,7 +88,11 @@ export const CommandCard = memo(function CommandCard({ message, children }: { me
       data-status={running ? 'running' : status}
       className={clsx(
         'overflow-hidden rounded-card border bg-card',
-        status === 'pending' ? 'border-[color-mix(in_srgb,var(--pc-warning)_45%,transparent)]' : failed || status === 'error' ? 'border-[color-mix(in_srgb,var(--pc-danger)_35%,transparent)]' : 'border-matte'
+        status === 'pending'
+          ? 'border-[color-mix(in_srgb,var(--pc-warning)_45%,transparent)]'
+          : failed || status === 'error'
+            ? 'border-[color-mix(in_srgb,var(--pc-danger)_35%,transparent)]'
+            : 'border-matte',
       )}
       aria-label={t('commandLabel')}
     >

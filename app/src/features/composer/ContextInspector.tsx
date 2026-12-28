@@ -18,10 +18,26 @@ export function ContextMeter({ used, max, onOpen }: { used: number; max: number;
   const label = t('contextMeter', { used: compactNumber(used), max: compactNumber(max), pct: Math.round(ratio * 100) });
   return (
     <Tooltip content={label}>
-      <button type="button" onClick={onOpen} aria-label={label} data-testid="context-meter" className="inline-flex h-7 items-center gap-1 rounded-pill px-1.5 text-[11.5px] tabular-nums text-muted hover:bg-pill hover:text-primary">
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={label}
+        data-testid="context-meter"
+        className="inline-flex h-7 items-center gap-1 rounded-pill px-1.5 text-[11.5px] tabular-nums text-muted hover:bg-pill hover:text-primary"
+      >
         <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
           <circle cx="9" cy="9" r={r} fill="none" stroke="var(--pc-glass-pill-active)" strokeWidth="2.2" />
-          <circle cx="9" cy="9" r={r} fill="none" stroke={color} strokeWidth="2.2" strokeDasharray={`${c * ratio} ${c}`} strokeLinecap="round" transform="rotate(-90 9 9)" />
+          <circle
+            cx="9"
+            cy="9"
+            r={r}
+            fill="none"
+            stroke={color}
+            strokeWidth="2.2"
+            strokeDasharray={`${c * ratio} ${c}`}
+            strokeLinecap="round"
+            transform="rotate(-90 9 9)"
+          />
         </svg>
         <span>{Math.round(ratio * 100)}%</span>
       </button>
@@ -50,7 +66,12 @@ function ItemRow({ item, busy, onToggle }: { item: ContextItem; busy: boolean; o
         <Badge tone={STATUS_TONE[item.status]}>{t(`ctxStatus_${item.status}`)}</Badge>
         <span className="w-14 shrink-0 text-right font-mono text-[11.5px] text-secondary">{compactNumber(item.chars)}</span>
         {item.removable ? (
-          <Checkbox aria-label={t('ctxInclude', { label: item.label })} checked={!item.excluded} disabled={busy} onCheckedChange={(checked) => onToggle(!checked)} />
+          <Checkbox
+            aria-label={t('ctxInclude', { label: item.label })}
+            checked={!item.excluded}
+            disabled={busy}
+            onCheckedChange={(checked) => onToggle(!checked)}
+          />
         ) : (
           <span className="w-4" />
         )}
@@ -60,7 +81,11 @@ function ItemRow({ item, busy, onToggle }: { item: ContextItem; busy: boolean; o
           {item.reason && <div>{item.reason}</div>}
           {item.compactionDetail && <div>{item.compactionDetail}</div>}
           {item.originalChars !== item.chars && <div>{t('ctxOriginal', { n: compactNumber(item.originalChars) })}</div>}
-          {item.preview && <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-chip bg-code px-2 py-1.5 font-mono text-[11.5px] text-primary">{item.preview}</pre>}
+          {item.preview && (
+            <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-chip bg-code px-2 py-1.5 font-mono text-[11.5px] text-primary">
+              {item.preview}
+            </pre>
+          )}
         </div>
       )}
     </li>
@@ -122,7 +147,14 @@ export function ContextInspector({ sessionId, open, onOpenChange }: { sessionId:
       size="lg"
       footer={
         <>
-          <Button variant="secondary" icon={<Shrink size={14} />} loading={busy} disabled={!report} onClick={() => void compact()} data-testid="context-compact">
+          <Button
+            variant="secondary"
+            icon={<Shrink size={14} />}
+            loading={busy}
+            disabled={!report}
+            onClick={() => void compact()}
+            data-testid="context-compact"
+          >
             {t('compactNow')}
           </Button>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
@@ -149,7 +181,14 @@ export function ContextInspector({ sessionId, open, onOpenChange }: { sessionId:
               <span className="text-primary">{t('contextUsed', { used: compactNumber(report.usedChars), max: compactNumber(report.maxChars) })}</span>
               <span className="text-muted">{Math.round(ratio * 100)}%</span>
             </div>
-            <div className="relative h-2 overflow-hidden rounded-full bg-pill-active" role="meter" aria-valuemin={0} aria-valuemax={report.maxChars} aria-valuenow={report.usedChars} aria-label={t('contextTitle')}>
+            <div
+              className="relative h-2 overflow-hidden rounded-full bg-pill-active"
+              role="meter"
+              aria-valuemin={0}
+              aria-valuemax={report.maxChars}
+              aria-valuenow={report.usedChars}
+              aria-label={t('contextTitle')}
+            >
               <div className="absolute inset-y-0 left-0 rounded-full bg-accent" style={{ width: `${ratio * 100}%` }} />
               {threshold > 0 && <div className="absolute inset-y-0 w-0.5 bg-warning" style={{ left: `${threshold * 100}%` }} title={t('autoCompactAt')} />}
             </div>

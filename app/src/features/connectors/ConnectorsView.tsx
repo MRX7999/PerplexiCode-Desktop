@@ -1,11 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import type {
-  McpCatalogTemplate,
-  McpPromptSummary,
-  McpScope,
-  McpServerSummary,
-  McpTransportKind,
-} from '@pcd/protocol';
+import type { McpCatalogTemplate, McpPromptSummary, McpScope, McpServerSummary, McpTransportKind } from '@pcd/protocol';
 import {
   AlertTriangle,
   ChevronDown,
@@ -30,17 +24,7 @@ import { rpc, RpcCallError } from '../../lib/rpc';
 import { MarkdownView } from '../../lib/markdown-view';
 import { common } from '../../i18n/common';
 import { toast, useUi } from '../../stores';
-import {
-  ActionButton,
-  ConfirmDialog,
-  ModalDialog,
-  SectionCard,
-  SectionHeader,
-  SelectInput,
-  StatusBadge,
-  TextInput,
-  ToggleSwitch,
-} from '../settings/shared/ui';
+import { ActionButton, ConfirmDialog, ModalDialog, SectionCard, SectionHeader, SelectInput, StatusBadge, TextInput, ToggleSwitch } from '../settings/shared/ui';
 import { shellOpenExternal } from '../settings/shared/shellBridge';
 import { validateHttpUrl, validateSlug } from '../settings/shared/validation';
 import { connectorsStrings } from './strings';
@@ -167,11 +151,7 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
     }
   };
 
-  const executePrompt = async (
-    server: McpServerSummary,
-    prompt: McpPromptSummary,
-    args: Record<string, string>,
-  ) => {
+  const executePrompt = async (server: McpServerSummary, prompt: McpPromptSummary, args: Record<string, string>) => {
     setRunningPrompt(true);
     setPromptError(null);
     try {
@@ -259,11 +239,7 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
     }
   };
 
-  const checkTrustBeforeAction = async (
-    scope: McpScope,
-    transport: McpTransportKind | undefined,
-    action: () => Promise<void>,
-  ) => {
+  const checkTrustBeforeAction = async (scope: McpScope, transport: McpTransportKind | undefined, action: () => Promise<void>) => {
     if (scope === 'project' && transport === 'stdio' && cwd) {
       try {
         const trust = await rpc.call('trust.get', { cwd });
@@ -358,10 +334,7 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
       for (const p of customHeaders) {
         if (p.key.trim()) headersObj[p.key.trim()] = p.value;
       }
-      const parsedArgs = customArgs
-        .trim()
-        .split(/\s+/)
-        .filter(Boolean);
+      const parsedArgs = customArgs.trim().split(/\s+/).filter(Boolean);
 
       // Clear secret values from UI state immediately
       setCustomEnv([]);
@@ -401,11 +374,7 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
     return catalog.filter((tpl) => {
       if (catalogCategory !== 'all' && tpl.category !== catalogCategory) return false;
       if (!q) return true;
-      return (
-        tpl.name.toLowerCase().includes(q) ||
-        tpl.description.toLowerCase().includes(q) ||
-        tpl.id.toLowerCase().includes(q)
-      );
+      return tpl.name.toLowerCase().includes(q) || tpl.description.toLowerCase().includes(q) || tpl.id.toLowerCase().includes(q);
     });
   }, [catalog, catalogQuery, catalogCategory]);
 
@@ -486,9 +455,7 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                         {isExpanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
                       </button>
                       <Plug className="h-4 w-4 shrink-0 text-[var(--pc-accent)]" />
-                      <span className="text-sm font-semibold text-[var(--pc-text-primary)]">
-                        {server.name}
-                      </span>
+                      <span className="text-sm font-semibold text-[var(--pc-text-primary)]">{server.name}</span>
                       <StatusBadge tone={st.tone}>{st.label}</StatusBadge>
                       <StatusBadge tone="neutral">{server.transport}</StatusBadge>
                       <StatusBadge tone="neutral">
@@ -509,32 +476,19 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <ActionButton
-                        variant="secondary"
-                        size="xs"
-                        disabled={isTesting}
-                        onClick={() => void handleTestConnect(server)}
-                      >
+                      <ActionButton variant="secondary" size="xs" disabled={isTesting} onClick={() => void handleTestConnect(server)}>
                         <RefreshCw className={`h-3 w-3 ${isTesting ? 'animate-spin' : ''}`} />
                         <span>{isTesting ? t('testing') : t('testReconnect')}</span>
                       </ActionButton>
 
                       {server.oauth?.supported &&
                         (server.oauth.loggedIn ? (
-                          <ActionButton
-                            variant="ghost"
-                            size="xs"
-                            onClick={() => void handleOAuthLogout(server)}
-                          >
+                          <ActionButton variant="ghost" size="xs" onClick={() => void handleOAuthLogout(server)}>
                             <LogOut className="h-3 w-3" />
                             <span>{t('oauthLogout')}</span>
                           </ActionButton>
                         ) : (
-                          <ActionButton
-                            variant="secondary"
-                            size="xs"
-                            onClick={() => void handleOAuthLogin(server)}
-                          >
+                          <ActionButton variant="secondary" size="xs" onClick={() => void handleOAuthLogin(server)}>
                             <LogIn className="h-3 w-3" />
                             <span>{t('oauthLogin')}</span>
                           </ActionButton>
@@ -547,12 +501,7 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                       />
 
                       {server.editable && (
-                        <ActionButton
-                          variant="ghost"
-                          size="xs"
-                          ariaLabel={t('remove')}
-                          onClick={() => setRemovingServer(server)}
-                        >
+                        <ActionButton variant="ghost" size="xs" ariaLabel={t('remove')} onClick={() => setRemovingServer(server)}>
                           <Trash2 className="h-3.5 w-3.5 text-[var(--pc-danger)]" />
                         </ActionButton>
                       )}
@@ -596,14 +545,9 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                     <div className="mt-3 ml-7 space-y-3 rounded-[var(--pc-radius-control)] border border-[var(--pc-matte-border)] bg-[var(--pc-matte-code)] p-3 text-xs">
                       {server.envKeys.length > 0 && (
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-[11px] font-medium text-[var(--pc-text-muted)]">
-                            {t('envKeysLabel')}:
-                          </span>
+                          <span className="text-[11px] font-medium text-[var(--pc-text-muted)]">{t('envKeysLabel')}:</span>
                           {server.envKeys.map((k) => (
-                            <code
-                              key={k}
-                              className="rounded bg-[var(--pc-glass-pill)] px-1.5 py-0.5 font-mono text-[11px]"
-                            >
+                            <code key={k} className="rounded bg-[var(--pc-glass-pill)] px-1.5 py-0.5 font-mono text-[11px]">
                               {k}
                             </code>
                           ))}
@@ -611,14 +555,9 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                       )}
                       {server.headerKeys.length > 0 && (
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-[11px] font-medium text-[var(--pc-text-muted)]">
-                            {t('headerKeysLabel')}:
-                          </span>
+                          <span className="text-[11px] font-medium text-[var(--pc-text-muted)]">{t('headerKeysLabel')}:</span>
                           {server.headerKeys.map((k) => (
-                            <code
-                              key={k}
-                              className="rounded bg-[var(--pc-glass-pill)] px-1.5 py-0.5 font-mono text-[11px]"
-                            >
+                            <code key={k} className="rounded bg-[var(--pc-glass-pill)] px-1.5 py-0.5 font-mono text-[11px]">
                               {k}
                             </code>
                           ))}
@@ -641,13 +580,9 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                                     key={tool.qualifiedName}
                                     className="rounded border border-[var(--pc-matte-border)] bg-[var(--pc-matte-card)] px-2.5 py-1.5"
                                   >
-                                    <div className="font-mono text-[11px] font-medium text-[var(--pc-text-primary)]">
-                                      {tool.name}
-                                    </div>
+                                    <div className="font-mono text-[11px] font-medium text-[var(--pc-text-primary)]">{tool.name}</div>
                                     {tool.description && (
-                                      <div className="mt-0.5 line-clamp-2 text-[11px] text-[var(--pc-text-secondary)]">
-                                        {tool.description}
-                                      </div>
+                                      <div className="mt-0.5 line-clamp-2 text-[11px] text-[var(--pc-text-secondary)]">{tool.description}</div>
                                     )}
                                   </div>
                                 ))}
@@ -682,14 +617,8 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                                     className="flex items-start justify-between gap-2 rounded border border-[var(--pc-matte-border)] bg-[var(--pc-matte-card)] px-2.5 py-2"
                                   >
                                     <div className="min-w-0">
-                                      <div className="font-mono text-[11px] font-medium text-[var(--pc-text-primary)]">
-                                        /{p.name}
-                                      </div>
-                                      {p.description && (
-                                        <div className="mt-0.5 line-clamp-2 text-[11px] text-[var(--pc-text-secondary)]">
-                                          {p.description}
-                                        </div>
-                                      )}
+                                      <div className="font-mono text-[11px] font-medium text-[var(--pc-text-primary)]">/{p.name}</div>
+                                      {p.description && <div className="mt-0.5 line-clamp-2 text-[11px] text-[var(--pc-text-secondary)]">{p.description}</div>}
                                     </div>
                                     <ActionButton
                                       variant="secondary"
@@ -772,11 +701,7 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                     ← {t('backToCatalog')}
                   </ActionButton>
                   {selectedTemplate.homepage && (
-                    <ActionButton
-                      variant="ghost"
-                      size="xs"
-                      onClick={() => void shellOpenExternal(selectedTemplate.homepage)}
-                    >
+                    <ActionButton variant="ghost" size="xs" onClick={() => void shellOpenExternal(selectedTemplate.homepage)}>
                       <ExternalLink className="h-3.5 w-3.5" />
                       <span>{selectedTemplate.name}</span>
                     </ActionButton>
@@ -786,20 +711,8 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                 <div>
                   <div className="flex items-center gap-2">
                     <h4 className="text-sm font-semibold text-[var(--pc-text-primary)]">{selectedTemplate.name}</h4>
-                    <StatusBadge
-                      tone={
-                        selectedTemplate.risk === 'active'
-                          ? 'danger'
-                          : selectedTemplate.risk === 'sensitive'
-                            ? 'warning'
-                            : 'neutral'
-                      }
-                    >
-                      {selectedTemplate.risk === 'active'
-                        ? t('riskActive')
-                        : selectedTemplate.risk === 'sensitive'
-                          ? t('riskSensitive')
-                          : t('riskStandard')}
+                    <StatusBadge tone={selectedTemplate.risk === 'active' ? 'danger' : selectedTemplate.risk === 'sensitive' ? 'warning' : 'neutral'}>
+                      {selectedTemplate.risk === 'active' ? t('riskActive') : selectedTemplate.risk === 'sensitive' ? t('riskSensitive') : t('riskStandard')}
                     </StatusBadge>
                   </div>
                   <p className="mt-1 text-xs text-[var(--pc-text-secondary)]">{selectedTemplate.description}</p>
@@ -820,10 +733,7 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                   <div className="space-y-3">
                     {selectedTemplate.fields.map((field) => (
                       <div key={field.key} className="space-y-1">
-                        <label
-                          htmlFor={`tpl-field-${field.key}`}
-                          className="flex items-center gap-1.5 text-xs font-medium text-[var(--pc-text-primary)]"
-                        >
+                        <label htmlFor={`tpl-field-${field.key}`} className="flex items-center gap-1.5 text-xs font-medium text-[var(--pc-text-primary)]">
                           {field.secret && <KeyRound className="h-3 w-3 text-[var(--pc-accent)]" />}
                           <span>
                             {field.label}
@@ -843,9 +753,7 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                             }))
                           }
                         />
-                        {field.secret && (
-                          <p className="text-[11px] text-[var(--pc-text-muted)]">{t('secretFieldHint')}</p>
-                        )}
+                        {field.secret && <p className="text-[11px] text-[var(--pc-text-muted)]">{t('secretFieldHint')}</p>}
                       </div>
                     ))}
 
@@ -853,12 +761,7 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                       <label htmlFor="tpl-scope" className="block text-xs font-medium text-[var(--pc-text-primary)]">
                         {t('scopeLabel')}
                       </label>
-                      <SelectInput
-                        id="tpl-scope"
-                        value={templateScope}
-                        options={scopeOptions}
-                        onChange={(v) => setTemplateScope(v as McpScope)}
-                      />
+                      <SelectInput id="tpl-scope" value={templateScope} options={scopeOptions} onChange={(v) => setTemplateScope(v as McpScope)} />
                     </div>
 
                     {templateError && (
@@ -868,12 +771,7 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                     )}
 
                     <div className="flex justify-end">
-                      <ActionButton
-                        variant="primary"
-                        size="sm"
-                        disabled={submitting}
-                        onClick={() => void submitTemplateInstall()}
-                      >
+                      <ActionButton variant="primary" size="sm" disabled={submitting} onClick={() => void submitTemplateInstall()}>
                         {submitting ? t('installing') : t('installBtn')}
                       </ActionButton>
                     </div>
@@ -892,13 +790,7 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="relative flex-1 min-w-[180px]">
                     <Search className="pointer-events-none absolute top-2 left-2.5 h-3.5 w-3.5 text-[var(--pc-text-muted)]" />
-                    <TextInput
-                      type="search"
-                      value={catalogQuery}
-                      placeholder={t('searchCatalog')}
-                      onChange={setCatalogQuery}
-                      className="pl-8"
-                    />
+                    <TextInput type="search" value={catalogQuery} placeholder={t('searchCatalog')} onChange={setCatalogQuery} className="pl-8" />
                   </div>
                   <div className="inline-flex rounded-[var(--pc-radius-control)] border border-[var(--pc-glass-border-subtle)] bg-[var(--pc-matte-code)] p-0.5">
                     {(['all', 'general', 'security'] as const).map((cat) => (
@@ -908,9 +800,7 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                         aria-pressed={catalogCategory === cat}
                         onClick={() => setCatalogCategory(cat)}
                         className={`cursor-pointer rounded-[7px] px-2.5 py-1 text-xs ${
-                          catalogCategory === cat
-                            ? 'bg-[var(--pc-accent-soft)] text-[var(--pc-accent)] font-medium'
-                            : 'text-[var(--pc-text-secondary)]'
+                          catalogCategory === cat ? 'bg-[var(--pc-accent-soft)] text-[var(--pc-accent)] font-medium' : 'text-[var(--pc-text-secondary)]'
                         }`}
                       >
                         {cat === 'all' ? t('catAll') : cat === 'general' ? t('catGeneral') : t('catSecurity')}
@@ -929,25 +819,15 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                       <div>
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-semibold text-[var(--pc-text-primary)]">{tpl.name}</span>
-                          <StatusBadge
-                            tone={tpl.category === 'security' ? 'warning' : 'neutral'}
-                          >
+                          <StatusBadge tone={tpl.category === 'security' ? 'warning' : 'neutral'}>
                             {tpl.category === 'security' ? t('catSecurity') : t('catGeneral')}
                           </StatusBadge>
                         </div>
-                        <p className="mt-1 text-[11px] leading-relaxed text-[var(--pc-text-secondary)]">
-                          {tpl.description}
-                        </p>
+                        <p className="mt-1 text-[11px] leading-relaxed text-[var(--pc-text-secondary)]">{tpl.description}</p>
                       </div>
                       <div className="mt-3 flex items-center justify-between">
-                        <span className="text-[11px] text-[var(--pc-text-muted)]">
-                          {tpl.installable ? tpl.transport || 'stdio' : t('notInstallable')}
-                        </span>
-                        <ActionButton
-                          variant="secondary"
-                          size="xs"
-                          onClick={() => openTemplateConfig(tpl)}
-                        >
+                        <span className="text-[11px] text-[var(--pc-text-muted)]">{tpl.installable ? tpl.transport || 'stdio' : t('notInstallable')}</span>
+                        <ActionButton variant="secondary" size="xs" onClick={() => openTemplateConfig(tpl)}>
                           {t('configureTemplate')}
                         </ActionButton>
                       </div>
@@ -964,12 +844,7 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                   <label htmlFor="custom-mcp-name" className="block text-xs font-medium text-[var(--pc-text-primary)]">
                     {t('customName')}
                   </label>
-                  <TextInput
-                    id="custom-mcp-name"
-                    value={customName}
-                    placeholder={t('customNamePlaceholder')}
-                    onChange={setCustomName}
-                  />
+                  <TextInput id="custom-mcp-name" value={customName} placeholder={t('customNamePlaceholder')} onChange={setCustomName} />
                 </div>
                 <div className="space-y-1">
                   <label htmlFor="custom-mcp-transport" className="block text-xs font-medium text-[var(--pc-text-primary)]">
@@ -1039,9 +914,7 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                           value={pair.key}
                           placeholder={t('keyPlaceholder')}
                           ariaLabel={t('keyPlaceholder')}
-                          onChange={(k) =>
-                            setCustomEnv((prev) => prev.map((p) => (p.id === pair.id ? { ...p, key: k } : p)))
-                          }
+                          onChange={(k) => setCustomEnv((prev) => prev.map((p) => (p.id === pair.id ? { ...p, key: k } : p)))}
                           className="w-40 font-mono"
                         />
                         <TextInput
@@ -1050,9 +923,7 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                           value={pair.value}
                           placeholder={t('valuePlaceholder')}
                           ariaLabel={t('valuePlaceholder')}
-                          onChange={(v) =>
-                            setCustomEnv((prev) => prev.map((p) => (p.id === pair.id ? { ...p, value: v } : p)))
-                          }
+                          onChange={(v) => setCustomEnv((prev) => prev.map((p) => (p.id === pair.id ? { ...p, value: v } : p)))}
                         />
                         <ActionButton
                           variant="ghost"
@@ -1093,9 +964,7 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                       <ActionButton
                         variant="ghost"
                         size="xs"
-                        onClick={() =>
-                          setCustomHeaders((prev) => [...prev, { id: Date.now() + prev.length, key: '', value: '' }])
-                        }
+                        onClick={() => setCustomHeaders((prev) => [...prev, { id: Date.now() + prev.length, key: '', value: '' }])}
                       >
                         <Plus className="h-3 w-3" />
                         <span>{t('addPair')}</span>
@@ -1107,9 +976,7 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                           value={pair.key}
                           placeholder={t('keyPlaceholder')}
                           ariaLabel={t('keyPlaceholder')}
-                          onChange={(k) =>
-                            setCustomHeaders((prev) => prev.map((p) => (p.id === pair.id ? { ...p, key: k } : p)))
-                          }
+                          onChange={(k) => setCustomHeaders((prev) => prev.map((p) => (p.id === pair.id ? { ...p, key: k } : p)))}
                           className="w-40 font-mono"
                         />
                         <TextInput
@@ -1118,9 +985,7 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                           value={pair.value}
                           placeholder={t('valuePlaceholder')}
                           ariaLabel={t('valuePlaceholder')}
-                          onChange={(v) =>
-                            setCustomHeaders((prev) => prev.map((p) => (p.id === pair.id ? { ...p, value: v } : p)))
-                          }
+                          onChange={(v) => setCustomHeaders((prev) => prev.map((p) => (p.id === pair.id ? { ...p, value: v } : p)))}
                         />
                         <ActionButton
                           variant="ghost"
@@ -1140,12 +1005,7 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
                 <label htmlFor="custom-mcp-scope" className="block text-xs font-medium text-[var(--pc-text-primary)]">
                   {t('scopeLabel')}
                 </label>
-                <SelectInput
-                  id="custom-mcp-scope"
-                  value={customScope}
-                  options={scopeOptions}
-                  onChange={(v) => setCustomScope(v as McpScope)}
-                />
+                <SelectInput id="custom-mcp-scope" value={customScope} options={scopeOptions} onChange={(v) => setCustomScope(v as McpScope)} />
               </div>
 
               {customError && (
@@ -1155,12 +1015,7 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
               )}
 
               <div className="flex justify-end">
-                <ActionButton
-                  variant="primary"
-                  size="sm"
-                  disabled={submitting}
-                  onClick={() => void submitCustomServer()}
-                >
+                <ActionButton variant="primary" size="sm" disabled={submitting} onClick={() => void submitCustomServer()}>
                   {t('addCustomBtn')}
                 </ActionButton>
               </div>
@@ -1220,9 +1075,7 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
           </>
         }
       >
-        <p className="text-xs leading-relaxed text-[var(--pc-text-secondary)]">
-          {t('trustPromptBody', { cwd: cwd || '' })}
-        </p>
+        <p className="text-xs leading-relaxed text-[var(--pc-text-secondary)]">{t('trustPromptBody', { cwd: cwd || '' })}</p>
       </ModalDialog>
       <ModalDialog
         open={Boolean(activePrompt)}
@@ -1233,12 +1086,7 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
             <ActionButton variant="ghost" onClick={() => setActivePrompt(null)}>
               {common.t('cancel')}
             </ActionButton>
-            <ActionButton
-              variant="primary"
-              data-testid="mcp-prompt-submit"
-              disabled={runningPrompt}
-              onClick={() => void handleSubmitPromptModal()}
-            >
+            <ActionButton variant="primary" data-testid="mcp-prompt-submit" disabled={runningPrompt} onClick={() => void handleSubmitPromptModal()}>
               {runningPrompt ? t('promptRunning') : t('promptInsertBtn')}
             </ActionButton>
           </>
@@ -1246,26 +1094,17 @@ export function ConnectorsView({ cwd }: ConnectorsViewProps) {
       >
         {activePrompt && (
           <div className="space-y-3">
-            {activePrompt.prompt.description && (
-              <p className="text-xs leading-relaxed text-[var(--pc-text-secondary)]">
-                {activePrompt.prompt.description}
-              </p>
-            )}
+            {activePrompt.prompt.description && <p className="text-xs leading-relaxed text-[var(--pc-text-secondary)]">{activePrompt.prompt.description}</p>}
             {(activePrompt.prompt.arguments ?? []).length === 0 ? (
               <p className="text-xs text-[var(--pc-text-muted)]">{t('promptNoArgs')}</p>
             ) : (
               (activePrompt.prompt.arguments ?? []).map((arg) => (
                 <div key={arg.name} className="space-y-1">
-                  <label
-                    htmlFor={`mcp-prompt-arg-${arg.name}`}
-                    className="block text-xs font-medium text-[var(--pc-text-primary)]"
-                  >
+                  <label htmlFor={`mcp-prompt-arg-${arg.name}`} className="block text-xs font-medium text-[var(--pc-text-primary)]">
                     {arg.name}
                     {arg.required && <span className="ml-0.5 text-[var(--pc-danger)]">*</span>}
                   </label>
-                  {arg.description && (
-                    <p className="text-[11px] text-[var(--pc-text-muted)]">{arg.description}</p>
-                  )}
+                  {arg.description && <p className="text-[11px] text-[var(--pc-text-muted)]">{arg.description}</p>}
                   <TextInput
                     id={`mcp-prompt-arg-${arg.name}`}
                     value={promptArgs[arg.name] ?? ''}

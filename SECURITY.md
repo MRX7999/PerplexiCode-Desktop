@@ -3,14 +3,15 @@
 ## Supported Versions
 
 | Version | Supported |
-| --- | --- |
-| `0.1.x` | Yes |
+| ------- | --------- |
+| `0.1.x` | Yes       |
 
 ## Reporting a Vulnerability
 
 Please report security vulnerabilities **privately** via [GitHub Security Advisories](https://github.com/MRX7999/PerplexiCode-Desktop/security/advisories/new). Do not open a public GitHub issue with exploit details, credentials, or reproduction scripts targeting live accounts.
 
 Include:
+
 - Affected version (app version and vendored core version from **Settings → About**)
 - Operating system and architecture
 - Clear reproduction steps and impact assessment
@@ -21,6 +22,7 @@ If the vulnerability originates in the vendored agent core (`core/upstream/`), w
 ## Scope
 
 In scope:
+
 - Secret leakage across the Tauri shell ↔ sidecar ↔ WebView boundary
 - WebView CSP bypass, Markdown XSS, or Artifact iframe sandbox escape
 - OS Keychain broker bypass or silent downgrade from fail-closed behaviour

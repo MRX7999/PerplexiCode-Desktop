@@ -70,7 +70,7 @@ function ActionBar({ children, visible }: { children: React.ReactNode; visible?:
     <div
       className={clsx(
         'flex items-center gap-0.5 transition-opacity duration-[var(--pc-duration)]',
-        visible ? 'opacity-100' : 'opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100'
+        visible ? 'opacity-100' : 'opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100',
       )}
     >
       {children}
@@ -101,7 +101,13 @@ export const UserBubble = memo(function UserBubble({ message }: { message: UiMes
       <ActionBar>
         <IconButton size="xs" label={t('copy')} icon={<Copy size={13} />} onClick={() => void copyWithToast(text)} />
         {isLast && !facts.busy && (
-          <IconButton size="xs" label={t('editResend')} icon={<Pencil size={13} />} onClick={() => replaceComposerText(text, sessionId)} data-testid="msg-edit" />
+          <IconButton
+            size="xs"
+            label={t('editResend')}
+            icon={<Pencil size={13} />}
+            onClick={() => replaceComposerText(text, sessionId)}
+            data-testid="msg-edit"
+          />
         )}
       </ActionBar>
     </div>
@@ -157,10 +163,16 @@ function Sources({ urls }: { urls: string[] }) {
             <li key={i} className="truncate">
               <span className="mr-1.5 text-muted">{i + 1}.</span>
               {url ? (
-                <a href={url} rel="noopener noreferrer" data-external="true" className="text-link hover:underline" onClick={(event) => {
-                  event.preventDefault();
-                  void openExternal(url);
-                }}>
+                <a
+                  href={url}
+                  rel="noopener noreferrer"
+                  data-external="true"
+                  className="text-link hover:underline"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    void openExternal(url);
+                  }}
+                >
                   {url}
                 </a>
               ) : (
@@ -310,7 +322,10 @@ export const ErrorRow = memo(function ErrorRow({ message }: { message: UiMessage
   const facts = useListFacts();
   const canRetry = !nested && !message.ask && facts.lastId === message.id && (facts.state === 'error' || facts.state === 'aborted' || facts.state === 'idle');
   return (
-    <div role="alert" className="flex items-start gap-2 rounded-control border border-[color-mix(in_srgb,var(--pc-danger)_28%,transparent)] bg-danger-soft px-3 py-2 text-[13px] text-primary">
+    <div
+      role="alert"
+      className="flex items-start gap-2 rounded-control border border-[color-mix(in_srgb,var(--pc-danger)_28%,transparent)] bg-danger-soft px-3 py-2 text-[13px] text-primary"
+    >
       <AlertTriangle size={14} className="mt-0.5 shrink-0 text-danger" />
       <div className="min-w-0 flex-1 whitespace-pre-wrap break-words">{message.text || t('unknownError')}</div>
       {canRetry && (

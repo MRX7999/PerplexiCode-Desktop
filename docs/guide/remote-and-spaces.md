@@ -14,7 +14,7 @@ Open **Settings → Remote Core** (`remote.status`, `remote.connect`, `remote.di
 
 Remote Core applies to **new non-worktree Code and Cowork sessions** (not Chat). File operations and commands for those sessions run on the remote host while model requests continue to originate from your local desktop sidecar. Local file read, list, and search tools are limited when the desktop client and remote host do not share a filesystem.
 
-## Project (Space) Mode *(Experimental)*
+## Project (Space) Mode _(Experimental)_
 
 Perplexity Pro / Max subscriptions include **Spaces** (formerly Projects), which let you upload workspace files so Perplexity can index them across turns.
 

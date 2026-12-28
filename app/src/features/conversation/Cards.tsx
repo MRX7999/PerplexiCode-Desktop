@@ -38,10 +38,16 @@ export const CompletionCard = memo(function CompletionCard({ message }: { messag
   const { sessionId, nested } = useScope();
   const live = useVerification(sessionId);
   const status = useSessionStatus(sessionId);
-  const verify = nested ? undefined : (live ?? (status?.worktreeCard ? { status: status.worktreeCard.verify.status, detail: status.worktreeCard.verify.detail } : undefined));
+  const verify = nested
+    ? undefined
+    : (live ?? (status?.worktreeCard ? { status: status.worktreeCard.verify.status, detail: status.worktreeCard.verify.detail } : undefined));
   const command = message.command?.command;
   return (
-    <section data-testid="completion-card" aria-label={t('completionTitle')} className="overflow-hidden rounded-card border border-[color-mix(in_srgb,var(--pc-success)_35%,transparent)] bg-card">
+    <section
+      data-testid="completion-card"
+      aria-label={t('completionTitle')}
+      className="overflow-hidden rounded-card border border-[color-mix(in_srgb,var(--pc-success)_35%,transparent)] bg-card"
+    >
       <header className="flex items-center gap-2 border-b border-matte bg-[color-mix(in_srgb,var(--pc-success)_8%,transparent)] px-3 py-2">
         <CheckCircle2 size={15} className="text-success" />
         <span className="flex-1 text-[13px] font-medium text-primary">{nested ? t('subtaskResult') : t('completionTitle')}</span>
@@ -55,9 +61,20 @@ export const CompletionCard = memo(function CompletionCard({ message }: { messag
           <code className="min-w-0 flex-1 truncate font-mono text-[12px] text-secondary" title={command}>
             {command}
           </code>
-          <IconButton size="xs" label={t('copyCommand')} icon={<Copy size={12} />} onClick={() => void copyText(command).then((ok) => ok && toast.success(t('copied')))} />
+          <IconButton
+            size="xs"
+            label={t('copyCommand')}
+            icon={<Copy size={12} />}
+            onClick={() => void copyText(command).then((ok) => ok && toast.success(t('copied')))}
+          />
           {!nested && (
-            <Button size="sm" variant="secondary" icon={<Play size={13} />} onClick={() => void sendText(sessionId, t('runCommandText', { command }))} data-testid="completion-run">
+            <Button
+              size="sm"
+              variant="secondary"
+              icon={<Play size={13} />}
+              onClick={() => void sendText(sessionId, t('runCommandText', { command }))}
+              data-testid="completion-run"
+            >
               {t('runCommand')}
             </Button>
           )}
@@ -164,12 +181,19 @@ export const SubtaskCard = memo(function SubtaskCard({ message }: { message: UiM
   const list = taskId ? view?.subtaskMessages[taskId] : view?.messages;
   const cardIndex = list ? list.ids.filter((id) => list.byId[id]?.type === 'subtask').indexOf(message.id) : -1;
   const subtask = view ? resolveSubtask(message, view.subtasks, cardIndex) : undefined;
-  const state = subtask?.state ?? (message.status === 'running' ? 'running' : message.status === 'error' ? 'error' : message.status === 'done' ? 'completed' : undefined);
+  const state =
+    subtask?.state ?? (message.status === 'running' ? 'running' : message.status === 'error' ? 'error' : message.status === 'done' ? 'completed' : undefined);
   const [open, toggle] = useExpanded(message.id, false);
   const title = message.tool ? toolTitle(message.tool, t) : (subtask?.mode ?? t('subtask'));
   return (
     <section data-testid="subtask-card" aria-label={t('subtask')} className="overflow-hidden rounded-card border border-matte bg-card">
-      <button type="button" onClick={toggle} aria-expanded={open} disabled={!subtask} className="flex w-full items-start gap-2 px-3 py-2 text-left hover:bg-hover disabled:cursor-default disabled:hover:bg-transparent">
+      <button
+        type="button"
+        onClick={toggle}
+        aria-expanded={open}
+        disabled={!subtask}
+        className="flex w-full items-start gap-2 px-3 py-2 text-left hover:bg-hover disabled:cursor-default disabled:hover:bg-transparent"
+      >
         <ChevronRight size={13} className={clsx('mt-[3px] shrink-0 text-muted transition-transform', open && 'rotate-90', !subtask && 'opacity-40')} />
         <Sparkles size={14} className="mt-[2px] shrink-0 text-accent" />
         <div className="min-w-0 flex-1">

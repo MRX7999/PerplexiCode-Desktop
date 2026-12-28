@@ -56,7 +56,13 @@ function TextDialog({ project, kind, onClose }: { project: Project; kind: 'renam
           <Button variant="ghost" onClick={onClose}>
             {tc('cancel')}
           </Button>
-          <Button variant="primary" loading={saving} disabled={kind === 'rename' && !value.trim()} onClick={() => void submit()} data-testid="project-dialog-submit">
+          <Button
+            variant="primary"
+            loading={saving}
+            disabled={kind === 'rename' && !value.trim()}
+            onClick={() => void submit()}
+            data-testid="project-dialog-submit"
+          >
             {tc('save')}
           </Button>
         </>
@@ -74,7 +80,16 @@ function TextDialog({ project, kind, onClose }: { project: Project; kind: 'renam
           </Field>
         </form>
       ) : (
-        <Textarea autoFocus value={value} onChange={(e) => setValue(e.target.value)} rows={10} placeholder={t('instructionsPlaceholder')} aria-label={t('instructionsTitle', { name: project.name })} className="font-mono text-[12.5px]" data-testid="project-instructions" />
+        <Textarea
+          autoFocus
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          rows={10}
+          placeholder={t('instructionsPlaceholder')}
+          aria-label={t('instructionsTitle', { name: project.name })}
+          className="font-mono text-[12.5px]"
+          data-testid="project-instructions"
+        />
       )}
     </Dialog>
   );

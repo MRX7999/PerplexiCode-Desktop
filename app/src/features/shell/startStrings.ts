@@ -41,7 +41,8 @@ export const startStrings = defineStrings('start', {
     organiseTitle: 'Organise a folder',
     organiseBadge: 'Files',
     organiseDesc: 'Sort files into a clear structure; nothing moves without your approval',
-    organisePrompt: 'Look at the files in this folder and propose a clear folder structure by type and date. Ask me before moving anything, then move the files.',
+    organisePrompt:
+      'Look at the files in this folder and propose a clear folder structure by type and date. Ask me before moving anything, then move the files.',
     reportTitle: 'Draft a report',
     reportBadge: 'Documents',
     reportDesc: 'Read the documents and spreadsheets here and write a structured report',
@@ -104,7 +105,8 @@ export const startStrings = defineStrings('start', {
     reportTitle: 'Подготовить отчёт',
     reportBadge: 'Документы',
     reportDesc: 'Прочитать документы и таблицы в папке и написать структурированный отчёт',
-    reportPrompt: 'Прочитай документы и таблицы в этой папке и подготовь структурированный отчёт (итоги, ключевые цифры, риски, следующие шаги) в файле report.md.',
+    reportPrompt:
+      'Прочитай документы и таблицы в этой папке и подготовь структурированный отчёт (итоги, ключевые цифры, риски, следующие шаги) в файле report.md.',
     researchTitle: 'Исследовать тему',
     researchBadge: 'Веб',
     researchDesc: 'Поискать в интернете, сравнить источники и сохранить выводы со ссылками',

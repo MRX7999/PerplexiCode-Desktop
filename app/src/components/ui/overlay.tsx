@@ -104,7 +104,7 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
           className={clsx(
             'pc-glass-strong pc-pop fixed left-1/2 top-[12vh] z-[51] flex max-h-[76vh] w-[calc(100vw-32px)] -translate-x-1/2 flex-col rounded-[18px] outline-none',
             dialogSizes[size],
-            className
+            className,
           )}
         >
           <div className="flex items-start gap-3 px-5 pb-2 pt-4">
@@ -117,7 +117,10 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
               )}
             </div>
             {!hideClose && (
-              <DialogPrimitive.Close className="-mr-1.5 flex h-7 w-7 items-center justify-center rounded-chip text-secondary hover:bg-pill hover:text-primary" aria-label={t('close')}>
+              <DialogPrimitive.Close
+                className="-mr-1.5 flex h-7 w-7 items-center justify-center rounded-chip text-secondary hover:bg-pill hover:text-primary"
+                aria-label={t('close')}
+              >
                 <X size={16} />
               </DialogPrimitive.Close>
             )}
@@ -228,9 +231,25 @@ export function DropdownMenuItem({ icon, shortcut, destructive, disabled, onSele
   );
 }
 
-export function DropdownMenuCheckboxItem({ checked, onCheckedChange, children, disabled }: { checked: boolean; onCheckedChange(checked: boolean): void; children: ReactNode; disabled?: boolean }) {
+export function DropdownMenuCheckboxItem({
+  checked,
+  onCheckedChange,
+  children,
+  disabled,
+}: {
+  checked: boolean;
+  onCheckedChange(checked: boolean): void;
+  children: ReactNode;
+  disabled?: boolean;
+}) {
   return (
-    <DropdownPrimitive.CheckboxItem checked={checked} onCheckedChange={onCheckedChange} disabled={disabled} onSelect={(e) => e.preventDefault()} className={menuItem}>
+    <DropdownPrimitive.CheckboxItem
+      checked={checked}
+      onCheckedChange={onCheckedChange}
+      disabled={disabled}
+      onSelect={(e) => e.preventDefault()}
+      className={menuItem}
+    >
       {itemBody(checked ? <Check size={14} /> : null, children)}
     </DropdownPrimitive.CheckboxItem>
   );
@@ -238,7 +257,17 @@ export function DropdownMenuCheckboxItem({ checked, onCheckedChange, children, d
 
 export const DropdownMenuRadioGroup = DropdownPrimitive.RadioGroup;
 
-export function DropdownMenuRadioItem({ value, children, description, disabled }: { value: string; children: ReactNode; description?: ReactNode; disabled?: boolean }) {
+export function DropdownMenuRadioItem({
+  value,
+  children,
+  description,
+  disabled,
+}: {
+  value: string;
+  children: ReactNode;
+  description?: ReactNode;
+  disabled?: boolean;
+}) {
   return (
     <DropdownPrimitive.RadioItem value={value} disabled={disabled} className={clsx(menuItem, description && 'h-auto py-1.5')}>
       <span className="flex w-4 shrink-0 items-center justify-center text-accent">
@@ -291,7 +320,11 @@ export function ContextMenuContent({ className, ...rest }: ContextMenuPrimitive.
 
 export function ContextMenuItem({ icon, shortcut, destructive, disabled, onSelect, children }: MenuItemProps) {
   return (
-    <ContextMenuPrimitive.Item disabled={disabled} onSelect={onSelect} className={clsx(menuItem, destructive && 'text-danger [&>span:first-child]:text-danger')}>
+    <ContextMenuPrimitive.Item
+      disabled={disabled}
+      onSelect={onSelect}
+      className={clsx(menuItem, destructive && 'text-danger [&>span:first-child]:text-danger')}
+    >
       {itemBody(icon, children, shortcut)}
     </ContextMenuPrimitive.Item>
   );

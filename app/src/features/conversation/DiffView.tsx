@@ -79,7 +79,11 @@ function Row({ line }: { line: NumberedDiffLine }) {
   }
   const sign = line.kind === 'add' ? '+' : line.kind === 'del' ? '−' : ' ';
   return (
-    <div data-testid="diff-line" data-kind={line.kind} className={clsx('pc-diff-row', line.kind === 'add' && 'pc-diff-add', line.kind === 'del' && 'pc-diff-del')}>
+    <div
+      data-testid="diff-line"
+      data-kind={line.kind}
+      className={clsx('pc-diff-row', line.kind === 'add' && 'pc-diff-add', line.kind === 'del' && 'pc-diff-del')}
+    >
       <span className="pc-diff-num">{line.oldLine ?? ''}</span>
       <span className="pc-diff-num">{line.newLine ?? ''}</span>
       <span className="pc-diff-sign" aria-hidden>
@@ -108,7 +112,14 @@ export const DiffView = memo(function DiffView({ lines, numbered, maxHeight = 42
   if (rows.length === 0) return <div className="px-3 py-2 text-[12.5px] text-muted">{t('diffEmpty')}</div>;
   if (rows.length > VIRTUALIZE_AFTER) {
     return (
-      <div data-testid="diff-view" data-virtualized="true" role="group" aria-label={aria} className="pc-diff" style={{ height: Math.min(maxHeight, rows.length * ROW_HEIGHT) }}>
+      <div
+        data-testid="diff-view"
+        data-virtualized="true"
+        role="group"
+        aria-label={aria}
+        className="pc-diff"
+        style={{ height: Math.min(maxHeight, rows.length * ROW_HEIGHT) }}
+      >
         <Virtuoso
           data={rows}
           fixedItemHeight={ROW_HEIGHT}

@@ -13,28 +13,9 @@ import type {
 } from '@pcd/protocol';
 import { Keyboard, X } from 'lucide-react';
 import type { TranslateFn } from '../shared/i18n';
-import {
-  ActionButton,
-  ConfirmDialog,
-  ResetSectionButton,
-  SectionCard,
-  SectionHeader,
-  SelectInput,
-  SettingRow,
-  ToggleSwitch,
-} from '../shared/ui';
-import {
-  formatShortcutForPlatform,
-  keyboardEventToAccelerator,
-  validateShortcut,
-} from '../shared/validation';
-import {
-  isTauriEnv,
-  shellSetCloseToTray,
-  shellSetLaunchAtLogin,
-  shellSetMenuLanguage,
-  shellSetQuickEntryShortcut,
-} from '../shared/shellBridge';
+import { ActionButton, ConfirmDialog, ResetSectionButton, SectionCard, SectionHeader, SelectInput, SettingRow, ToggleSwitch } from '../shared/ui';
+import { formatShortcutForPlatform, keyboardEventToAccelerator, validateShortcut } from '../shared/validation';
+import { isTauriEnv, shellSetCloseToTray, shellSetLaunchAtLogin, shellSetMenuLanguage, shellSetQuickEntryShortcut } from '../shared/shellBridge';
 
 export interface GeneralSectionProps {
   settings: DesktopSettings;
@@ -48,17 +29,7 @@ export interface GeneralSectionProps {
   onNotify: (tone: 'info' | 'success' | 'warning' | 'error', message: string) => void;
 }
 
-export function GeneralSection({
-  settings,
-  info,
-  models,
-  computeModes,
-  modes,
-  t,
-  onPatch,
-  onResetSection,
-  onNotify,
-}: GeneralSectionProps) {
+export function GeneralSection({ settings, info, models, computeModes, modes, t, onPatch, onResetSection, onNotify }: GeneralSectionProps) {
   const [recording, setRecording] = useState(false);
   const [shortcutError, setShortcutError] = useState<string | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
@@ -191,25 +162,13 @@ export function GeneralSection({
         <SettingRow
           label={t('general.launchAtLogin')}
           description={t('general.launchAtLoginDesc')}
-          control={
-            <ToggleSwitch
-              checked={settings.ui.launchAtLogin}
-              ariaLabel={t('general.launchAtLogin')}
-              onChange={(v) => void handleLaunchAtLogin(v)}
-            />
-          }
+          control={<ToggleSwitch checked={settings.ui.launchAtLogin} ariaLabel={t('general.launchAtLogin')} onChange={(v) => void handleLaunchAtLogin(v)} />}
         />
 
         <SettingRow
           label={t('general.closeToTray')}
           description={t('general.closeToTrayDesc')}
-          control={
-            <ToggleSwitch
-              checked={settings.ui.closeToTray}
-              ariaLabel={t('general.closeToTray')}
-              onChange={(v) => void handleCloseToTray(v)}
-            />
-          }
+          control={<ToggleSwitch checked={settings.ui.closeToTray} ariaLabel={t('general.closeToTray')} onChange={(v) => void handleCloseToTray(v)} />}
         />
 
         <SettingRow
@@ -228,54 +187,31 @@ export function GeneralSection({
           label={t('general.sendOnEnter')}
           description={t('general.sendOnEnterDesc')}
           control={
-            <ToggleSwitch
-              checked={settings.ui.sendOnEnter}
-              ariaLabel={t('general.sendOnEnter')}
-              onChange={(v) => void onPatch({ ui: { sendOnEnter: v } })}
-            />
+            <ToggleSwitch checked={settings.ui.sendOnEnter} ariaLabel={t('general.sendOnEnter')} onChange={(v) => void onPatch({ ui: { sendOnEnter: v } })} />
           }
         />
 
         <SettingRow
           label={t('general.autoTitle')}
           description={t('general.autoTitleDesc')}
-          control={
-            <ToggleSwitch
-              checked={settings.ui.autoTitle}
-              ariaLabel={t('general.autoTitle')}
-              onChange={(v) => void onPatch({ ui: { autoTitle: v } })}
-            />
-          }
+          control={<ToggleSwitch checked={settings.ui.autoTitle} ariaLabel={t('general.autoTitle')} onChange={(v) => void onPatch({ ui: { autoTitle: v } })} />}
         />
 
         <SettingRow
           label={t('general.quickEntry')}
-          description={
-            isTauriEnv()
-              ? t('general.quickEntryDesc')
-              : `${t('general.quickEntryDesc')} ${t('general.shortcutDesktopOnly')}`
-          }
+          description={isTauriEnv() ? t('general.quickEntryDesc') : `${t('general.quickEntryDesc')} ${t('general.shortcutDesktopOnly')}`}
           error={shortcutError ?? undefined}
           control={
             <div className="flex items-center gap-2">
               <kbd className="inline-flex h-8 min-w-[100px] items-center justify-center rounded-[var(--pc-radius-control)] border border-[var(--pc-glass-border-subtle)] bg-[var(--pc-matte-code)] px-2.5 font-mono text-xs text-[var(--pc-text-primary)]">
                 {recording ? t('general.recordingShortcut') : formattedShortcut}
               </kbd>
-              <ActionButton
-                variant={recording ? 'primary' : 'secondary'}
-                size="sm"
-                onClick={() => setRecording((r) => !r)}
-              >
+              <ActionButton variant={recording ? 'primary' : 'secondary'} size="sm" onClick={() => setRecording((r) => !r)}>
                 <Keyboard className="h-3.5 w-3.5" />
                 <span>{recording ? t('settings.cancel') : t('general.recordShortcut')}</span>
               </ActionButton>
               {settings.ui.quickEntryShortcut && (
-                <ActionButton
-                  variant="ghost"
-                  size="sm"
-                  ariaLabel={t('general.clearShortcut')}
-                  onClick={() => void applyShortcut('')}
-                >
+                <ActionButton variant="ghost" size="sm" ariaLabel={t('general.clearShortcut')} onClick={() => void applyShortcut('')}>
                   <X className="h-3.5 w-3.5" />
                 </ActionButton>
               )}

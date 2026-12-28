@@ -28,7 +28,10 @@ export const WorktreeCard = memo(function WorktreeCard({ sessionId, card }: { se
   const [selected, setSelected] = useState<string | null>(null);
   const [busy, setBusy] = useState<'apply' | 'discard' | null>(null);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
-  const lines = useMemo(() => (selected === null ? [] : parseUnifiedDiff(selected === '*' ? card.unifiedDiff : fileDiff(card.unifiedDiff, selected))), [selected, card.unifiedDiff]);
+  const lines = useMemo(
+    () => (selected === null ? [] : parseUnifiedDiff(selected === '*' ? card.unifiedDiff : fileDiff(card.unifiedDiff, selected))),
+    [selected, card.unifiedDiff],
+  );
   const actionable = card.state === 'pending' || card.state === 'conflict';
 
   const run = async (action: 'apply' | 'discard') => {
@@ -47,13 +50,19 @@ export const WorktreeCard = memo(function WorktreeCard({ sessionId, card }: { se
   };
 
   return (
-    <section data-testid="worktree-card" data-state={card.state} aria-label={t('worktreeTitle')} className="overflow-hidden rounded-card border border-matte bg-card">
+    <section
+      data-testid="worktree-card"
+      data-state={card.state}
+      aria-label={t('worktreeTitle')}
+      className="overflow-hidden rounded-card border border-matte bg-card"
+    >
       <header className="flex flex-wrap items-center gap-2 border-b border-matte bg-header px-3 py-2">
         <GitBranch size={14} className="text-secondary" />
         <span className="text-[13px] font-medium text-primary">{t('worktreeTitle')}</span>
         <code className="truncate font-mono text-[11.5px] text-muted">{card.worktreeName}</code>
         <span className="font-mono text-[11.5px]">
-          <span className="text-[var(--pc-diff-add-fg)]">+{card.totalAdditions}</span> <span className="text-[var(--pc-diff-del-fg)]">−{card.totalDeletions}</span>
+          <span className="text-[var(--pc-diff-add-fg)]">+{card.totalAdditions}</span>{' '}
+          <span className="text-[var(--pc-diff-del-fg)]">−{card.totalDeletions}</span>
         </span>
         <span className="flex-1" />
         <VerifyBadge status={card.verify.status} detail={card.verify.detail} />
@@ -94,7 +103,10 @@ export const WorktreeCard = memo(function WorktreeCard({ sessionId, card }: { se
               className={clsx('flex w-full items-center gap-2 px-3 py-1 text-left text-[12.5px] hover:bg-hover', selected === file.path && 'bg-hover')}
             >
               <ChevronRight size={12} className={clsx('shrink-0 text-muted transition-transform', selected === file.path && 'rotate-90')} />
-              <span className={clsx('w-4 shrink-0 font-mono text-[11px] font-semibold uppercase', FILE_TONE[file.status])} title={t(`fileStatus_${file.status}`)}>
+              <span
+                className={clsx('w-4 shrink-0 font-mono text-[11px] font-semibold uppercase', FILE_TONE[file.status])}
+                title={t(`fileStatus_${file.status}`)}
+              >
                 {file.status.charAt(0)}
               </span>
               <span className="min-w-0 flex-1 truncate font-mono text-primary">{file.path}</span>
@@ -124,10 +136,25 @@ export const WorktreeCard = memo(function WorktreeCard({ sessionId, card }: { se
       )}
       {actionable && (
         <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-matte px-3 py-2">
-          <Button size="sm" variant="secondary" icon={<Trash2 size={13} />} disabled={busy !== null} onClick={() => setConfirmDiscard(true)} data-testid="worktree-discard">
+          <Button
+            size="sm"
+            variant="secondary"
+            icon={<Trash2 size={13} />}
+            disabled={busy !== null}
+            onClick={() => setConfirmDiscard(true)}
+            data-testid="worktree-discard"
+          >
             {t('worktreeDiscard')}
           </Button>
-          <Button size="sm" variant="primary" icon={<GitMerge size={13} />} loading={busy === 'apply'} disabled={busy !== null} onClick={() => void run('apply').catch(() => undefined)} data-testid="worktree-apply">
+          <Button
+            size="sm"
+            variant="primary"
+            icon={<GitMerge size={13} />}
+            loading={busy === 'apply'}
+            disabled={busy !== null}
+            onClick={() => void run('apply').catch(() => undefined)}
+            data-testid="worktree-apply"
+          >
             {card.state === 'conflict' ? t('worktreeRetryApply') : t('worktreeApply')}
           </Button>
         </footer>

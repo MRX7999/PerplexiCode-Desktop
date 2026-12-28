@@ -42,7 +42,10 @@ test('project lifecycle: create, edit, filter linked sessions, remove', async (t
   assert.deepEqual(await c.call('projects.list'), [updated]);
   const linked = await c.call('sessions.create', { kind: 'chat', projectId: id });
   await c.call('sessions.create', { kind: 'chat' });
-  assert.deepEqual((await c.call('sessions.list', { projectId: id })).map((s) => s.id), [linked.summary.id]);
+  assert.deepEqual(
+    (await c.call('sessions.list', { projectId: id })).map((s) => s.id),
+    [linked.summary.id],
+  );
   await c.call('projects.delete', { id, deleteSessions: true });
   assert.deepEqual(await c.call('projects.list'), []);
   assert.equal((await c.call('sessions.list')).length, 1);
@@ -53,8 +56,12 @@ test('project root: write/read/search/list, git status, staged and unstaged diff
   t.after(c.close);
   const root = join(c.home, 'Workspace с пробелами');
   await mkdir(root);
-  const git = (...args) => execFileSync('git', ['-c', 'user.name=test', '-c', 'user.email=test@example.invalid',
-    '-c', 'core.autocrlf=false', ...args], { cwd: root, env: testEnv(c.home), stdio: 'pipe' });
+  const git = (...args) =>
+    execFileSync('git', ['-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'core.autocrlf=false', ...args], {
+      cwd: root,
+      env: testEnv(c.home),
+      stdio: 'pipe',
+    });
   await c.call('projects.create', { path: root, name: 'Fixture repo' });
   assert.equal((await c.call('git.status', { root })).isRepo, false);
   git('init', '--quiet');

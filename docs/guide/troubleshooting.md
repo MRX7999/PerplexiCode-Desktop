@@ -3,6 +3,7 @@
 ## Diagnostics (`app.doctor`)
 
 Open **Settings → About** and run **Diagnostics** (`app.doctor`). It checks:
+
 - Sidecar process connectivity and protocol version
 - OS Keychain availability
 - Data directory (`~/.perplexicode`) read/write permissions

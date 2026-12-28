@@ -44,7 +44,11 @@ export interface DevWsHandle {
  * a bearer token passed as the `token` query parameter, Origin limited to localhost. Never enabled in
  * the packaged app.
  */
-export async function serveDevWebSocket(server: RpcServer, port: number, token = process.env.PCD_DEV_TOKEN || randomBytes(24).toString('hex')): Promise<DevWsHandle> {
+export async function serveDevWebSocket(
+  server: RpcServer,
+  port: number,
+  token = process.env.PCD_DEV_TOKEN || randomBytes(24).toString('hex'),
+): Promise<DevWsHandle> {
   const expected = Buffer.from(token);
   const httpServer = http.createServer((_req, res) => {
     res.writeHead(426, { 'content-type': 'text/plain' });

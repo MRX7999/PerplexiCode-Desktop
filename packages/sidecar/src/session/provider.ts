@@ -11,7 +11,10 @@ import { readOpenAIKey } from '../services/settings';
  * from their next request on.
  */
 export class DesktopProvider implements CompletionProvider {
-  constructor(private readonly ctx: ServiceContext, private readonly accounts: AccountsBackend) {}
+  constructor(
+    private readonly ctx: ServiceContext,
+    private readonly accounts: AccountsBackend,
+  ) {}
 
   /** Perplexity threads can take setup messages; a plain chat/completions endpoint cannot. */
   get supportsSetup(): boolean {

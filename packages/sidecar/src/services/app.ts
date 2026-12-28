@@ -59,7 +59,12 @@ function coreIntegrity(ctx: ServiceContext): Check {
       else if (createHash('sha256').update(fs.readFileSync(abs)).digest('hex') !== hash) problems.push(`modified ${file}`);
     }
     return problems.length
-      ? { id: 'core', label, ok: false, detail: `core/upstream differs from ${manifest.commit.slice(0, 7)}: ${problems.slice(0, 5).join(', ')}${problems.length > 5 ? ` (+${problems.length - 5})` : ''}` }
+      ? {
+          id: 'core',
+          label,
+          ok: false,
+          detail: `core/upstream differs from ${manifest.commit.slice(0, 7)}: ${problems.slice(0, 5).join(', ')}${problems.length > 5 ? ` (+${problems.length - 5})` : ''}`,
+        }
       : { id: 'core', label, ok: true, detail: `${Object.keys(manifest.files).length} files match v${manifest.version} (${manifest.commit.slice(0, 7)}).` };
   } catch (error) {
     return { id: 'core', label, ok: false, detail: `Could not read core/UPSTREAM.json: ${(error as Error).message}` };
@@ -78,7 +83,7 @@ function dataFolderCheck(desktopDir: string): Check {
 
 export function registerApp(
   ctx: ServiceContext,
-  deps: { accounts: AccountsBackend; models: ModelsService; projects: ProjectStore; sessions: SessionManager }
+  deps: { accounts: AccountsBackend; models: ModelsService; projects: ProjectStore; sessions: SessionManager },
 ): void {
   ctx.rpc.register('app.hello', (params) => {
     if (params.protocolVersion !== PROTOCOL_VERSION) {
@@ -113,12 +118,27 @@ export function registerApp(
   ctx.rpc.register('app.doctor', async () => {
     const checks: Check[] = [];
     const major = Number(process.versions.node.split('.')[0]);
-    checks.push({ id: 'node', label: 'Node.js', ok: major >= MIN_NODE_MAJOR, detail: `v${process.versions.node}${major >= MIN_NODE_MAJOR ? '' : ` (needs ${MIN_NODE_MAJOR}+)`}` });
+    checks.push({
+      id: 'node',
+      label: 'Node.js',
+      ok: major >= MIN_NODE_MAJOR,
+      detail: `v${process.versions.node}${major >= MIN_NODE_MAJOR ? '' : ` (needs ${MIN_NODE_MAJOR}+)`}`,
+    });
     const git = await toolVersion('git', ['--version']);
-    checks.push({ id: 'git', label: 'Git', ok: Boolean(git), detail: git || 'git not found on PATH: worktrees, diffs and checkpoints in repositories need it.' });
+    checks.push({
+      id: 'git',
+      label: 'Git',
+      ok: Boolean(git),
+      detail: git || 'git not found on PATH: worktrees, diffs and checkpoints in repositories need it.',
+    });
     const rgPath = new NodeAgentHost(ctx.desktopDir).ripgrepPath();
     const rg = rgPath ? await toolVersion(rgPath, ['--version']) : undefined;
-    checks.push({ id: 'ripgrep', label: 'ripgrep', ok: Boolean(rg), detail: rg ? `${rg} (${rgPath})` : 'rg not found: search falls back to a slower built-in scan.' });
+    checks.push({
+      id: 'ripgrep',
+      label: 'ripgrep',
+      ok: Boolean(rg),
+      detail: rg ? `${rg} (${rgPath})` : 'rg not found: search falls back to a slower built-in scan.',
+    });
     checks.push(dataFolderCheck(ctx.desktopDir));
     const keychain = await probeKeychain(ctx.secrets);
     checks.push({ id: 'keychain', label: 'Secret storage', ok: keychain.ok, detail: keychain.detail });

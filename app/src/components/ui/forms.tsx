@@ -29,7 +29,11 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ icon, trailing, inputSize = 'md', className, ...rest }, ref) {
   const field = (
-    <input ref={ref} className={clsx(control, inputSize === 'sm' ? 'h-7' : 'h-8', icon && 'pl-8', trailing && 'pr-9', !icon && !trailing && className)} {...rest} />
+    <input
+      ref={ref}
+      className={clsx(control, inputSize === 'sm' ? 'h-7' : 'h-8', icon && 'pl-8', trailing && 'pr-9', !icon && !trailing && className)}
+      {...rest}
+    />
   );
   if (!icon && !trailing) return field;
   return (
@@ -41,7 +45,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ i
   );
 });
 
-export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement> & { mono?: boolean }>(function Textarea({ className, mono, ...rest }, ref) {
+export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement> & { mono?: boolean }>(function Textarea(
+  { className, mono, ...rest },
+  ref,
+) {
   return <textarea ref={ref} className={clsx(control, 'min-h-[84px] resize-y py-2 leading-relaxed', mono && 'font-mono text-[12.5px]', className)} {...rest} />;
 });
 
@@ -88,7 +95,12 @@ export function Select({
         </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
       <SelectPrimitive.Portal>
-        <SelectPrimitive.Content position="popper" sideOffset={4} collisionPadding={10} className="pc-glass-strong pc-pop z-[60] max-h-[min(360px,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-card p-1 text-[13px]">
+        <SelectPrimitive.Content
+          position="popper"
+          sideOffset={4}
+          collisionPadding={10}
+          className="pc-glass-strong pc-pop z-[60] max-h-[min(360px,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-card p-1 text-[13px]"
+        >
           <SelectPrimitive.Viewport>
             {options.map((option) => (
               <SelectPrimitive.Item
@@ -113,7 +125,21 @@ export function Select({
   );
 }
 
-export function Switch({ checked, onCheckedChange, disabled, id, 'aria-label': ariaLabel, size = 'md' }: { checked: boolean; onCheckedChange(checked: boolean): void; disabled?: boolean; id?: string; 'aria-label'?: string; size?: 'sm' | 'md' }) {
+export function Switch({
+  checked,
+  onCheckedChange,
+  disabled,
+  id,
+  'aria-label': ariaLabel,
+  size = 'md',
+}: {
+  checked: boolean;
+  onCheckedChange(checked: boolean): void;
+  disabled?: boolean;
+  id?: string;
+  'aria-label'?: string;
+  size?: 'sm' | 'md';
+}) {
   return (
     <SwitchPrimitive.Root
       id={id}
@@ -123,24 +149,41 @@ export function Switch({ checked, onCheckedChange, disabled, id, 'aria-label': a
       aria-label={ariaLabel}
       className={clsx(
         'pc-no-drag relative inline-flex shrink-0 items-center rounded-pill border border-glass-border-subtle bg-pill-active transition-colors duration-[var(--pc-duration)] disabled:opacity-45 data-[state=checked]:border-transparent data-[state=checked]:bg-accent',
-        size === 'sm' ? 'h-4 w-7' : 'h-5 w-9'
+        size === 'sm' ? 'h-4 w-7' : 'h-5 w-9',
       )}
     >
       <SwitchPrimitive.Thumb
         className={clsx(
           'block rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.35)] transition-transform duration-[var(--pc-duration)] translate-x-[2px]',
-          size === 'sm' ? 'h-3 w-3 data-[state=checked]:translate-x-[13px]' : 'h-4 w-4 data-[state=checked]:translate-x-[17px]'
+          size === 'sm' ? 'h-3 w-3 data-[state=checked]:translate-x-[13px]' : 'h-4 w-4 data-[state=checked]:translate-x-[17px]',
         )}
       />
     </SwitchPrimitive.Root>
   );
 }
 
-export function Checkbox({ checked, onCheckedChange, disabled, id, label, 'aria-label': ariaLabel }: { checked: boolean; onCheckedChange(checked: boolean): void; disabled?: boolean; id?: string; label?: ReactNode; 'aria-label'?: string }) {
+export function Checkbox({
+  checked,
+  onCheckedChange,
+  disabled,
+  id,
+  label,
+  'aria-label': ariaLabel,
+}: {
+  checked: boolean;
+  onCheckedChange(checked: boolean): void;
+  disabled?: boolean;
+  id?: string;
+  label?: ReactNode;
+  'aria-label'?: string;
+}) {
   const autoId = useId();
   const inputId = id ?? autoId;
   return (
-    <label htmlFor={inputId} className={clsx('pc-no-drag inline-flex cursor-pointer items-center gap-2 text-[13px] text-primary', disabled && 'cursor-not-allowed opacity-45')}>
+    <label
+      htmlFor={inputId}
+      className={clsx('pc-no-drag inline-flex cursor-pointer items-center gap-2 text-[13px] text-primary', disabled && 'cursor-not-allowed opacity-45')}
+    >
       <span className="relative inline-flex h-4 w-4 shrink-0">
         <input
           id={inputId}
@@ -221,7 +264,7 @@ export function TabsTrigger({ className, children, ...rest }: TabsPrimitive.Tabs
     <TabsPrimitive.Trigger
       className={clsx(
         'pc-no-drag relative -mb-px inline-flex h-8 items-center gap-1.5 border-b-2 border-transparent px-2.5 text-[13px] text-secondary hover:text-primary data-[state=active]:border-[var(--pc-accent)] data-[state=active]:text-primary',
-        className
+        className,
       )}
       {...rest}
     >
@@ -266,7 +309,12 @@ export function SegmentedControl<V extends string>({
     refs.current[options.indexOf(next)]?.focus();
   };
   return (
-    <div role="radiogroup" aria-label={ariaLabel} onKeyDown={onKeyDown} className={clsx('pc-no-drag inline-flex items-center gap-0.5 rounded-pill border border-glass-border-subtle bg-pill p-0.5', className)}>
+    <div
+      role="radiogroup"
+      aria-label={ariaLabel}
+      onKeyDown={onKeyDown}
+      className={clsx('pc-no-drag inline-flex items-center gap-0.5 rounded-pill border border-glass-border-subtle bg-pill p-0.5', className)}
+    >
       {options.map((option, i) => {
         const selected = option.value === value;
         return (
@@ -285,7 +333,7 @@ export function SegmentedControl<V extends string>({
             className={clsx(
               'inline-flex items-center justify-center gap-1.5 rounded-pill font-medium transition-[background,color] duration-[var(--pc-duration)] disabled:opacity-45',
               size === 'sm' ? 'h-6 px-2.5 text-[12px]' : 'h-7 px-3.5 text-[13px]',
-              selected ? 'bg-[var(--pc-glass-pill-active)] text-primary shadow-[var(--pc-glass-specular)]' : 'text-secondary hover:text-primary'
+              selected ? 'bg-[var(--pc-glass-pill-active)] text-primary shadow-[var(--pc-glass-specular)]' : 'text-secondary hover:text-primary',
             )}
           >
             {option.icon}
@@ -305,7 +353,21 @@ export function SegmentedControl<V extends string>({
  * Label + control + hint + error. The first child gets `id`, `aria-describedby` and `aria-invalid`.
  * layout="row" puts the control on the right (switches), "stack" below the label (inputs).
  */
-export function Field({ label, hint, error, children, layout = 'stack', className }: { label: ReactNode; hint?: ReactNode; error?: ReactNode; children: ReactElement; layout?: 'stack' | 'row'; className?: string }) {
+export function Field({
+  label,
+  hint,
+  error,
+  children,
+  layout = 'stack',
+  className,
+}: {
+  label: ReactNode;
+  hint?: ReactNode;
+  error?: ReactNode;
+  children: ReactElement;
+  layout?: 'stack' | 'row';
+  className?: string;
+}) {
   const id = useId();
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
@@ -355,7 +417,19 @@ export function Field({ label, hint, error, children, layout = 'stack', classNam
   );
 }
 
-export function Section({ title, description, actions, children, className }: { title?: ReactNode; description?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
+export function Section({
+  title,
+  description,
+  actions,
+  children,
+  className,
+}: {
+  title?: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
     <section className={clsx('mb-7', className)}>
       {(title || actions) && (
@@ -375,12 +449,18 @@ export function Section({ title, description, actions, children, className }: { 
 /** Matte content card (layer 2). `interactive` adds hover and focus styles for clickable cards. */
 export const Card = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & { interactive?: boolean; padded?: boolean }>(function Card(
   { interactive, padded = true, className, ...rest },
-  ref
+  ref,
 ) {
   return (
     <div
       ref={ref}
-      className={clsx('pc-matte', padded && 'p-4', interactive && 'cursor-pointer transition-[background,border-color] duration-[var(--pc-duration)] hover:border-glass-border hover:bg-[var(--pc-matte-header)]', className)}
+      className={clsx(
+        'pc-matte',
+        padded && 'p-4',
+        interactive &&
+          'cursor-pointer transition-[background,border-color] duration-[var(--pc-duration)] hover:border-glass-border hover:bg-[var(--pc-matte-header)]',
+        className,
+      )}
       {...rest}
     />
   );

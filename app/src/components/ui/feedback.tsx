@@ -25,7 +25,13 @@ const tones: Record<BadgeTone, string> = {
 
 export function Badge({ tone = 'neutral', icon, className, children }: { tone?: BadgeTone; icon?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <span className={clsx('inline-flex h-5 shrink-0 items-center gap-1 whitespace-nowrap rounded-pill border px-2 text-[11px] font-medium leading-none', tones[tone], className)}>
+    <span
+      className={clsx(
+        'inline-flex h-5 shrink-0 items-center gap-1 whitespace-nowrap rounded-pill border px-2 text-[11px] font-medium leading-none',
+        tones[tone],
+        className,
+      )}
+    >
       {icon}
       {children}
     </span>
@@ -42,7 +48,13 @@ export function StatusDot({ tone = 'neutral', pulse, className, label }: { tone?
     danger: 'bg-danger',
     info: 'bg-info',
   }[tone];
-  return <span role={label ? 'img' : undefined} aria-label={label} className={clsx('inline-block h-2 w-2 shrink-0 rounded-full', color, pulse && 'pc-pulse', className)} />;
+  return (
+    <span
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      className={clsx('inline-block h-2 w-2 shrink-0 rounded-full', color, pulse && 'pc-pulse', className)}
+    />
+  );
 }
 
 export function EmptyState({
@@ -69,7 +81,21 @@ export function EmptyState({
 }
 
 /** Inline notice row (warnings, errors, hints) on matte content. */
-export function Notice({ tone = 'info', icon, title, children, action, className }: { tone?: BadgeTone; icon?: ReactNode; title?: string; children?: ReactNode; action?: ReactNode; className?: string }) {
+export function Notice({
+  tone = 'info',
+  icon,
+  title,
+  children,
+  action,
+  className,
+}: {
+  tone?: BadgeTone;
+  icon?: ReactNode;
+  title?: string;
+  children?: ReactNode;
+  action?: ReactNode;
+  className?: string;
+}) {
   const border = {
     neutral: 'border-matte',
     accent: 'border-[color-mix(in_srgb,var(--pc-accent)_35%,transparent)]',
@@ -78,9 +104,14 @@ export function Notice({ tone = 'info', icon, title, children, action, className
     danger: 'border-[color-mix(in_srgb,var(--pc-danger)_35%,transparent)]',
     info: 'border-[color-mix(in_srgb,var(--pc-info)_35%,transparent)]',
   }[tone];
-  const text = { neutral: 'text-secondary', accent: 'text-accent', success: 'text-success', warning: 'text-warning', danger: 'text-danger', info: 'text-info' }[tone];
+  const text = { neutral: 'text-secondary', accent: 'text-accent', success: 'text-success', warning: 'text-warning', danger: 'text-danger', info: 'text-info' }[
+    tone
+  ];
   return (
-    <div role={tone === 'danger' ? 'alert' : 'status'} className={clsx('flex items-start gap-2.5 rounded-control border bg-card px-3 py-2.5 text-[13px]', border, className)}>
+    <div
+      role={tone === 'danger' ? 'alert' : 'status'}
+      className={clsx('flex items-start gap-2.5 rounded-control border bg-card px-3 py-2.5 text-[13px]', border, className)}
+    >
       {icon && <span className={clsx('mt-0.5 shrink-0', text)}>{icon}</span>}
       <div className="min-w-0 flex-1">
         {title && <p className="font-medium text-primary">{title}</p>}

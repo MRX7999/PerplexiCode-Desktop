@@ -21,8 +21,50 @@ export function isMacPlatform(): boolean {
   return detectPlatform(useApp.getState().info) === 'darwin';
 }
 
-const MAC: Record<string, string> = { mod: '⌘', cmd: '⌘', ctrl: '⌃', alt: '⌥', option: '⌥', shift: '⇧', enter: '↩', backspace: '⌫', escape: 'Esc', esc: 'Esc', tab: '⇥', up: '↑', down: '↓', left: '←', right: '→', arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→', space: 'Space' };
-const OTHER: Record<string, string> = { mod: 'Ctrl', cmd: 'Ctrl', ctrl: 'Ctrl', alt: 'Alt', option: 'Alt', shift: 'Shift', enter: 'Enter', backspace: 'Backspace', escape: 'Esc', esc: 'Esc', tab: 'Tab', up: '↑', down: '↓', left: '←', right: '→', arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→', space: 'Space' };
+const MAC: Record<string, string> = {
+  mod: '⌘',
+  cmd: '⌘',
+  ctrl: '⌃',
+  alt: '⌥',
+  option: '⌥',
+  shift: '⇧',
+  enter: '↩',
+  backspace: '⌫',
+  escape: 'Esc',
+  esc: 'Esc',
+  tab: '⇥',
+  up: '↑',
+  down: '↓',
+  left: '←',
+  right: '→',
+  arrowup: '↑',
+  arrowdown: '↓',
+  arrowleft: '←',
+  arrowright: '→',
+  space: 'Space',
+};
+const OTHER: Record<string, string> = {
+  mod: 'Ctrl',
+  cmd: 'Ctrl',
+  ctrl: 'Ctrl',
+  alt: 'Alt',
+  option: 'Alt',
+  shift: 'Shift',
+  enter: 'Enter',
+  backspace: 'Backspace',
+  escape: 'Esc',
+  esc: 'Esc',
+  tab: 'Tab',
+  up: '↑',
+  down: '↓',
+  left: '←',
+  right: '→',
+  arrowup: '↑',
+  arrowdown: '↓',
+  arrowleft: '←',
+  arrowright: '→',
+  space: 'Space',
+};
 
 /** "mod+shift+k" → ["⌘","⇧","K"] on macOS, ["Ctrl","Shift","K"] elsewhere. */
 export function shortcutKeys(shortcut: string, platform: Platform): string[] {
@@ -42,9 +84,15 @@ export function Kbd({ keys, className }: { keys: string; className?: string }) {
   const platform = usePlatform();
   const parts = shortcutKeys(keys, platform);
   return (
-    <kbd className={clsx('inline-flex shrink-0 items-center gap-0.5 font-sans text-[11px] font-medium text-secondary', className)} aria-label={formatShortcut(keys, platform)}>
+    <kbd
+      className={clsx('inline-flex shrink-0 items-center gap-0.5 font-sans text-[11px] font-medium text-secondary', className)}
+      aria-label={formatShortcut(keys, platform)}
+    >
       {parts.map((part, i) => (
-        <span key={i} className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] border border-glass-border-subtle bg-pill px-1 leading-none">
+        <span
+          key={i}
+          className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] border border-glass-border-subtle bg-pill px-1 leading-none"
+        >
           {part}
         </span>
       ))}

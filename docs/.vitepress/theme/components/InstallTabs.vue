@@ -5,7 +5,7 @@ const props = withDefaults(
   defineProps<{
     lang?: 'en' | 'ru';
   }>(),
-  { lang: 'en' }
+  { lang: 'en' },
 );
 
 type OsKey = 'macos' | 'windows' | 'linux' | 'source';
@@ -25,16 +25,13 @@ const tabs = computed(() =>
         { id: 'windows' as const, label: 'Windows (PowerShell)' },
         { id: 'linux' as const, label: 'Linux' },
         { id: 'source' as const, label: 'From Source' },
-      ]
+      ],
 );
 
 const commands: Record<OsKey, string> = {
-  macos:
-    'curl -fsSL https://raw.githubusercontent.com/MRX7999/PerplexiCode-Desktop/main/scripts/install.sh | bash',
-  windows:
-    'irm https://raw.githubusercontent.com/MRX7999/PerplexiCode-Desktop/main/scripts/install.ps1 | iex',
-  linux:
-    'curl -fsSL https://raw.githubusercontent.com/MRX7999/PerplexiCode-Desktop/main/scripts/install.sh | bash',
+  macos: 'curl -fsSL https://raw.githubusercontent.com/MRX7999/PerplexiCode-Desktop/main/scripts/install.sh | bash',
+  windows: 'irm https://raw.githubusercontent.com/MRX7999/PerplexiCode-Desktop/main/scripts/install.ps1 | iex',
+  linux: 'curl -fsSL https://raw.githubusercontent.com/MRX7999/PerplexiCode-Desktop/main/scripts/install.sh | bash',
   source: `git clone https://github.com/MRX7999/PerplexiCode-Desktop.git
 cd PerplexiCode-Desktop
 bash scripts/dev-setup.sh
@@ -47,21 +44,19 @@ const notes = computed(() => {
     return {
       macos:
         'Загружает PerplexiCode-Desktop-macos-arm64.dmg (или x64), проверяет SHA-256 и устанавливает в /Applications. Поддерживает флаги --version, --dry-run, --uninstall.',
-      windows:
-        'Загружает PerplexiCode-Desktop-windows-x64-setup.exe, проверяет SHA-256 и запускает установщик. Поддерживает -Version, -DryRun, -Uninstall.',
-      linux:
-        'Загружает PerplexiCode-Desktop-linux-x64.deb (Debian/Ubuntu) или .AppImage, проверяет SHA-256. Поддерживает --version, --dry-run, --uninstall.',
-      source: 'Требуется Node ^22.22.2 || ^24.15.0 || >=26 (рекомендуется 24.24.0) и Rust (rustup stable). Конечным пользователям Node не нужен — он встроен в приложение.',
+      windows: 'Загружает PerplexiCode-Desktop-windows-x64-setup.exe, проверяет SHA-256 и запускает установщик. Поддерживает -Version, -DryRun, -Uninstall.',
+      linux: 'Загружает PerplexiCode-Desktop-linux-x64.deb (Debian/Ubuntu) или .AppImage, проверяет SHA-256. Поддерживает --version, --dry-run, --uninstall.',
+      source:
+        'Требуется Node ^22.22.2 || ^24.15.0 || >=26 (рекомендуется 24.24.0) и Rust (rustup stable). Конечным пользователям Node не нужен — он встроен в приложение.',
     };
   }
   return {
     macos:
       'Downloads PerplexiCode-Desktop-macos-arm64.dmg (or x64), verifies SHA-256, and installs to /Applications. Supports --version, --dry-run, --uninstall.',
-    windows:
-      'Downloads PerplexiCode-Desktop-windows-x64-setup.exe, verifies SHA-256, and launches the installer. Supports -Version, -DryRun, -Uninstall.',
-    linux:
-      'Downloads PerplexiCode-Desktop-linux-x64.deb (Debian/Ubuntu) or .AppImage and verifies SHA-256. Supports --version, --dry-run, --uninstall.',
-    source: 'Requires Node ^22.22.2 || ^24.15.0 || >=26 (24.24.0 recommended) and Rust (rustup stable). End users do not need Node installed — it is bundled with the app.',
+    windows: 'Downloads PerplexiCode-Desktop-windows-x64-setup.exe, verifies SHA-256, and launches the installer. Supports -Version, -DryRun, -Uninstall.',
+    linux: 'Downloads PerplexiCode-Desktop-linux-x64.deb (Debian/Ubuntu) or .AppImage and verifies SHA-256. Supports --version, --dry-run, --uninstall.',
+    source:
+      'Requires Node ^22.22.2 || ^24.15.0 || >=26 (24.24.0 recommended) and Rust (rustup stable). End users do not need Node installed — it is bundled with the app.',
   };
 });
 
@@ -95,7 +90,7 @@ async function copyCmd() {
         </button>
       </div>
       <button type="button" class="pc-install-copy" @click="copyCmd">
-        {{ copied ? (lang === 'ru' ? 'Скопировано' : 'Copied') : (lang === 'ru' ? 'Копировать' : 'Copy') }}
+        {{ copied ? (lang === 'ru' ? 'Скопировано' : 'Copied') : lang === 'ru' ? 'Копировать' : 'Copy' }}
       </button>
     </div>
     <div class="pc-install-body">
@@ -140,7 +135,9 @@ async function copyCmd() {
   padding: 6px 12px;
   border-radius: 8px;
   cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
 }
 
 .pc-install-tab:hover {
@@ -181,7 +178,9 @@ async function copyCmd() {
   border-radius: 8px;
   cursor: pointer;
   white-space: nowrap;
-  transition: border-color 140ms ease, color 140ms ease;
+  transition:
+    border-color 140ms ease,
+    color 140ms ease;
 }
 
 .pc-install-copy:hover {

@@ -7,21 +7,10 @@ export interface ValidationResult {
   errorKey?: string;
 }
 
-const VALID_MODIFIERS = new Set([
-  'CommandOrControl',
-  'CmdOrCtrl',
-  'Command',
-  'Cmd',
-  'Control',
-  'Ctrl',
-  'Alt',
-  'Option',
-  'Shift',
-  'Super',
-  'Meta',
-]);
+const VALID_MODIFIERS = new Set(['CommandOrControl', 'CmdOrCtrl', 'Command', 'Cmd', 'Control', 'Ctrl', 'Alt', 'Option', 'Shift', 'Super', 'Meta']);
 
-const VALID_KEY_PATTERN = /^([A-Z0-9]|F[1-9]|F1[0-9]|F2[0-4]|Space|Tab|Enter|Backspace|Delete|Escape|Up|Down|Left|Right|Home|End|PageUp|PageDown|Plus|Minus|Period|Comma|Slash|Backslash|BracketLeft|BracketRight|Semicolon|Quote|Backquote)$/;
+const VALID_KEY_PATTERN =
+  /^([A-Z0-9]|F[1-9]|F1[0-9]|F2[0-4]|Space|Tab|Enter|Backspace|Delete|Escape|Up|Down|Left|Right|Home|End|PageUp|PageDown|Plus|Minus|Period|Comma|Slash|Backslash|BracketLeft|BracketRight|Semicolon|Quote|Backquote)$/;
 
 /**
  * Validates a Tauri global accelerator string. Empty string is valid (disables shortcut).
@@ -30,7 +19,10 @@ export function validateShortcut(shortcut: string): ValidationResult {
   const trimmed = shortcut.trim();
   if (trimmed === '') return { valid: true };
 
-  const parts = trimmed.split('+').map((p) => p.trim()).filter(Boolean);
+  const parts = trimmed
+    .split('+')
+    .map((p) => p.trim())
+    .filter(Boolean);
   if (parts.length < 2) {
     return { valid: false, errorKey: 'validation.shortcutNeedModifier' };
   }
@@ -100,7 +92,13 @@ export function keyboardEventToAccelerator(event: KeyboardEvent): string | null 
     key = 'Minus';
   } else if (event.code === 'Equal') {
     key = 'Plus';
-  } else if (event.code === 'BracketLeft' || event.code === 'BracketRight' || event.code === 'Semicolon' || event.code === 'Quote' || event.code === 'Backquote') {
+  } else if (
+    event.code === 'BracketLeft' ||
+    event.code === 'BracketRight' ||
+    event.code === 'Semicolon' ||
+    event.code === 'Quote' ||
+    event.code === 'Backquote'
+  ) {
     key = event.code;
   } else {
     return null;

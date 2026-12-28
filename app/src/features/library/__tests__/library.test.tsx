@@ -80,10 +80,7 @@ describe('LibraryView skill install verdict gating', () => {
     fireEvent.click(screen.getByRole('button', { name: /install \(user\)/i }));
 
     await waitFor(() => {
-      expect(callSpy).toHaveBeenCalledWith(
-        'skills.install',
-        expect.objectContaining({ source: 'clawhub:pytest-helper', scope: 'user' }),
-      );
+      expect(callSpy).toHaveBeenCalledWith('skills.install', expect.objectContaining({ source: 'clawhub:pytest-helper', scope: 'user' }));
     });
 
     expect(screen.queryByTestId('skill-scan-confirm-risky')).toBeNull();

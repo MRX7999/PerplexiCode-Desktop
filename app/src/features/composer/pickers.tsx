@@ -1,6 +1,21 @@
 import type { AccountPlan, ComputeMode, ModelSelection, PermissionMode, SessionKind } from '@pcd/protocol';
 import { clsx } from 'clsx';
-import { AlertTriangle, Brain, ChevronDown, Cpu, Gauge, GitBranch, Globe, GlobeLock, Hand, Map as MapIcon, PencilLine, ShieldOff, Sparkles, Zap } from 'lucide-react';
+import {
+  AlertTriangle,
+  Brain,
+  ChevronDown,
+  Cpu,
+  Gauge,
+  GitBranch,
+  Globe,
+  GlobeLock,
+  Hand,
+  Map as MapIcon,
+  PencilLine,
+  ShieldOff,
+  Sparkles,
+  Zap,
+} from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Badge, ConfirmDialog, Popover, PopoverContent, PopoverTrigger, Switch, Tooltip } from '@/components/ui';
 import { modesForKind, useCatalog } from '@/stores/catalog';
@@ -38,15 +53,34 @@ export function PlanBadge({ plan }: { plan: AccountPlan }) {
 }
 
 /** Pill trigger used by every picker of the composer toolbar. */
-export function PickerButton({ icon, label, title, active, warning, className, ...rest }: { icon: ReactNode; label?: string; title: string; active?: boolean; warning?: boolean; className?: string } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+export function PickerButton({
+  icon,
+  label,
+  title,
+  active,
+  warning,
+  className,
+  ...rest
+}: {
+  icon: ReactNode;
+  label?: string;
+  title: string;
+  active?: boolean;
+  warning?: boolean;
+  className?: string;
+} & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
       type="button"
       aria-label={label ? `${title}: ${label}` : title}
       className={clsx(
         'pc-no-drag inline-flex h-7 max-w-[220px] shrink-0 items-center gap-1.5 rounded-pill px-2 text-[12.5px] transition-colors',
-        warning ? 'bg-warning-soft text-warning hover:bg-[color-mix(in_srgb,var(--pc-warning)_22%,transparent)]' : active ? 'bg-accent-soft text-accent' : 'text-secondary hover:bg-pill hover:text-primary',
-        className
+        warning
+          ? 'bg-warning-soft text-warning hover:bg-[color-mix(in_srgb,var(--pc-warning)_22%,transparent)]'
+          : active
+            ? 'bg-accent-soft text-accent'
+            : 'text-secondary hover:bg-pill hover:text-primary',
+        className,
       )}
       {...rest}
     >
@@ -62,7 +96,15 @@ export function useOpenAiProvider(): boolean {
   return useCatalog((s) => s.models.length > 0 && s.models.every((model) => model.provider === 'openai'));
 }
 
-export function ModelPicker({ selection, onChange, openTick }: { selection: ModelSelection; onChange(patch: Partial<ModelSelection>): void; openTick?: number }) {
+export function ModelPicker({
+  selection,
+  onChange,
+  openTick,
+}: {
+  selection: ModelSelection;
+  onChange(patch: Partial<ModelSelection>): void;
+  openTick?: number;
+}) {
   const t = strings.useT();
   const models = useCatalog((s) => s.models);
   const [open, setOpen] = useState(false);
@@ -83,7 +125,10 @@ export function ModelPicker({ selection, onChange, openTick }: { selection: Mode
           group: model.category,
           keywords: `${model.id} ${model.provider ?? ''}`,
           disabled: !model.available,
-          disabledReason: model.requiredPlan === 'free' || model.requiredPlan === 'unknown' ? t('modelUnavailable') : t('modelNeedsPlan', { plan: t(`plan_${model.requiredPlan}`) }),
+          disabledReason:
+            model.requiredPlan === 'free' || model.requiredPlan === 'unknown'
+              ? t('modelUnavailable')
+              : t('modelNeedsPlan', { plan: t(`plan_${model.requiredPlan}`) }),
           trailing: (
             <>
               {model.isNew && <Badge tone="success">{t('new')}</Badge>}
@@ -92,12 +137,17 @@ export function ModelPicker({ selection, onChange, openTick }: { selection: Mode
             </>
           ),
         })),
-    [models, t]
+    [models, t],
   );
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <PickerButton data-testid="model-picker" icon={<Cpu size={13} />} title={t('model')} label={current?.label ?? (selection.baseModelId || t('modelDefault'))} />
+        <PickerButton
+          data-testid="model-picker"
+          icon={<Cpu size={13} />}
+          title={t('model')}
+          label={current?.label ?? (selection.baseModelId || t('modelDefault'))}
+        />
       </PopoverTrigger>
       <PopoverContent side="top" className="w-[360px]">
         <OptionList
@@ -119,7 +169,13 @@ export function ModelPicker({ selection, onChange, openTick }: { selection: Mode
                 {t('thinking')}
                 {!current?.supportsThinking && <span className="text-muted">· {t('thinkingUnsupported')}</span>}
               </span>
-              <Switch size="sm" aria-label={t('thinking')} checked={Boolean(selection.thinking && current?.supportsThinking)} disabled={!current?.supportsThinking} onCheckedChange={(thinking) => onChange({ thinking })} />
+              <Switch
+                size="sm"
+                aria-label={t('thinking')}
+                checked={Boolean(selection.thinking && current?.supportsThinking)}
+                disabled={!current?.supportsThinking}
+                onCheckedChange={(thinking) => onChange({ thinking })}
+              />
             </label>
           }
         />
@@ -220,7 +276,15 @@ const PERMISSION_ICON: Record<PermissionMode, ReactNode> = {
   bypassPermissions: <ShieldOff size={13} />,
 };
 
-export function PermissionPicker({ value, fullAuto, onChange }: { value: PermissionMode; fullAuto: boolean; onChange(patch: { permissionMode?: PermissionMode; fullAuto?: boolean }): void }) {
+export function PermissionPicker({
+  value,
+  fullAuto,
+  onChange,
+}: {
+  value: PermissionMode;
+  fullAuto: boolean;
+  onChange(patch: { permissionMode?: PermissionMode; fullAuto?: boolean }): void;
+}) {
   const t = strings.useT();
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState<'bypass' | 'fullAuto' | null>(null);

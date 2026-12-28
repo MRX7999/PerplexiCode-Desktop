@@ -20,7 +20,7 @@ export function registerRemote(ctx: ServiceContext): void {
   let watch: NodeJS.Timeout | undefined;
   // A peer exists before the bearer handshake returns. Expose only authenticated connections.
   // Each host remains bound to its original client: reconnecting cannot redirect a running task.
-  const active = () => status.connected && client?.connected ? client : undefined;
+  const active = () => (status.connected && client?.connected ? client : undefined);
   ctx.providers.remote = {
     connected: () => !!active(),
     cwd: () => active()?.cwd,
@@ -84,8 +84,14 @@ export function registerRemote(ctx: ServiceContext): void {
         connection.close();
         return status;
       }
-      if (!connection.connected || typeof info.cwd !== 'string' || !info.cwd || info.cwd.includes('\0') ||
-          !(path.posix.isAbsolute(info.cwd) || path.win32.isAbsolute(info.cwd)) || info.cwd.includes(token)) {
+      if (
+        !connection.connected ||
+        typeof info.cwd !== 'string' ||
+        !info.cwd ||
+        info.cwd.includes('\0') ||
+        !(path.posix.isAbsolute(info.cwd) || path.win32.isAbsolute(info.cwd)) ||
+        info.cwd.includes(token)
+      ) {
         return close('Missing or invalid remote workspace.');
       }
       watch = setInterval(() => {

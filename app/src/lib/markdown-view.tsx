@@ -67,19 +67,16 @@ export const MarkdownView = memo(function MarkdownView({ text, streaming, citati
   // While streaming, React may skip intermediate chunks under load instead of re-parsing each one.
   const deferred = useDeferredValue(text);
   const source = streaming ? deferred : text;
-  const result = useMemo(
-    () => {
-      // grammarTick: render again once a lazily loaded grammar is registered.
-      void grammarTick;
-      return renderMarkdownDetailed(source, {
-        streaming,
-        citations,
-        artifactButton: hasArtifact,
-        labels: { copy: t('copy'), wrap: t('wrap'), artifact: t('artifact'), image: t('image') },
-      });
-    },
-    [source, streaming, citations, hasArtifact, t, grammarTick]
-  );
+  const result = useMemo(() => {
+    // grammarTick: render again once a lazily loaded grammar is registered.
+    void grammarTick;
+    return renderMarkdownDetailed(source, {
+      streaming,
+      citations,
+      artifactButton: hasArtifact,
+      labels: { copy: t('copy'), wrap: t('wrap'), artifact: t('artifact'), image: t('image') },
+    });
+  }, [source, streaming, citations, hasArtifact, t, grammarTick]);
 
   useEffect(() => {
     if (result.missingLanguages.length === 0) return;
@@ -182,7 +179,7 @@ export const MarkdownView = memo(function MarkdownView({ text, streaming, citati
             <div className="mt-0.5 break-all text-secondary">{preview.url}</div>
             <div className="mt-1 text-muted">{t('openLink')}</div>
           </div>,
-          document.body
+          document.body,
         )}
     </>
   );

@@ -9,14 +9,14 @@ The **Code** workspace binds a session to a local git repository and pairs the c
 
 ## Six Agent Modes
 
-| Mode | Purpose | Allowed Tool Groups |
-| --- | --- | --- |
-| **Code** | Write, modify, and refactor code | Read, edit, command, MCP, web, mode switch |
-| **Architect** | Design and plan before implementation | Read, edit Markdown only, MCP, web, mode switch |
-| **Ask** | Explain code and answer questions | Read, MCP, web, mode switch |
-| **Debug** | Systematic diagnosis, reproduction, and fixes | Read, edit, command, MCP, web, mode switch |
-| **Orchestrator** | Decompose large tasks into parallel subtasks | Mode switch, subtasks |
-| **Review** | Inspect local diffs and catch defects before commit | Read, command, MCP, web, mode switch |
+| Mode             | Purpose                                             | Allowed Tool Groups                             |
+| ---------------- | --------------------------------------------------- | ----------------------------------------------- |
+| **Code**         | Write, modify, and refactor code                    | Read, edit, command, MCP, web, mode switch      |
+| **Architect**    | Design and plan before implementation               | Read, edit Markdown only, MCP, web, mode switch |
+| **Ask**          | Explain code and answer questions                   | Read, MCP, web, mode switch                     |
+| **Debug**        | Systematic diagnosis, reproduction, and fixes       | Read, edit, command, MCP, web, mode switch      |
+| **Orchestrator** | Decompose large tasks into parallel subtasks        | Mode switch, subtasks                           |
+| **Review**       | Inspect local diffs and catch defects before commit | Read, command, MCP, web, mode switch            |
 
 Switch modes at any time from the composer or let the agent request a mode switch (`ask_kind: "mode_switch"`). In core v4.6.0, mode switches send only the delta (new role, tools, and rules) instead of repeating the full system prompt.
 
@@ -24,12 +24,12 @@ Switch modes at any time from the composer or let the agent request a mode switc
 
 PerplexiCode Desktop supports the four Claude Code-compatible permission modes (`PermissionMode`):
 
-| Mode | Behaviour |
-| --- | --- |
-| `default` (**Ask**) | Prompts before edits and shell commands unless matched by an `allow` rule or `autoApprove` toggle. |
-| `acceptEdits` (**Accept edits**) | Automatically approves in-workspace file edits; shell commands and protected paths still ask. |
-| `plan` (**Plan**) | Read-only planning; prevents modifying files or running mutating commands. |
-| `bypassPermissions` (**Bypass**) | Skips routine approval prompts, while still enforcing `deny` rules and protected config paths. |
+| Mode                             | Behaviour                                                                                          |
+| -------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `default` (**Ask**)              | Prompts before edits and shell commands unless matched by an `allow` rule or `autoApprove` toggle. |
+| `acceptEdits` (**Accept edits**) | Automatically approves in-workspace file edits; shell commands and protected paths still ask.      |
+| `plan` (**Plan**)                | Read-only planning; prevents modifying files or running mutating commands.                         |
+| `bypassPermissions` (**Bypass**) | Skips routine approval prompts, while still enforcing `deny` rules and protected config paths.     |
 
 <div class="pc-diagram">
   <img src="/diagrams/approval-flow.svg" alt="Approval message flow between UI, Tauri shell, and Sidecar" />
@@ -72,5 +72,6 @@ Enable **Worktree** when creating a Code session in a git repository to run the 
 ## Context Mentions & Repo Map
 
 Type `@` in the composer to attach repository context (`fs.search`):
+
 - `@relative/path` (for example `@src/app.ts`) — attach a specific workspace file or directory
 - `@repo` — structural symbol, import, and test map of the repository

@@ -43,10 +43,7 @@ export function AppearanceSection({ settings, t, onPatch }: AppearanceSectionPro
                   data-theme={previewTheme}
                   className="relative flex h-24 w-full flex-col justify-between p-3"
                   style={{
-                    background:
-                      id === 'system'
-                        ? 'linear-gradient(135deg, #090a0f 50%, #f4f5f8 50%)'
-                        : 'var(--pc-canvas)',
+                    background: id === 'system' ? 'linear-gradient(135deg, #090a0f 50%, #f4f5f8 50%)' : 'var(--pc-canvas)',
                   }}
                 >
                   <div className="flex items-center gap-1.5">
@@ -102,9 +99,7 @@ export function AppearanceSection({ settings, t, onPatch }: AppearanceSectionPro
                 onChange={(e) => void onPatch({ ui: { fontSize: Number(e.target.value) } })}
                 className="w-28 accent-[var(--pc-accent)]"
               />
-              <span className="w-10 text-right font-mono text-xs text-[var(--pc-text-primary)]">
-                {settings.ui.fontSize}px
-              </span>
+              <span className="w-10 text-right font-mono text-xs text-[var(--pc-text-primary)]">{settings.ui.fontSize}px</span>
             </div>
           }
         />

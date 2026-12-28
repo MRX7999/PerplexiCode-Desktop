@@ -87,7 +87,7 @@ for (const scenario of ['html', 'svg']) {
       await expect(page.getByTestId('msg-text')).toContainText('Offline preview');
       const toggle = page.getByTestId('toggle-right-panel');
       await expect(toggle).toBeVisible();
-      if (await toggle.getAttribute('aria-pressed') === 'false') await toggle.click();
+      if ((await toggle.getAttribute('aria-pressed')) === 'false') await toggle.click();
       const preview = page.getByTestId('artifact-sandbox-frame');
       await expect(preview).toHaveAttribute('sandbox', scenario === 'html' ? 'allow-scripts' : '');
       await expect(preview).toHaveAttribute('srcdoc', /connect-src 'none'/);

@@ -5,6 +5,7 @@ PerplexiCode Desktop **не переписывает** цикл агента, к
 ## Фиксация и проверка целостности (`core/UPSTREAM.json`)
 
 Каждый файл в `core/upstream/` описан в `core/UPSTREAM.json`:
+
 - Репозиторий апстрима (`MRX7999/PerplexiCode-Kilo`)
 - Точный SHA коммита (`daadd62cf8475f8bae443240066dc33e63528e38`)
 - Версия апстрима (`4.6.0`)

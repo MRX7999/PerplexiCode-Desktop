@@ -20,11 +20,11 @@ Open **Connectors** from the sidebar (or **Settings → Connectors**):
 
 PerplexiCode Desktop reads and writes Claude Code-compatible MCP configurations across three scopes (`McpScope`):
 
-| Scope | Typical Source | Notes |
-| --- | --- | --- |
-| `user` | `~/.claude.json` / `~/.perplexicode/` | Available across all workspaces. |
-| `project` | `<workspace>/.mcp.json` | Shared with teammates via git; stdio servers require **Workspace Trust**. |
-| `local` | Local per-workspace overrides | Machine-local overrides for a workspace. |
+| Scope     | Typical Source                        | Notes                                                                     |
+| --------- | ------------------------------------- | ------------------------------------------------------------------------- |
+| `user`    | `~/.claude.json` / `~/.perplexicode/` | Available across all workspaces.                                          |
+| `project` | `<workspace>/.mcp.json`               | Shared with teammates via git; stdio servers require **Workspace Trust**. |
+| `local`   | Local per-workspace overrides         | Machine-local overrides for a workspace.                                  |
 
 ## OAuth 2.0 + PKCE for Remote Servers
 

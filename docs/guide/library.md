@@ -10,6 +10,7 @@ The **Library** (`library.*` and `skills.*` RPC methods) manages three reusable 
 ## Built-In vs. User vs. Project Scopes
 
 Every item in the Library (`LibraryItem`) belongs to one of three scopes (`LibraryScope`):
+
 - **`builtin`** — bundled catalog items shipped with the PerplexiCode Kilo core; install them into `user` or `project` scope with one click (`library.install`).
 - **`user`** — installed globally in `~/.perplexicode/` and available in every workspace.
 - **`project`** — installed inside the active repository so your team can version-control them.

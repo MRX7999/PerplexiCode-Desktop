@@ -26,9 +26,7 @@ function parseFile(filename) {
 
 function getLeadingDoc(node, src) {
   const ranges = ts.getLeadingCommentRanges(src, node.getFullStart()) || [];
-  const docComments = ranges
-    .map((r) => src.slice(r.pos, r.end))
-    .filter((c) => c.startsWith('/**'));
+  const docComments = ranges.map((r) => src.slice(r.pos, r.end)).filter((c) => c.startsWith('/**'));
   if (!docComments.length) return '';
   const raw = docComments[docComments.length - 1];
   return raw
@@ -42,11 +40,7 @@ function getLeadingDoc(node, src) {
 
 function compactType(node, src) {
   if (!node) return 'unknown';
-  return src
-    .slice(node.getStart(), node.getEnd())
-    .replace(/\s+/g, ' ')
-    .replace(/\|/g, '\\|')
-    .trim();
+  return src.slice(node.getStart(), node.getEnd()).replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim();
 }
 
 function escapeCell(s) {
@@ -151,9 +145,7 @@ function renderMethodTable(rows, lang) {
   const hNotes = lang === 'ru' ? 'Описание' : 'Description';
   const lines = [`| ${hMethod} | ${hParams} | ${hResult} | ${hNotes} |`, '| --- | --- | --- | --- |'];
   for (const r of rows) {
-    lines.push(
-      `| \`${escapeCell(r.name)}\` | \`${r.params}\` | \`${r.result}\` | ${escapeCell(r.doc) || '—'} |`
-    );
+    lines.push(`| \`${escapeCell(r.name)}\` | \`${r.params}\` | \`${r.result}\` | ${escapeCell(r.doc) || '—'} |`);
   }
   return lines.join('\n');
 }
@@ -178,9 +170,7 @@ function renderFieldsTable(rows, lang) {
   const reqNo = lang === 'ru' ? 'Опционально' : 'Optional';
   const lines = [`| ${hKey} | ${hType} | ${hReq} | ${hNotes} |`, '| --- | --- | --- | --- |'];
   for (const r of rows) {
-    lines.push(
-      `| \`${escapeCell(r.name)}\` | \`${r.type}\` | ${r.optional ? reqNo : reqYes} | ${escapeCell(r.doc) || '—'} |`
-    );
+    lines.push(`| \`${escapeCell(r.name)}\` | \`${r.type}\` | ${r.optional ? reqNo : reqYes} | ${escapeCell(r.doc) || '—'} |`);
   }
   return lines.join('\n');
 }
@@ -429,5 +419,5 @@ writeOut('guide/settings-reference.md', enSettings);
 writeOut('ru/guide/settings-reference.md', ruSettings);
 
 console.log(
-  `Generated protocol & settings docs: ${coreMethods.length} core methods, ${serviceMethods.length} service methods, ${coreEvents.length + serviceEvents.length} events, ${agentSettings.length} agent settings.`
+  `Generated protocol & settings docs: ${coreMethods.length} core methods, ${serviceMethods.length} service methods, ${coreEvents.length + serviceEvents.length} events, ${agentSettings.length} agent settings.`,
 );

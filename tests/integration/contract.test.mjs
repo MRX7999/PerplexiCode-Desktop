@@ -19,10 +19,15 @@ async function names(file, name) {
 test('registered RPCs exactly match both public protocol interfaces', async (t) => {
   const home = await mkdtemp(join(tmpdir(), 'pcd-methods-'));
   t.after(() => rm(home, { recursive: true, force: true, maxRetries: 4 }));
-  const expected = [...await names('rpc', 'CoreMethods'), ...await names('services', 'ServiceMethods')];
+  const expected = [...(await names('rpc', 'CoreMethods')), ...(await names('services', 'ServiceMethods'))];
   const actual = execFileSync(process.execPath, [bundle, '--methods'], {
-    encoding: 'utf8', env: testEnv(home), cwd: home, timeout: 15000,
-  }).trim().split(/\r?\n/);
+    encoding: 'utf8',
+    env: testEnv(home),
+    cwd: home,
+    timeout: 15000,
+  })
+    .trim()
+    .split(/\r?\n/);
   assert.deepEqual(actual.sort(), expected.sort());
   t.diagnostic(`${actual.length} public methods`);
 });

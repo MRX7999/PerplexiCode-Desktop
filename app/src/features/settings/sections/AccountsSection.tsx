@@ -1,18 +1,6 @@
 import { useState } from 'react';
 import type { AccountSummary, DeepPartial, DesktopSettings, ProviderKind } from '@pcd/protocol';
-import {
-  Check,
-  CheckCircle2,
-  Download,
-  KeyRound,
-  LogIn,
-  Pencil,
-  PlugZap,
-  Plus,
-  RefreshCw,
-  Trash2,
-  X,
-} from 'lucide-react';
+import { Check, CheckCircle2, Download, KeyRound, LogIn, Pencil, PlugZap, Plus, RefreshCw, Trash2, X } from 'lucide-react';
 import { rpc, RpcCallError } from '../../../lib/rpc';
 import { formatCooldown, localizeQuotaLine, type TranslateFn } from '../shared/i18n';
 import {
@@ -48,15 +36,7 @@ const OPENAI_PRESETS = [
   { id: 'lmstudio', label: 'LM Studio', baseUrl: 'http://localhost:1234/v1', model: 'local-model' },
 ];
 
-export function AccountsSection({
-  settings,
-  accounts,
-  t,
-  onPatch,
-  onAccountsChange,
-  onOpenAIChange,
-  onNotify,
-}: AccountsSectionProps) {
+export function AccountsSection({ settings, accounts, t, onPatch, onAccountsChange, onOpenAIChange, onNotify }: AccountsSectionProps) {
   const [refreshing, setRefreshing] = useState(false);
   const [importing, setImporting] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
@@ -145,10 +125,7 @@ export function AccountsSection({
     }
   };
 
-  const handleUpdateAccount = async (
-    id: string,
-    patch: { alias?: string; enabled?: boolean; color?: string },
-  ) => {
+  const handleUpdateAccount = async (id: string, patch: { alias?: string; enabled?: boolean; color?: string }) => {
     try {
       const updated = await rpc.call('accounts.update', { id, ...patch });
       onAccountsChange(accounts.map((a) => (a.id === id ? updated : a)));
@@ -208,9 +185,7 @@ export function AccountsSection({
       setTestResult(res);
       onNotify(
         res.ok ? 'success' : 'error',
-        res.ok
-          ? t('accounts.openaiTestOk', { detail: res.detail })
-          : t('accounts.openaiTestFail', { detail: res.detail }),
+        res.ok ? t('accounts.openaiTestOk', { detail: res.detail }) : t('accounts.openaiTestFail', { detail: res.detail }),
       );
     } catch (err) {
       handleError(err);
@@ -251,9 +226,7 @@ export function AccountsSection({
                     aria-pressed={active}
                     onClick={() => void onPatch({ provider: kind })}
                     className={`cursor-pointer rounded-[8px] px-3 py-1 text-xs font-medium transition-colors ${
-                      active
-                        ? 'bg-[var(--pc-accent-soft)] text-[var(--pc-accent)]'
-                        : 'text-[var(--pc-text-secondary)] hover:text-[var(--pc-text-primary)]'
+                      active ? 'bg-[var(--pc-accent-soft)] text-[var(--pc-accent)]' : 'text-[var(--pc-text-secondary)] hover:text-[var(--pc-text-primary)]'
                     }`}
                   >
                     {kind === 'perplexity' ? t('accounts.providerPerplexity') : t('accounts.providerOpenAI')}
@@ -294,10 +267,7 @@ export function AccountsSection({
                 <div key={acc.id} className="space-y-2.5 py-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <span
-                        className="h-3 w-3 shrink-0 rounded-full"
-                        style={{ backgroundColor: acc.color || ACCOUNT_COLORS[0] }}
-                      />
+                      <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: acc.color || ACCOUNT_COLORS[0] }} />
                       {renamingId === acc.id ? (
                         <div className="flex items-center gap-1.5">
                           <TextInput
@@ -325,12 +295,7 @@ export function AccountsSection({
                           >
                             <Check className="h-3.5 w-3.5" />
                           </ActionButton>
-                          <ActionButton
-                            variant="ghost"
-                            size="xs"
-                            ariaLabel={t('settings.cancel')}
-                            onClick={() => setRenamingId(null)}
-                          >
+                          <ActionButton variant="ghost" size="xs" ariaLabel={t('settings.cancel')} onClick={() => setRenamingId(null)}>
                             <X className="h-3.5 w-3.5" />
                           </ActionButton>
                         </div>
@@ -372,12 +337,7 @@ export function AccountsSection({
                       >
                         <Pencil className="h-3.5 w-3.5" />
                       </ActionButton>
-                      <ActionButton
-                        variant="ghost"
-                        size="xs"
-                        ariaLabel={t('settings.remove')}
-                        onClick={() => setRemovingAccount(acc)}
-                      >
+                      <ActionButton variant="ghost" size="xs" ariaLabel={t('settings.remove')} onClick={() => setRemovingAccount(acc)}>
                         <Trash2 className="h-3.5 w-3.5 text-[var(--pc-danger)]" />
                       </ActionButton>
                     </div>
@@ -386,16 +346,8 @@ export function AccountsSection({
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--pc-text-secondary)]">
                     {acc.email && <span>{acc.email}</span>}
                     <span>{t('accounts.queriesToday', { count: acc.queriesToday })}</span>
-                    {acc.errorCount > 0 && (
-                      <span className="text-[var(--pc-danger)]">
-                        {t('accounts.errorsCount', { count: acc.errorCount })}
-                      </span>
-                    )}
-                    {acc.cooldownUntil && (
-                      <span className="text-[var(--pc-warning)]">
-                        {formatCooldown(acc.cooldownUntil, settings.ui.language, t)}
-                      </span>
-                    )}
+                    {acc.errorCount > 0 && <span className="text-[var(--pc-danger)]">{t('accounts.errorsCount', { count: acc.errorCount })}</span>}
+                    {acc.cooldownUntil && <span className="text-[var(--pc-warning)]">{formatCooldown(acc.cooldownUntil, settings.ui.language, t)}</span>}
                   </div>
 
                   {acc.quotaLines.length > 0 && (
@@ -449,12 +401,7 @@ export function AccountsSection({
           title={t('accounts.openaiCard')}
           description={t('accounts.openaiDesc')}
           actions={
-            <ActionButton
-              variant="secondary"
-              size="xs"
-              disabled={testingOpenAI}
-              onClick={() => void handleTestOpenAI()}
-            >
+            <ActionButton variant="secondary" size="xs" disabled={testingOpenAI} onClick={() => void handleTestOpenAI()}>
               <PlugZap className="h-3.5 w-3.5" />
               <span>{testingOpenAI ? t('accounts.openaiTesting') : t('accounts.openaiTest')}</span>
             </ActionButton>
@@ -465,12 +412,7 @@ export function AccountsSection({
             control={
               <div className="flex flex-wrap gap-1.5">
                 {OPENAI_PRESETS.map((preset) => (
-                  <ActionButton
-                    key={preset.id}
-                    variant="secondary"
-                    size="xs"
-                    onClick={() => void applyOpenAIPreset(preset)}
-                  >
+                  <ActionButton key={preset.id} variant="secondary" size="xs" onClick={() => void applyOpenAIPreset(preset)}>
                     {preset.label}
                   </ActionButton>
                 ))}
@@ -528,17 +470,10 @@ export function AccountsSection({
                 <div className="flex items-center gap-2">
                   <StatusBadge tone={settings.openai.hasApiKey ? 'success' : 'neutral'}>
                     <KeyRound className="h-3 w-3" />
-                    <span>
-                      {settings.openai.hasApiKey ? t('accounts.openaiKeyStored') : t('accounts.openaiKeyNotSet')}
-                    </span>
+                    <span>{settings.openai.hasApiKey ? t('accounts.openaiKeyStored') : t('accounts.openaiKeyNotSet')}</span>
                   </StatusBadge>
                   {settings.openai.hasApiKey && (
-                    <ActionButton
-                      variant="ghost"
-                      size="xs"
-                      disabled={savingKey}
-                      onClick={() => void handleSaveApiKey('')}
-                    >
+                    <ActionButton variant="ghost" size="xs" disabled={savingKey} onClick={() => void handleSaveApiKey('')}>
                       {t('accounts.openaiClearKey')}
                     </ActionButton>
                   )}
@@ -570,9 +505,7 @@ export function AccountsSection({
             <div className="py-3">
               <div
                 className={`flex items-start gap-2 rounded-[var(--pc-radius-control)] px-3 py-2 text-xs ${
-                  testResult.ok
-                    ? 'bg-[var(--pc-success-soft)] text-[var(--pc-success)]'
-                    : 'bg-[var(--pc-danger-soft)] text-[var(--pc-danger)]'
+                  testResult.ok ? 'bg-[var(--pc-success-soft)] text-[var(--pc-success)]' : 'bg-[var(--pc-danger-soft)] text-[var(--pc-danger)]'
                 }`}
               >
                 <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
@@ -622,12 +555,7 @@ export function AccountsSection({
               <label htmlFor="add-account-alias" className="text-xs text-[var(--pc-text-secondary)]">
                 {t('accounts.aliasLabel')}
               </label>
-              <TextInput
-                id="add-account-alias"
-                value={aliasDraft}
-                placeholder={t('accounts.aliasPlaceholder')}
-                onChange={setAliasDraft}
-              />
+              <TextInput id="add-account-alias" value={aliasDraft} placeholder={t('accounts.aliasPlaceholder')} onChange={setAliasDraft} />
             </div>
             <div className="space-y-1">
               <label htmlFor="add-account-cookie" className="text-xs text-[var(--pc-text-secondary)]">
@@ -646,11 +574,7 @@ export function AccountsSection({
               <ActionButton variant="ghost" onClick={() => setAddOpen(false)}>
                 {t('settings.cancel')}
               </ActionButton>
-              <ActionButton
-                variant="primary"
-                disabled={addingCookie || !cookieDraft.trim()}
-                onClick={() => void handleAddCookie()}
-              >
+              <ActionButton variant="primary" disabled={addingCookie || !cookieDraft.trim()} onClick={() => void handleAddCookie()}>
                 {t('accounts.addCookieBtn')}
               </ActionButton>
             </div>

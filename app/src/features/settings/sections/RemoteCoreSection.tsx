@@ -3,14 +3,7 @@ import type { RemoteCoreStatus } from '@pcd/protocol';
 import { Plug, Unplug, Trash2 } from 'lucide-react';
 import { rpc, RpcCallError } from '../../../lib/rpc';
 import type { TranslateFn } from '../shared/i18n';
-import {
-  ActionButton,
-  SectionCard,
-  SectionHeader,
-  SettingRow,
-  StatusBadge,
-  TextInput,
-} from '../shared/ui';
+import { ActionButton, SectionCard, SectionHeader, SettingRow, StatusBadge, TextInput } from '../shared/ui';
 import { shellSetRemoteToken } from '../shared/shellBridge';
 import { validateRemoteEndpoint } from '../shared/validation';
 
@@ -129,11 +122,7 @@ export function RemoteCoreSection({ t, onNotify }: RemoteCoreSectionProps) {
 
       <SectionCard
         title={t('remote.statusCard')}
-        badge={
-          <StatusBadge tone={status.connected ? 'success' : 'neutral'}>
-            {status.connected ? t('remote.connected') : t('remote.disconnected')}
-          </StatusBadge>
-        }
+        badge={<StatusBadge tone={status.connected ? 'success' : 'neutral'}>{status.connected ? t('remote.connected') : t('remote.disconnected')}</StatusBadge>}
         actions={
           status.connected && (
             <ActionButton variant="danger" size="xs" disabled={busy} onClick={() => void handleDisconnect()}>
@@ -150,9 +139,7 @@ export function RemoteCoreSection({ t, onNotify }: RemoteCoreSectionProps) {
             </div>
           )}
           {status.version && <div>{t('remote.version', { version: status.version })}</div>}
-          {status.remoteCwd && (
-            <div>{t('remote.remoteCwd', { cwd: status.remoteCwd })}</div>
-          )}
+          {status.remoteCwd && <div>{t('remote.remoteCwd', { cwd: status.remoteCwd })}</div>}
           {status.error && <div className="text-[var(--pc-danger)]">{status.error}</div>}
           {!status.connected && !status.error && <div>{t('remote.disconnected')}</div>}
         </div>
@@ -187,21 +174,8 @@ export function RemoteCoreSection({ t, onNotify }: RemoteCoreSectionProps) {
           vertical
           control={
             <div className="flex items-center gap-2">
-              <TextInput
-                id="remote-token"
-                type="password"
-                autoComplete="off"
-                value={token}
-                placeholder={t('remote.tokenPlaceholder')}
-                onChange={setToken}
-              />
-              <ActionButton
-                variant="ghost"
-                size="sm"
-                title={t('remote.clearToken')}
-                onClick={() => void handleClearToken()}
-                className="shrink-0"
-              >
+              <TextInput id="remote-token" type="password" autoComplete="off" value={token} placeholder={t('remote.tokenPlaceholder')} onChange={setToken} />
+              <ActionButton variant="ghost" size="sm" title={t('remote.clearToken')} onClick={() => void handleClearToken()} className="shrink-0">
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>{t('remote.clearToken')}</span>
               </ActionButton>

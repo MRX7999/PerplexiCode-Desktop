@@ -1,21 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { DeepPartial, DesktopSettings } from '@pcd/protocol';
-import {
-  Bot,
-  Cpu,
-  FolderGit2,
-  Info,
-  KeyRound,
-  Library,
-  Palette,
-  Plug,
-  Search,
-  Server,
-  Settings,
-  Shield,
-  SlidersHorizontal,
-  Webhook,
-} from 'lucide-react';
+import { Bot, Cpu, FolderGit2, Info, KeyRound, Library, Palette, Plug, Search, Server, Settings, Shield, SlidersHorizontal, Webhook } from 'lucide-react';
 import { rpc, RpcCallError } from '../../lib/rpc';
 import { useLanguage } from '../../i18n';
 import { useApp, useCatalog, useProjects, useSettings, useUi, toast } from '../../stores';
@@ -90,9 +75,7 @@ export function SettingsView({
   initialModes,
   initialProjects,
 }: SettingsViewProps) {
-  const [internalSection, setInternalSection] = useState<SettingsSection>(() =>
-    normalizeSection(section ?? initialSection),
-  );
+  const [internalSection, setInternalSection] = useState<SettingsSection>(() => normalizeSection(section ?? initialSection));
   const [searchQuery, setSearchQuery] = useState('');
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [bootstrapping, setBootstrapping] = useState(false);
@@ -313,9 +296,7 @@ export function SettingsView({
               onNotify={notify}
             />
           )}
-          {activeSection === 'appearance' && (
-            <AppearanceSection settings={settings} t={t} onPatch={patchSettings} />
-          )}
+          {activeSection === 'appearance' && <AppearanceSection settings={settings} t={t} onPatch={patchSettings} />}
           {activeSection === 'accounts' && (
             <AccountsSection
               settings={settings}
@@ -337,81 +318,36 @@ export function SettingsView({
               computeModes={computeModes}
               t={t}
               onPatch={patchSettings}
-              onModelsChange={(nextModels, nextCompute) =>
-                useCatalog.getState().receive({ models: nextModels, computeModes: nextCompute })
-              }
+              onModelsChange={(nextModels, nextCompute) => useCatalog.getState().receive({ models: nextModels, computeModes: nextCompute })}
               onNotify={notify}
             />
           )}
           {activeSection === 'permissions' && (
-            <PermissionsSection
-              settings={settings}
-              projects={projects}
-              activeCwd={activeCwd}
-              t={t}
-              onPatch={patchSettings}
-              onNotify={notify}
-            />
+            <PermissionsSection settings={settings} projects={projects} activeCwd={activeCwd} t={t} onPatch={patchSettings} onNotify={notify} />
           )}
           {activeSection === 'agent' && (
-            <AgentSection
-              settings={settings}
-              info={info}
-              modes={modes}
-              t={t}
-              onPatch={patchSettings}
-              onResetAgent={() => resetSection('agent')}
-            />
+            <AgentSection settings={settings} info={info} modes={modes} t={t} onPatch={patchSettings} onResetAgent={() => resetSection('agent')} />
           )}
-          {activeSection === 'hooks' && (
-            <HooksSection activeCwd={activeCwd} t={t} onNotify={notify} />
-          )}
-          {activeSection === 'remote' && (
-            <RemoteCoreSection t={t} onNotify={notify} />
-          )}
+          {activeSection === 'hooks' && <HooksSection activeCwd={activeCwd} t={t} onNotify={notify} />}
+          {activeSection === 'remote' && <RemoteCoreSection t={t} onNotify={notify} />}
           {activeSection === 'space' && (
-            <ProjectSpaceSection
-              settings={settings}
-              projects={projects}
-              activeCwd={activeCwd}
-              t={t}
-              onPatch={patchSettings}
-              onNotify={notify}
-            />
+            <ProjectSpaceSection settings={settings} projects={projects} activeCwd={activeCwd} t={t} onPatch={patchSettings} onNotify={notify} />
           )}
           {activeSection === 'advanced' && (
-            <AdvancedSection
-              settings={settings}
-              info={info}
-              logs={logs}
-              onClearLogs={() => setLogs([])}
-              t={t}
-              onPatch={patchSettings}
-              onNotify={notify}
-            />
+            <AdvancedSection settings={settings} info={info} logs={logs} onClearLogs={() => setLogs([])} t={t} onPatch={patchSettings} onNotify={notify} />
           )}
-          {activeSection === 'about' && (
-            <AboutSection info={info} t={t} onNotify={notify} />
-          )}
+          {activeSection === 'about' && <AboutSection info={info} t={t} onNotify={notify} />}
         </div>
       </div>
     );
   };
 
   return (
-    <div
-      data-testid="settings-view"
-      className="flex h-full w-full overflow-hidden bg-[var(--pc-matte-bg)] text-[var(--pc-text-primary)]"
-    >
+    <div data-testid="settings-view" className="flex h-full w-full overflow-hidden bg-[var(--pc-matte-bg)] text-[var(--pc-text-primary)]">
       {/* Left Navigation Sidebar */}
-      <aside
-        aria-label={t('settings.title')}
-        className="flex w-60 shrink-0 flex-col border-r border-[var(--pc-matte-border)] bg-[var(--pc-matte-surface)]"
-      >
+      <aside aria-label={t('settings.title')} className="flex w-60 shrink-0 flex-col border-r border-[var(--pc-matte-border)] bg-[var(--pc-matte-surface)]">
         <div className="border-b border-[var(--pc-matte-border)] p-3">
-          <h1 className="mb-2.5 px-1 text-sm font-semibold text-[var(--pc-text-primary)]">
-            {t('settings.title')}
-          </h1>
+          <h1 className="mb-2.5 px-1 text-sm font-semibold text-[var(--pc-text-primary)]">{t('settings.title')}</h1>
           <div className="relative">
             <Search className="pointer-events-none absolute top-2 left-2.5 h-3.5 w-3.5 text-[var(--pc-text-muted)]" />
             <input
@@ -428,9 +364,7 @@ export function SettingsView({
 
         <nav className="flex-1 space-y-0.5 overflow-y-auto p-2" role="tablist" aria-orientation="vertical">
           {filteredNavItems.length === 0 ? (
-            <div className="px-3 py-6 text-center text-xs text-[var(--pc-text-muted)]">
-              {t('settings.noSearchMatches')}
-            </div>
+            <div className="px-3 py-6 text-center text-xs text-[var(--pc-text-muted)]">{t('settings.noSearchMatches')}</div>
           ) : (
             filteredNavItems.map((item, idx) => {
               const Icon = item.icon;
@@ -463,9 +397,7 @@ export function SettingsView({
       </aside>
 
       {/* Main Content Area */}
-      <main className="min-w-0 flex-1 overflow-hidden">
-        {renderSection()}
-      </main>
+      <main className="min-w-0 flex-1 overflow-hidden">{renderSection()}</main>
     </div>
   );
 }

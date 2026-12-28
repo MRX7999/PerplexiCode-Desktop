@@ -77,7 +77,10 @@ function SessionMenuItems({ session, api, onDialog }: { session: SessionSummary;
       <Item icon={session.pinned ? <PinOff size={14} /> : <Pin size={14} />} onSelect={() => configure(session, { pinned: !session.pinned }, t)}>
         {session.pinned ? t('unpin') : t('pin')}
       </Item>
-      <Item icon={session.archived ? <ArchiveRestore size={14} /> : <Archive size={14} />} onSelect={() => configure(session, { archived: !session.archived }, t)}>
+      <Item
+        icon={session.archived ? <ArchiveRestore size={14} /> : <Archive size={14} />}
+        onSelect={() => configure(session, { archived: !session.archived }, t)}
+      >
         {session.archived ? t('unarchive') : t('archive')}
       </Item>
       <Separator />
@@ -264,14 +267,20 @@ export function SessionList({ tab, query, showArchived, footer }: { tab: Tab; qu
       event.preventDefault();
       focusRow(next);
     },
-    [rows, sessionIndexes, focusRow, openSession, tab]
+    [rows, sessionIndexes, focusRow, openSession, tab],
   );
 
   // The first row is focusable when nothing is active, so Tab can enter the list.
   const firstFocusable = activeId && sessions.some((s) => s.id === activeId) ? undefined : sessionIndexes[0];
 
   if (rows.length === 0) {
-    const empty = query.trim() ? t('noMatches', { query: query.trim() }) : tab === 'chat' ? t('emptyChat') : tab === 'cowork' ? t('emptyCowork') : t('emptyCode');
+    const empty = query.trim()
+      ? t('noMatches', { query: query.trim() })
+      : tab === 'chat'
+        ? t('emptyChat')
+        : tab === 'cowork'
+          ? t('emptyCowork')
+          : t('emptyCode');
     return (
       <div className="flex min-h-0 flex-1 flex-col">
         <EmptyState className="flex-1 px-4" title={empty} description={query.trim() ? undefined : t('emptyHint')} />
@@ -290,7 +299,11 @@ export function SessionList({ tab, query, showArchived, footer }: { tab: Tab; qu
         computeItemKey={(_, row) => (row.type === 'header' ? `h:${row.key}` : row.session.id)}
         itemContent={(index, row) =>
           row.type === 'header' ? (
-            <div role="heading" aria-level={3} className={`px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted ${index === 0 ? 'pt-1' : 'pt-3.5'}`}>
+            <div
+              role="heading"
+              aria-level={3}
+              className={`px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted ${index === 0 ? 'pt-1' : 'pt-3.5'}`}
+            >
               {t(HEADER_KEYS[row.key])}
             </div>
           ) : (

@@ -27,7 +27,7 @@ function mount() {
   return render(
     <TooltipProvider>
       <Composer sessionId={snapshot.summary.id} kind="chat" />
-    </TooltipProvider>
+    </TooltipProvider>,
   );
 }
 

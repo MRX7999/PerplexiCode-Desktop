@@ -9,17 +9,20 @@ PerplexiCode Desktop построен как **три изолированных
 ## Три процесса
 
 ### 1. Оболочка Tauri 2 (`src-tauri/`, Rust)
+
 - Запускает и контролирует встроенный сайдкар Node.js 24.24.0 (`sidecar.cjs`) с автоматическим восстановлением после сбоев.
 - Проксирует RPC-фреймы интерфейса (`invoke('rpc_call')` → `stdin` сайдкара; `stdout` сайдкара → Tauri-события `pcd://frame`).
 - Обрабатывает `HostRequest` (`secrets.get`, `secrets.set`, `secrets.delete`, `notify`) напрямую через системный Keychain и центр уведомлений — эти фреймы никогда не доходят до WebView.
 - Управляет нативными окнами (главное, Quick Entry, изолированное окно входа), треем, меню, глобальной клавишей (`Alt+Space`), deep links (`perplexicode://`), состоянием окна, автозапуском и автообновлением.
 
 ### 2. WebView интерфейса (`app/`, React 19 + Vite + Tailwind 4)
+
 - Работает в системном WebView ОС (WKWebView на macOS, WebView2 на Windows, WebKitGTK на Linux) со строгим CSP и без Node.js.
 - Импортирует **только** `@pcd/protocol` — никогда не импортирует `core/upstream/`.
 - Общается с сайдкаром через `rpc` (`app/src/lib/rpc.ts`), поддерживающий транспорт Tauri IPC и локальный WebSocket с токеном (`ws://127.0.0.1:47821/?token=...`) для разработки в браузере.
 
 ### 3. Сайдкар (`packages/sidecar/`, Node.js)
+
 - Собирает `packages/sidecar/src/**` и вендорное ядро PerplexiCode Kilo v4.6.0 (`core/upstream/`) в `dist/sidecar.cjs` с помощью esbuild.
 - Реализует сервисы RPC (`sessions`, `accounts`, `models`, `projects`, `fs`, `git`, `mcp`, `library`, `skills`, `permissions`, `trust`, `hooks`, `context`, `remote`, `space`).
 - Проверяет соответствие типов ядра и wire-типов `@pcd/protocol` на этапе компиляции.

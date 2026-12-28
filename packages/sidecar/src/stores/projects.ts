@@ -42,7 +42,10 @@ export class ProjectStore {
   private projects: Project[];
   private readonly listeners = new Set<(projects: Project[]) => void>();
 
-  constructor(private readonly file: string, private readonly isTrusted: (folder: string) => boolean) {
+  constructor(
+    private readonly file: string,
+    private readonly isTrusted: (folder: string) => boolean,
+  ) {
     const raw = readJson<unknown>(file) ?? [];
     this.projects = Array.isArray(raw) ? (raw.filter((entry) => entry && typeof entry === 'object' && typeof entry.id === 'string') as Project[]) : [];
   }

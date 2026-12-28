@@ -173,8 +173,7 @@ export default defineConfig({
       lang: 'ru-RU',
       link: '/ru/',
       title: 'PerplexiCode Desktop',
-      description:
-        'Нативное настольное приложение-агент (Chat, Cowork, Code) для macOS, Windows и Linux на базе подписки Perplexity и ядра PerplexiCode Kilo.',
+      description: 'Нативное настольное приложение-агент (Chat, Cowork, Code) для macOS, Windows и Linux на базе подписки Perplexity и ядра PerplexiCode Kilo.',
       themeConfig: {
         nav: [
           { text: 'Руководство', link: '/ru/guide/introduction', activeMatch: '^/ru/guide/' },

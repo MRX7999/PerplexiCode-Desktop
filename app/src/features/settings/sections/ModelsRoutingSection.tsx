@@ -14,16 +14,7 @@ import type {
 import { RefreshCw, RotateCcw, Search, Sparkles } from 'lucide-react';
 import { rpc, RpcCallError } from '../../../lib/rpc';
 import type { TranslateFn } from '../shared/i18n';
-import {
-  ActionButton,
-  SectionCard,
-  SectionHeader,
-  SelectInput,
-  SettingRow,
-  StatusBadge,
-  TextInput,
-  ToggleSwitch,
-} from '../shared/ui';
+import { ActionButton, SectionCard, SectionHeader, SelectInput, SettingRow, StatusBadge, TextInput, ToggleSwitch } from '../shared/ui';
 
 export interface ModelsRoutingSectionProps {
   settings: DesktopSettings;
@@ -35,18 +26,8 @@ export interface ModelsRoutingSectionProps {
   onNotify: (tone: 'info' | 'success' | 'warning' | 'error', message: string) => void;
 }
 
-export function ModelsRoutingSection({
-  settings,
-  models,
-  computeModes,
-  t,
-  onPatch,
-  onModelsChange,
-  onNotify,
-}: ModelsRoutingSectionProps) {
-  const [routingConfig, setRoutingConfig] = useState<ModelRoutingConfig>(
-    settings.agent.modelRouting ?? { enabled: false, roles: {} },
-  );
+export function ModelsRoutingSection({ settings, models, computeModes, t, onPatch, onModelsChange, onNotify }: ModelsRoutingSectionProps) {
+  const [routingConfig, setRoutingConfig] = useState<ModelRoutingConfig>(settings.agent.modelRouting ?? { enabled: false, roles: {} });
   const [presets, setPresets] = useState<RoutingPreset[]>([]);
   const [roles, setRoles] = useState<RoutingRoleInfo[]>([]);
   const [loadingRouting, setLoadingRouting] = useState(true);
@@ -181,10 +162,7 @@ export function ModelsRoutingSection({
   );
 
   const computeOptions = useMemo(
-    () => [
-      { value: '', label: t('models.computeInherit') },
-      ...computeModes.map((cm) => ({ value: cm.id, label: cm.label })),
-    ],
+    () => [{ value: '', label: t('models.computeInherit') }, ...computeModes.map((cm) => ({ value: cm.id, label: cm.label }))],
     [computeModes, t],
   );
 
@@ -221,13 +199,7 @@ export function ModelsRoutingSection({
             control={
               <div className="flex flex-wrap gap-1.5">
                 {presets.map((preset) => (
-                  <ActionButton
-                    key={preset.id}
-                    variant="secondary"
-                    size="xs"
-                    title={preset.description}
-                    onClick={() => void handleApplyPreset(preset.id)}
-                  >
+                  <ActionButton key={preset.id} variant="secondary" size="xs" title={preset.description} onClick={() => void handleApplyPreset(preset.id)}>
                     <Sparkles className="h-3 w-3" />
                     <span>{preset.label}</span>
                   </ActionButton>
@@ -254,8 +226,7 @@ export function ModelsRoutingSection({
                 <tbody className="divide-y divide-[var(--pc-matte-border)]">
                   {roles.map((r) => {
                     const rule = routingConfig.roles[r.role];
-                    const thinkingVal =
-                      rule?.thinking === true ? 'on' : rule?.thinking === false ? 'off' : '';
+                    const thinkingVal = rule?.thinking === true ? 'on' : rule?.thinking === false ? 'off' : '';
                     return (
                       <tr key={r.role} data-testid={`routing-row-${r.role}`}>
                         <td className="py-2.5 pr-3 align-top">
@@ -333,10 +304,7 @@ export function ModelsRoutingSection({
               id="settings-cross-review-model"
               ariaLabel={t('models.crossModelReviewModel')}
               value={settings.agent.crossModelReviewModel || ''}
-              options={[
-                { value: '', label: t('models.autoOtherFamily') },
-                ...models.map((m) => ({ value: m.id, label: `${m.label} (${m.id})` })),
-              ]}
+              options={[{ value: '', label: t('models.autoOtherFamily') }, ...models.map((m) => ({ value: m.id, label: `${m.label} (${m.id})` }))]}
               onChange={(crossModelReviewModel) => void onPatch({ agent: { crossModelReviewModel } })}
             />
           }
@@ -359,17 +327,12 @@ export function ModelsRoutingSection({
         <SectionCard title={t('models.computeCard')} description={t('models.computeDesc')}>
           <div className="grid grid-cols-1 gap-2.5 py-3.5 sm:grid-cols-2">
             {computeModes.map((cm) => (
-              <div
-                key={cm.id}
-                className="rounded-[var(--pc-radius-control)] border border-[var(--pc-matte-border)] bg-[var(--pc-matte-code)] p-3"
-              >
+              <div key={cm.id} className="rounded-[var(--pc-radius-control)] border border-[var(--pc-matte-border)] bg-[var(--pc-matte-code)] p-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-[var(--pc-text-primary)]">{cm.label}</span>
                   {cm.requiredPlan && <StatusBadge tone="accent">{cm.requiredPlan.toUpperCase()}</StatusBadge>}
                 </div>
-                <p className="mt-1 text-[11px] leading-relaxed text-[var(--pc-text-secondary)]">
-                  {cm.description}
-                </p>
+                <p className="mt-1 text-[11px] leading-relaxed text-[var(--pc-text-secondary)]">{cm.description}</p>
               </div>
             ))}
           </div>
@@ -380,12 +343,7 @@ export function ModelsRoutingSection({
       <SectionCard
         title={`${t('models.catalogCard')} (${filteredModels.length})`}
         actions={
-          <ActionButton
-            variant="secondary"
-            size="xs"
-            disabled={refreshingModels}
-            onClick={() => void handleRefreshModels()}
-          >
+          <ActionButton variant="secondary" size="xs" disabled={refreshingModels} onClick={() => void handleRefreshModels()}>
             <RefreshCw className={`h-3.5 w-3.5 ${refreshingModels ? 'animate-spin' : ''}`} />
             <span>{t('settings.refresh')}</span>
           </ActionButton>
@@ -394,21 +352,12 @@ export function ModelsRoutingSection({
         <div className="flex flex-wrap items-center gap-2 py-3">
           <div className="relative flex-1 min-w-[200px]">
             <Search className="pointer-events-none absolute top-2 left-2.5 h-3.5 w-3.5 text-[var(--pc-text-muted)]" />
-            <TextInput
-              type="search"
-              value={query}
-              placeholder={t('models.catalogSearch')}
-              onChange={setQuery}
-              className="pl-8"
-            />
+            <TextInput type="search" value={query} placeholder={t('models.catalogSearch')} onChange={setQuery} className="pl-8" />
           </div>
           <SelectInput
             ariaLabel={t('models.catalogAllCategories')}
             value={category}
-            options={[
-              { value: 'all', label: t('models.catalogAllCategories') },
-              ...categories.map((c) => ({ value: c, label: c })),
-            ]}
+            options={[{ value: 'all', label: t('models.catalogAllCategories') }, ...categories.map((c) => ({ value: c, label: c }))]}
             onChange={setCategory}
           />
         </div>
@@ -418,25 +367,18 @@ export function ModelsRoutingSection({
             <div className="py-6 text-center text-xs text-[var(--pc-text-muted)]">{t('models.noModels')}</div>
           ) : (
             filteredModels.map((m) => (
-              <div
-                key={m.id}
-                className={`flex flex-wrap items-center justify-between gap-2 py-2.5 ${m.available ? '' : 'opacity-60'}`}
-              >
+              <div key={m.id} className={`flex flex-wrap items-center justify-between gap-2 py-2.5 ${m.available ? '' : 'opacity-60'}`}>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="text-xs font-medium text-[var(--pc-text-primary)]">{m.label}</span>
                     {m.requiredPlan && m.requiredPlan !== 'free' && (
-                      <StatusBadge tone={m.requiredPlan === 'max' ? 'accent' : 'neutral'}>
-                        {m.requiredPlan.toUpperCase()}
-                      </StatusBadge>
+                      <StatusBadge tone={m.requiredPlan === 'max' ? 'accent' : 'neutral'}>{m.requiredPlan.toUpperCase()}</StatusBadge>
                     )}
                     {m.supportsThinking && <StatusBadge tone="info">{t('models.thinkingBadge')}</StatusBadge>}
                     {m.isNew && <StatusBadge tone="success">{t('models.newBadge')}</StatusBadge>}
                     {!m.available && <StatusBadge tone="warning">{t('models.unavailableBadge')}</StatusBadge>}
                   </div>
-                  {m.description && (
-                    <p className="mt-0.5 text-[11px] text-[var(--pc-text-secondary)]">{m.description}</p>
-                  )}
+                  {m.description && <p className="mt-0.5 text-[11px] text-[var(--pc-text-secondary)]">{m.description}</p>}
                 </div>
                 <code className="shrink-0 font-mono text-[11px] text-[var(--pc-text-muted)]">{m.id}</code>
               </div>

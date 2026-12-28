@@ -46,7 +46,10 @@ import {
 } from './rpc.mock.fixtures';
 
 class MockFailure extends Error {
-  constructor(readonly code: RpcError['code'], message: string) {
+  constructor(
+    readonly code: RpcError['code'],
+    message: string,
+  ) {
     super(message);
   }
 }
@@ -106,10 +109,21 @@ function contextReport(sessionId: string): ContextReport {
         item('rules', 'AGENTS.md', 'rules', 2_310, { preview: '# Repository rules\n- Run npm test before committing…' }),
         item('mcp-github', 'MCP: github (14 tools)', 'mcp', 6_890, { preview: 'create_issue, list_pull_requests, …' }),
         item('repo-map', 'Repository map', 'repo_map', 2_520, { preview: 'app/src/App.tsx\napp/src/main.tsx\npackages/protocol/src/wire.ts…' }),
-        item('compact-1', 'Summary of turns 1–12', 'compacted', 3_200, { originalChars: 48_700, status: 'compacted', reason: 'Auto-compacted at 80%', preview: 'The user asked to refactor the RPC layer…', compactionDetail: '12 messages → 1 summary' }),
+        item('compact-1', 'Summary of turns 1–12', 'compacted', 3_200, {
+          originalChars: 48_700,
+          status: 'compacted',
+          reason: 'Auto-compacted at 80%',
+          preview: 'The user asked to refactor the RPC layer…',
+          compactionDetail: '12 messages → 1 summary',
+        }),
         item('msg-13', 'User: run the tests', 'message', 140, { preview: 'Run the tests and fix what fails.' }),
         item('tool-14', 'Tool result: npm test', 'tool_result', 9_870, { preview: 'FAIL src/stores/sessions.test.ts…' }),
-        item('tool-9', 'Tool result: read package-lock.json', 'tool_result', 0, { originalChars: 210_000, status: 'omitted', reason: 'Too large; replaced by a stub', preview: '[omitted]' }),
+        item('tool-9', 'Tool result: read package-lock.json', 'tool_result', 0, {
+          originalChars: 210_000,
+          status: 'omitted',
+          reason: 'Too large; replaced by a stub',
+          preview: '[omitted]',
+        }),
       ],
     };
     contextReports.set(sessionId, report);
@@ -164,7 +178,13 @@ export function createMockTransport(search: string): Transport {
   const stream = async (sessionId: string, text: string, startFrom = '', messageId = nextId('m')) => {
     const snap = snapshot(sessionId);
     const ts = Date.now();
-    const api: UiMessage = { id: nextId('m'), ts, type: 'api_req', status: 'running', meta: { model: mockModels.find((m) => m.id === snap.summary.selection.baseModelId)?.label ?? 'Claude Sonnet 5' } };
+    const api: UiMessage = {
+      id: nextId('m'),
+      ts,
+      type: 'api_req',
+      status: 'running',
+      meta: { model: mockModels.find((m) => m.id === snap.summary.selection.baseModelId)?.label ?? 'Claude Sonnet 5' },
+    };
     if (!startFrom) upsert(sessionId, api);
     setState(sessionId, 'running', { requestCount: snap.status.requestCount + 1 });
     const words = text.slice(startFrom.length).split(/(?<=\s)/);
@@ -177,7 +197,12 @@ export function createMockTransport(search: string): Transport {
     }
     upsert(sessionId, { id: messageId, ts, type: 'text', text: out });
     if (!startFrom) upsert(sessionId, { ...api, status: 'done', meta: { ...api.meta, durationMs: Date.now() - ts, account: 'Personal' } });
-    upsert(sessionId, { id: nextId('m'), ts: Date.now(), type: 'followup', suggestions: [{ text: language === 'ru' ? 'Расскажи подробнее' : 'Tell me more' }, { text: language === 'ru' ? 'Покажи пример' : 'Show an example' }] });
+    upsert(sessionId, {
+      id: nextId('m'),
+      ts: Date.now(),
+      type: 'followup',
+      suggestions: [{ text: language === 'ru' ? 'Расскажи подробнее' : 'Tell me more' }, { text: language === 'ru' ? 'Покажи пример' : 'Show an example' }],
+    });
     snap.summary = { ...snap.summary, preview: out.slice(0, 120) };
     setState(sessionId, 'completed');
   };
@@ -195,7 +220,13 @@ export function createMockTransport(search: string): Transport {
       modes: mockModes,
       issues:
         variant === 'keychain'
-          ? [{ code: 'keychain_unavailable', message: 'System keychain unavailable. Unlock your keychain or enable a Secret Service provider. PCD_SECRET_BACKEND=file explicitly opts into local plaintext storage.' }]
+          ? [
+              {
+                code: 'keychain_unavailable',
+                message:
+                  'System keychain unavailable. Unlock your keychain or enable a Secret Service provider. PCD_SECRET_BACKEND=file explicitly opts into local plaintext storage.',
+              },
+            ]
           : [],
     }),
     'app.doctor': () => ({
@@ -228,7 +259,17 @@ export function createMockTransport(search: string): Transport {
     'accounts.list': () => accounts,
     'accounts.addCookie': ({ cookie, alias }) => {
       if (cookie.trim().length < 20) throw new MockFailure('bad_request', 'This does not look like a Perplexity session cookie');
-      const account: AccountSummary = { id: nextId('acc'), alias: alias || `Account ${accounts.length + 1}`, status: 'active', enabled: true, plan: 'pro', addedAt: new Date().toISOString(), queriesToday: 0, errorCount: 0, quotaLines: ['Pro searches: 600 left today'] };
+      const account: AccountSummary = {
+        id: nextId('acc'),
+        alias: alias || `Account ${accounts.length + 1}`,
+        status: 'active',
+        enabled: true,
+        plan: 'pro',
+        addedAt: new Date().toISOString(),
+        queriesToday: 0,
+        errorCount: 0,
+        quotaLines: ['Pro searches: 600 left today'],
+      };
       accounts = [...accounts, account];
       emit('accounts.changed', { accounts });
       return account;
@@ -268,7 +309,16 @@ export function createMockTransport(search: string): Transport {
       if (params.permissionMode) summary.permissionMode = params.permissionMode;
       if (params.worktree !== undefined) summary.worktree = params.worktree;
       if (params.kind !== 'chat' && cwd === REPO) summary.branch = 'main';
-      const snap: SessionSnapshot = { summary, messages: [], subtaskMessages: {}, subtasks: [], todos: [], status: { state: 'idle', requestCount: 0 }, checkpoints: [], context: { usedChars: 0, maxChars: 120_000 } };
+      const snap: SessionSnapshot = {
+        summary,
+        messages: [],
+        subtaskMessages: {},
+        subtasks: [],
+        todos: [],
+        status: { state: 'idle', requestCount: 0 },
+        checkpoints: [],
+        context: { usedChars: 0, maxChars: 120_000 },
+      };
       snapshots.set(id, snap);
       emit('session.updated', { summary });
       return snap;
@@ -290,7 +340,16 @@ export function createMockTransport(search: string): Transport {
       const message = snap.messages.find((m) => m.id === askId);
       if (!message?.ask) throw new MockFailure('not_found', 'No pending question with this id');
       upsert(sessionId, { ...message, ask: { ...message.ask, resolved: true, response }, status: response === 'no' ? 'rejected' : 'approved' });
-      void stream(sessionId, response === 'no' ? (language === 'ru' ? 'Хорошо, не применяю это изменение.' : 'Understood, I will not apply this change.') : language === 'ru' ? 'Изменение применено, тесты проходят.' : 'Applied the change; the tests pass.');
+      void stream(
+        sessionId,
+        response === 'no'
+          ? language === 'ru'
+            ? 'Хорошо, не применяю это изменение.'
+            : 'Understood, I will not apply this change.'
+          : language === 'ru'
+            ? 'Изменение применено, тесты проходят.'
+            : 'Applied the change; the tests pass.',
+      );
       return { ok: true };
     },
     'sessions.abort': ({ sessionId }) => {
@@ -327,7 +386,10 @@ export function createMockTransport(search: string): Transport {
     },
     'sessions.export': ({ sessionId, format }) => {
       const snap = snapshot(sessionId);
-      const slug = (snap.summary.title || 'session').toLowerCase().replace(/[^a-z0-9а-яё]+/gi, '-').slice(0, 40);
+      const slug = (snap.summary.title || 'session')
+        .toLowerCase()
+        .replace(/[^a-z0-9а-яё]+/gi, '-')
+        .slice(0, 40);
       if (format === 'json') return { filename: `${slug}.json`, content: JSON.stringify(snap, null, 2) };
       const body = snap.messages
         .filter((m) => m.type === 'user' || m.type === 'text' || m.type === 'completion')
@@ -339,7 +401,8 @@ export function createMockTransport(search: string): Transport {
     'sessions.compact': () => ({ before: 64_000, after: 21_000 }),
     'sessions.worktree': ({ sessionId, action }) => {
       const snap = snapshot(sessionId);
-      if (snap.status.worktreeCard) snap.status = { ...snap.status, worktreeCard: { ...snap.status.worktreeCard, state: action === 'apply' ? 'applied' : 'discarded' } };
+      if (snap.status.worktreeCard)
+        snap.status = { ...snap.status, worktreeCard: { ...snap.status.worktreeCard, state: action === 'apply' ? 'applied' : 'discarded' } };
       emit('session.status', { sessionId, status: snap.status });
       return snap.status;
     },
@@ -348,7 +411,16 @@ export function createMockTransport(search: string): Transport {
 
     'projects.list': () => projects,
     'projects.create': ({ name, path, instructions }) => {
-      const project: Project = { id: nextId('prj'), name, path, instructions: instructions ?? '', pinned: false, trusted: false, createdAt: Date.now(), updatedAt: Date.now() };
+      const project: Project = {
+        id: nextId('prj'),
+        name,
+        path,
+        instructions: instructions ?? '',
+        pinned: false,
+        trusted: false,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      };
       projects = [...projects, project];
       emit('projects.changed', { projects });
       return project;
@@ -384,7 +456,10 @@ export function createMockTransport(search: string): Transport {
         const rest = file.slice(prefix.length);
         const [head, ...tail] = rest.split('/');
         const entryPath = prefix + head;
-        entries.set(entryPath, tail.length ? { name: head, path: entryPath, kind: 'dir' } : { name: head, path: entryPath, kind: 'file', size: content.length });
+        entries.set(
+          entryPath,
+          tail.length ? { name: head, path: entryPath, kind: 'dir' } : { name: head, path: entryPath, kind: 'file', size: content.length },
+        );
       }
       return { entries: [...entries.values()].sort((a, b) => (a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === 'dir' ? -1 : 1)) };
     },
@@ -431,15 +506,37 @@ export function createMockTransport(search: string): Transport {
       return server;
     },
     'library.list': () => ({ items: mockLibrary }),
-    'library.read': ({ name }) => ({ content: `---\nname: ${name}\ndescription: ${mockLibrary.find((i) => i.name === name)?.description ?? ''}\n---\n\nInstructions of ${name}.\n` }),
+    'library.read': ({ name }) => ({
+      content: `---\nname: ${name}\ndescription: ${mockLibrary.find((i) => i.name === name)?.description ?? ''}\n---\n\nInstructions of ${name}.\n`,
+    }),
     'permissions.get': () => ({
       layers: [
-        { scope: 'user', editable: true, path: `${HOME}/.claude/settings.json`, exists: true, allow: ['Bash(npm test:*)', 'Read(**)'], ask: ['Bash(git push:*)'], deny: ['Read(.env)'], defaultMode: 'default' },
+        {
+          scope: 'user',
+          editable: true,
+          path: `${HOME}/.claude/settings.json`,
+          exists: true,
+          allow: ['Bash(npm test:*)', 'Read(**)'],
+          ask: ['Bash(git push:*)'],
+          deny: ['Read(.env)'],
+          defaultMode: 'default',
+        },
         { scope: 'project', editable: true, path: `${REPO}/.claude/settings.json`, exists: true, allow: ['Bash(npm run lint)'], ask: [], deny: [] },
         { scope: 'local', editable: true, path: `${REPO}/.claude/settings.local.json`, exists: false, allow: [], ask: [], deny: [] },
       ],
     }),
-    'hooks.list': () => ({ hooks: [{ event: 'PostToolUse', path: `${REPO}/.claude/settings.json`, matcher: 'Edit|Write', command: 'npx prettier --write "$CLAUDE_FILE_PATHS"', scope: 'project', trusted: true }] }),
+    'hooks.list': () => ({
+      hooks: [
+        {
+          event: 'PostToolUse',
+          path: `${REPO}/.claude/settings.json`,
+          matcher: 'Edit|Write',
+          command: 'npx prettier --write "$CLAUDE_FILE_PATHS"',
+          scope: 'project',
+          trusted: true,
+        },
+      ],
+    }),
     'trust.get': ({ cwd }) => ({ trusted: projects.some((p) => p.path === cwd && p.trusted), definesHooks: cwd === REPO, definesMcp: cwd === REPO }),
     'trust.set': ({ cwd, trusted }) => {
       const index = projects.findIndex((p) => p.path === cwd);

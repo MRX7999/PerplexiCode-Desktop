@@ -25,7 +25,13 @@ interface KindConfig {
 export function kindConfig(kind: AskKind, message: UiMessage): KindConfig {
   switch (kind) {
     case 'tool':
-      return { primary: message.tool?.diff ? 'askSave' : 'askApprove', secondary: 'askDeny', feedbackLabel: 'askDenyFeedback', feedbackResponse: 'no', remember: true };
+      return {
+        primary: message.tool?.diff ? 'askSave' : 'askApprove',
+        secondary: 'askDeny',
+        feedbackLabel: 'askDenyFeedback',
+        feedbackResponse: 'no',
+        remember: true,
+      };
     case 'command':
       return { primary: 'askRun', secondary: 'askDeny', feedbackLabel: 'askDenyFeedback', feedbackResponse: 'no', remember: true };
     case 'mode_switch':
@@ -157,7 +163,14 @@ export function ApprovalBar({ message }: { message: UiMessage }) {
           <Button size="sm" variant="ghost" onClick={() => setFeedback(undefined)}>
             {t('cancel')}
           </Button>
-          <Button size="sm" variant={config.feedbackResponse === 'message' ? 'secondary' : 'danger'} loading={busy} disabled={!feedback.trim()} onClick={submitFeedback} data-testid="approval-feedback-send">
+          <Button
+            size="sm"
+            variant={config.feedbackResponse === 'message' ? 'secondary' : 'danger'}
+            loading={busy}
+            disabled={!feedback.trim()}
+            onClick={submitFeedback}
+            data-testid="approval-feedback-send"
+          >
             {t(config.feedbackResponse === 'message' ? 'askSendGuidance' : 'askDenyAndSend')}
           </Button>
         </div>
@@ -166,12 +179,7 @@ export function ApprovalBar({ message }: { message: UiMessage }) {
   }
 
   return (
-    <div
-      data-testid="approval-bar"
-      role="group"
-      aria-label={t('askGroupLabel')}
-      className="flex flex-wrap items-center gap-2"
-    >
+    <div data-testid="approval-bar" role="group" aria-label={t('askGroupLabel')} className="flex flex-wrap items-center gap-2">
       <div className="flex items-center">
         <Button
           ref={primaryRef}
@@ -204,7 +212,9 @@ export function ApprovalBar({ message }: { message: UiMessage }) {
                 <DropdownMenuItem key={scope} onSelect={() => void act('yes', { remember: scope })}>
                   <span data-testid={`remember-${scope}`} className="flex flex-col">
                     <span>{t(scope === 'session' ? 'rememberSession' : scope === 'project' ? 'rememberProject' : 'rememberAlways')}</span>
-                    <span className="text-[11.5px] text-muted">{t(scope === 'session' ? 'rememberSessionHint' : scope === 'project' ? 'rememberProjectHint' : 'rememberAlwaysHint')}</span>
+                    <span className="text-[11.5px] text-muted">
+                      {t(scope === 'session' ? 'rememberSessionHint' : scope === 'project' ? 'rememberProjectHint' : 'rememberAlwaysHint')}
+                    </span>
                   </span>
                 </DropdownMenuItem>
               ))}
@@ -218,7 +228,14 @@ export function ApprovalBar({ message }: { message: UiMessage }) {
         </Button>
       )}
       {config.feedbackLabel && (
-        <Button size="sm" variant="ghost" icon={<MessageSquareX size={14} />} disabled={busy} onClick={() => setFeedback('')} data-testid="approve-deny-feedback">
+        <Button
+          size="sm"
+          variant="ghost"
+          icon={<MessageSquareX size={14} />}
+          disabled={busy}
+          onClick={() => setFeedback('')}
+          data-testid="approve-deny-feedback"
+        >
           {t(config.feedbackLabel)}
         </Button>
       )}

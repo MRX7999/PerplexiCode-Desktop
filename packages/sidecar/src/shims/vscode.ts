@@ -9,7 +9,7 @@ const unsupported = new Proxy(
     get(_target, prop) {
       throw new Error(`vscode.${String(prop)} is not available in PerplexiCode Desktop`);
     },
-  }
+  },
 );
 
 module.exports = unsupported;

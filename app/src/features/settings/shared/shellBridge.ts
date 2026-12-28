@@ -11,9 +11,7 @@ export async function shellLoginStart(): Promise<{ ok: boolean; unsupported?: bo
   return shell.loginStart();
 }
 
-export async function shellSetQuickEntryShortcut(
-  shortcut: string,
-): Promise<{ ok: boolean; unsupported?: boolean; error?: string }> {
+export async function shellSetQuickEntryShortcut(shortcut: string): Promise<{ ok: boolean; unsupported?: boolean; error?: string }> {
   if (!shell.isTauri()) return { ok: false, unsupported: true };
   try {
     await shell.setQuickEntryShortcut(shortcut);
@@ -49,10 +47,7 @@ export async function shellSaveFile(filename: string, content: string): Promise<
   return shell.saveFile(filename, content);
 }
 
-export async function shellSetRemoteToken(
-  token: string,
-  endpoint: string,
-): Promise<{ ok: boolean; unsupported?: boolean; error?: string }> {
+export async function shellSetRemoteToken(token: string, endpoint: string): Promise<{ ok: boolean; unsupported?: boolean; error?: string }> {
   if (!shell.isTauri()) return { ok: false, unsupported: true };
   try {
     await shell.setRemoteToken(token, endpoint);

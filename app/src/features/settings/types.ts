@@ -1,28 +1,7 @@
-import type {
-  AccountSummary,
-  AppInfo,
-  ComputeModeOption,
-  DesktopSettings,
-  ModeInfo,
-  ModelInfo,
-  Project,
-  UiLanguage,
-} from '@pcd/protocol';
+import type { AccountSummary, AppInfo, ComputeModeOption, DesktopSettings, ModeInfo, ModelInfo, Project, UiLanguage } from '@pcd/protocol';
 
 export type SettingsSection =
-  | 'general'
-  | 'appearance'
-  | 'accounts'
-  | 'models'
-  | 'permissions'
-  | 'agent'
-  | 'connectors'
-  | 'library'
-  | 'hooks'
-  | 'remote'
-  | 'space'
-  | 'advanced'
-  | 'about';
+  'general' | 'appearance' | 'accounts' | 'models' | 'permissions' | 'agent' | 'connectors' | 'library' | 'hooks' | 'remote' | 'space' | 'advanced' | 'about';
 
 export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   'general',

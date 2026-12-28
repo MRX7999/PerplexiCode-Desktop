@@ -6,7 +6,21 @@ import { ProjectsSection } from './Projects';
 import { SessionList } from './SessionList';
 import { sidebarStrings } from './strings';
 
-function FooterButton({ icon, label, active, onClick, testId, end }: { icon: React.ReactNode; label: string; active?: boolean; onClick(): void; testId: string; end?: React.ReactNode }) {
+function FooterButton({
+  icon,
+  label,
+  active,
+  onClick,
+  testId,
+  end,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  active?: boolean;
+  onClick(): void;
+  testId: string;
+  end?: React.ReactNode;
+}) {
   return (
     <button
       type="button"
@@ -115,12 +129,26 @@ export function Sidebar() {
       <div className="flex shrink-0 flex-col gap-0.5 border-t border-glass-border-subtle px-1 pt-2">
         <FooterButton testId="nav-library" icon={<BookOpen size={15} />} label={t('library')} active={page.name === 'library'} onClick={() => openLibrary()} />
         <FooterButton testId="nav-connectors" icon={<Plug size={15} />} label={t('connectors')} active={page.name === 'connectors'} onClick={openConnectors} />
-        <FooterButton testId="nav-settings" icon={<Settings size={15} />} label={t('settings')} active={page.name === 'settings'} onClick={() => openSettings()} end={<Kbd keys="mod+," />} />
+        <FooterButton
+          testId="nav-settings"
+          icon={<Settings size={15} />}
+          label={t('settings')}
+          active={page.name === 'settings'}
+          onClick={() => openSettings()}
+          end={<Kbd keys="mod+," />}
+        />
         <div className="flex items-center gap-0.5">
           <div className="min-w-0 flex-1">
             <AccountLine />
           </div>
-          <IconButton size="sm" label={showArchived ? t('hideArchived') : t('showArchived')} icon={<Archive size={14} />} active={showArchived} onClick={() => setShowArchived((v) => !v)} data-testid="toggle-archived" />
+          <IconButton
+            size="sm"
+            label={showArchived ? t('hideArchived') : t('showArchived')}
+            icon={<Archive size={14} />}
+            active={showArchived}
+            onClick={() => setShowArchived((v) => !v)}
+            data-testid="toggle-archived"
+          />
         </div>
       </div>
     </nav>

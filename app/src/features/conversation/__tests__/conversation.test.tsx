@@ -31,7 +31,7 @@ function renderRows(snapshot: SessionSnapshot, ids = snapshot.messages.map((m) =
           <MessageRow key={id} id={id} />
         ))}
       </ListFactsProvider>
-    </ConversationScopeProvider>
+    </ConversationScopeProvider>,
   );
 }
 
@@ -62,7 +62,10 @@ describe('every UiMessage type renders from real core output', () => {
   }
   it('fixtures cover the main message types', () => {
     for (const type of ['user', 'api_req', 'text', 'reasoning', 'tool', 'command', 'completion', 'followup', 'error', 'checkpoint', 'subtask'] as const) {
-      expect(Object.values(fixtures).some((s) => s.messages.some((m) => m.type === type)), type).toBe(true);
+      expect(
+        Object.values(fixtures).some((s) => s.messages.some((m) => m.type === type)),
+        type,
+      ).toBe(true);
     }
   });
 
@@ -134,7 +137,7 @@ describe('approval flows call sessions.respond with the right params', () => {
     return render(
       <ConversationScopeProvider value={{ sessionId: sessionId(), kind: 'code', nested: false }}>
         <ApprovalBar message={message} />
-      </ConversationScopeProvider>
+      </ConversationScopeProvider>,
     );
   }
 
@@ -159,7 +162,7 @@ describe('approval flows call sessions.respond with the right params', () => {
     fireEvent.change(screen.getByTestId('approval-feedback'), { target: { value: 'Use a different file' } });
     fireEvent.click(screen.getByTestId('approval-feedback-send'));
     await waitFor(() =>
-      expect(spy).toHaveBeenCalledWith('sessions.respond', { sessionId: sessionId(), askId: pending().id, response: 'no', text: 'Use a different file' })
+      expect(spy).toHaveBeenCalledWith('sessions.respond', { sessionId: sessionId(), askId: pending().id, response: 'no', text: 'Use a different file' }),
     );
   });
 

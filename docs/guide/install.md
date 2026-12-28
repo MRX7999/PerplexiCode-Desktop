@@ -15,11 +15,13 @@ The installer scripts download the right package for your OS and CPU architectur
 ### Installer Options
 
 **macOS / Linux (`scripts/install.sh`):**
+
 - `--version <vX.Y.Z>` — install a specific release tag instead of `latest`.
 - `--dry-run` — print the detected platform, URL, and actions without downloading or modifying anything.
 - `--uninstall` — remove the installed app binary/bundle (your `~/.perplexicode` data is preserved).
 
 **Windows PowerShell (`scripts/install.ps1`):**
+
 - `-Version <vX.Y.Z>` — install a specific release tag.
 - `-DryRun` — preview actions without changing the system.
 - `-Uninstall` — uninstall the application.
@@ -28,13 +30,13 @@ The installer scripts download the right package for your OS and CPU architectur
 
 You can also download installers manually from [GitHub Releases](https://github.com/MRX7999/PerplexiCode-Desktop/releases/latest):
 
-| Platform | Minimum OS | Asset Name |
-| --- | --- | --- |
-| macOS (Apple Silicon, arm64) | macOS 13.5+ | `PerplexiCode-Desktop-macos-arm64.dmg` |
-| macOS (Intel, x64) | macOS 13.5+ | `PerplexiCode-Desktop-macos-x64.dmg` |
-| Windows (x64) | Windows 10 / 11 | `PerplexiCode-Desktop-windows-x64-setup.exe` |
-| Linux Debian / Ubuntu (x64) | WebKitGTK 4.1 | `PerplexiCode-Desktop-linux-x64.deb` |
-| Linux Portable (x64) | WebKitGTK 4.1 | `PerplexiCode-Desktop-linux-x64.AppImage` |
+| Platform                     | Minimum OS      | Asset Name                                   |
+| ---------------------------- | --------------- | -------------------------------------------- |
+| macOS (Apple Silicon, arm64) | macOS 13.5+     | `PerplexiCode-Desktop-macos-arm64.dmg`       |
+| macOS (Intel, x64)           | macOS 13.5+     | `PerplexiCode-Desktop-macos-x64.dmg`         |
+| Windows (x64)                | Windows 10 / 11 | `PerplexiCode-Desktop-windows-x64-setup.exe` |
+| Linux Debian / Ubuntu (x64)  | WebKitGTK 4.1   | `PerplexiCode-Desktop-linux-x64.deb`         |
+| Linux Portable (x64)         | WebKitGTK 4.1   | `PerplexiCode-Desktop-linux-x64.AppImage`    |
 
 PerplexiCode Desktop bundles its own Node.js 24.24.0 runtime for the sidecar — end users do **not** need Node.js installed.
 

@@ -9,17 +9,20 @@ PerplexiCode Desktop is structured as **three isolated processes** communicating
 ## The Three Processes
 
 ### 1. Tauri 2 Shell (`src-tauri/`, Rust)
+
 - Spawns and supervises the bundled Node.js 24.24.0 sidecar (`sidecar.cjs`), automatically recovering on unexpected exits.
 - Relays UI RPC frames (`invoke('rpc_call')` → sidecar `stdin`; sidecar `stdout` → `pcd://frame` Tauri events).
 - Handles `HostRequest` frames (`secrets.get`, `secrets.set`, `secrets.delete`, `notify`) directly against the OS keychain and native notification center — these frames never reach the UI.
 - Owns native windows (Main, Quick Entry, Isolated Perplexity Sign-In), system tray, native menus, global shortcut (`Alt+Space`), single-instance deep-link forwarding (`perplexicode://`), window state, autostart, and GitHub Releases auto-updater.
 
 ### 2. UI WebView (`app/`, React 19 + Vite + Tailwind 4)
+
 - Runs inside the OS system WebView (WKWebView on macOS, WebView2 on Windows, WebKitGTK on Linux) under a strict Content Security Policy with no Node.js integration.
 - Imports **only** `@pcd/protocol` — never any file from `core/upstream/`.
 - Talks to the sidecar through the `rpc` singleton in `app/src/lib/rpc.ts`, which supports both the Tauri IPC transport (packaged app / `tauri dev`) and a token-guarded loopback WebSocket (`ws://127.0.0.1:47821/?token=...`) for fast browser development.
 
 ### 3. Sidecar (`packages/sidecar/`, Node.js)
+
 - Bundles `packages/sidecar/src/**` and the vendored PerplexiCode Kilo v4.6.0 core (`core/upstream/`) into `dist/sidecar.cjs` using esbuild.
 - Exposes typed RPC services (`sessions`, `accounts`, `models`, `projects`, `fs`, `git`, `mcp`, `library`, `skills`, `permissions`, `trust`, `hooks`, `context`, `remote`, `space`).
 - Proves compile-time parity between upstream core types and `@pcd/protocol` wire types.

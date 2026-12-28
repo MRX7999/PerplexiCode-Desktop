@@ -170,7 +170,10 @@ function Pre({ children, label }: { children: string; label?: string }) {
 
 function TodoContent({ content }: { content: string }) {
   const t = strings.useT();
-  const lines = content.split('\n').map((line) => line.trim()).filter(Boolean);
+  const lines = content
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
   return (
     <ul className="flex flex-col gap-1 text-[13px]" aria-label={t('todoTitle')}>
       {lines.map((line, i) => {
@@ -181,7 +184,13 @@ function TodoContent({ content }: { content: string }) {
         const active = mark === '-' || mark === '~';
         return (
           <li key={i} className={clsx('flex items-start gap-2', done ? 'text-muted line-through' : 'text-primary')}>
-            <span className={clsx('mt-[3px] inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[4px] border', done ? 'border-success bg-success-soft text-success' : active ? 'border-accent' : 'border-glass-border')} aria-hidden>
+            <span
+              className={clsx(
+                'mt-[3px] inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[4px] border',
+                done ? 'border-success bg-success-soft text-success' : active ? 'border-accent' : 'border-glass-border',
+              )}
+              aria-hidden
+            >
               {done && <Check size={10} />}
               {active && <span className="h-1.5 w-1.5 rounded-full bg-accent" />}
             </span>
@@ -198,12 +207,32 @@ function ToolBody({ message, family }: { message: UiMessage; family: ToolFamily 
   const tool = message.tool!;
   const diff = useMemo(() => (tool.diff ? numberDiff(tool.diff) : undefined), [tool.diff]);
   const parts: ReactNode[] = [];
-  if (family === 'mode' && tool.reason) parts.push(<p key="reason" className="text-[13px] text-secondary">{tool.reason}</p>);
+  if (family === 'mode' && tool.reason)
+    parts.push(
+      <p key="reason" className="text-[13px] text-secondary">
+        {tool.reason}
+      </p>,
+    );
   if (family === 'mcp') {
     const { args, result } = splitMcpContent(tool.content);
-    if (tool.url && tool.name === 'access_mcp_resource') parts.push(<Pre key="uri" label={t('mcpResource')}>{tool.url}</Pre>);
-    if (args) parts.push(<Pre key="args" label={t('mcpArguments')}>{args}</Pre>);
-    if (result) parts.push(<Pre key="result" label={t('mcpResult')}>{result}</Pre>);
+    if (tool.url && tool.name === 'access_mcp_resource')
+      parts.push(
+        <Pre key="uri" label={t('mcpResource')}>
+          {tool.url}
+        </Pre>,
+      );
+    if (args)
+      parts.push(
+        <Pre key="args" label={t('mcpArguments')}>
+          {args}
+        </Pre>,
+      );
+    if (result)
+      parts.push(
+        <Pre key="result" label={t('mcpResult')}>
+          {result}
+        </Pre>,
+      );
   } else if (family === 'todo' && tool.content) {
     parts.push(<TodoContent key="todo" content={tool.content} />);
   } else if (diff) {
@@ -211,7 +240,12 @@ function ToolBody({ message, family }: { message: UiMessage; family: ToolFamily 
   } else if (tool.content) {
     parts.push(<Pre key="content">{tool.content}</Pre>);
   }
-  if (tool.regex) parts.unshift(<div key="regex" className="font-mono text-[12px] text-secondary">/{tool.regex}/</div>);
+  if (tool.regex)
+    parts.unshift(
+      <div key="regex" className="font-mono text-[12px] text-secondary">
+        /{tool.regex}/
+      </div>,
+    );
   if (parts.length === 0) return null;
   return <div className="flex flex-col gap-2 border-t border-matte px-3 py-2.5">{parts}</div>;
 }
@@ -249,7 +283,11 @@ export const ToolCard = memo(function ToolCard({ message, children }: { message:
       aria-labelledby={headerId}
       className={clsx(
         'overflow-hidden rounded-card border bg-card',
-        status === 'pending' ? 'border-[color-mix(in_srgb,var(--pc-warning)_45%,transparent)]' : status === 'error' || blocked ? 'border-[color-mix(in_srgb,var(--pc-danger)_35%,transparent)]' : 'border-matte'
+        status === 'pending'
+          ? 'border-[color-mix(in_srgb,var(--pc-warning)_45%,transparent)]'
+          : status === 'error' || blocked
+            ? 'border-[color-mix(in_srgb,var(--pc-danger)_35%,transparent)]'
+            : 'border-matte',
       )}
     >
       <div className="flex min-h-9 items-center gap-2 px-2.5 py-1.5">
@@ -260,7 +298,11 @@ export const ToolCard = memo(function ToolCard({ message, children }: { message:
           disabled={!expandable}
           className="flex min-w-0 flex-1 items-center gap-2 rounded-chip text-left disabled:cursor-default"
         >
-          {expandable ? <ChevronRight size={13} className={clsx('shrink-0 text-muted transition-transform', open && 'rotate-90')} /> : <span className="w-[13px] shrink-0" />}
+          {expandable ? (
+            <ChevronRight size={13} className={clsx('shrink-0 text-muted transition-transform', open && 'rotate-90')} />
+          ) : (
+            <span className="w-[13px] shrink-0" />
+          )}
           <Icon size={14} className={clsx('shrink-0', status === 'error' || blocked ? 'text-danger' : 'text-secondary')} />
           <span id={headerId} className="min-w-0 truncate text-[13px] text-primary" title={tool.title}>
             {toolTitle(tool, t)}
@@ -272,7 +314,8 @@ export const ToolCard = memo(function ToolCard({ message, children }: { message:
           {tool.isNewFile && <Badge tone="success">{t('newFile')}</Badge>}
           {(tool.added !== undefined || tool.removed !== undefined) && (tool.added || tool.removed) ? (
             <span className="font-mono text-[11.5px]" aria-label={t('diffLabel', { added: tool.added ?? 0, removed: tool.removed ?? 0 })}>
-              <span className="text-[var(--pc-diff-add-fg)]">+{tool.added ?? 0}</span> <span className="text-[var(--pc-diff-del-fg)]">−{tool.removed ?? 0}</span>
+              <span className="text-[var(--pc-diff-add-fg)]">+{tool.added ?? 0}</span>{' '}
+              <span className="text-[var(--pc-diff-del-fg)]">−{tool.removed ?? 0}</span>
             </span>
           ) : null}
           {tool.outsideWorkspace && (
@@ -291,9 +334,7 @@ export const ToolCard = memo(function ToolCard({ message, children }: { message:
           )}
         </div>
       </div>
-      {family === 'web' && tool.url && !open && (
-        <div className="truncate px-3 pb-2 pl-[52px] font-mono text-[11.5px] text-muted">{tool.url}</div>
-      )}
+      {family === 'web' && tool.url && !open && <div className="truncate px-3 pb-2 pl-[52px] font-mono text-[11.5px] text-muted">{tool.url}</div>}
       {open && expandable && <ToolBody message={message} family={family} />}
       {children && <div className="border-t border-matte px-3 py-2">{children}</div>}
     </section>

@@ -90,7 +90,9 @@ test('session: create, approve a write, complete, reopen from disk, rewind', asy
       const rewound = await sidecar.call('sessions.rewind', { sessionId, seq });
       assert.equal(fs.readFileSync(path.join(project, 'example.txt'), 'utf8'), 'before', 'rewind restores the file');
       assert.ok(rewound.checkpoints.every((checkpoint) => checkpoint.seq < seq));
-      const after = await sidecar.waitForEvent('session.checkpoints', (data) => data.sessionId === sessionId && data.checkpoints.length === 0, { since: beforeRewind });
+      const after = await sidecar.waitForEvent('session.checkpoints', (data) => data.sessionId === sessionId && data.checkpoints.length === 0, {
+        since: beforeRewind,
+      });
       assert.deepEqual(after.checkpoints, rewound.checkpoints);
       assertNoSecretOnWire(sidecar);
     } finally {
@@ -108,11 +110,7 @@ const answered = (sessionId, text) => (data) =>
 test('session: chat answers, a message queued while streaming, follow-up, delete', async () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'pcd-session-'));
   const mock = await startMockOpenAI({
-    scenario: [
-      { text: `First answer. ${'x'.repeat(600)}`, delayMs: 45, chunkSize: 10 },
-      'Second answer.',
-      'Third answer.',
-    ],
+    scenario: [{ text: `First answer. ${'x'.repeat(600)}`, delayMs: 45, chunkSize: 10 }, 'Second answer.', 'Third answer.'],
   });
   const sidecar = await startSidecar({ home, timeout: 30000 });
   try {
@@ -129,7 +127,9 @@ test('session: chat answers, a message queued while streaming, follow-up, delete
     assert.equal(queued.queued, true);
     await sidecar.waitForEvent('session.message', answered(sessionId, 'First answer.'), { since });
     await sidecar.waitForEvent('session.message', answered(sessionId, 'Second answer.'), { since });
-    await sidecar.waitForEvent('session.status', (data) => data.sessionId === sessionId && data.status.state === 'idle' && data.status.requestCount === 2, { since });
+    await sidecar.waitForEvent('session.status', (data) => data.sessionId === sessionId && data.status.state === 'idle' && data.status.requestCount === 2, {
+      since,
+    });
 
     // A message core removed (a replaced streamed text) never comes back through a late throttled partial.
     const removedAt = new Map();
@@ -144,7 +144,10 @@ test('session: chat answers, a message queued while streaming, follow-up, delete
     });
 
     // Streaming partials do not repeat identical status frames.
-    const statuses = sidecar.frames.slice(since).filter((frame) => frame.event === 'session.status').map((frame) => JSON.stringify(frame.data));
+    const statuses = sidecar.frames
+      .slice(since)
+      .filter((frame) => frame.event === 'session.status')
+      .map((frame) => JSON.stringify(frame.data));
     assert.equal(new Set(statuses).size, statuses.length);
 
     const followUp = sidecar.frames.length;
@@ -155,7 +158,9 @@ test('session: chat answers, a message queued while streaming, follow-up, delete
     assert.ok(JSON.stringify(mock.requests[2].messages).includes('Second question'), 'the follow-up carries the history');
 
     await assert.rejects(sidecar.call('sessions.respond', { sessionId, askId: 'missing', response: 'yes' }), (error) => error.code === 'not_found');
-    await sidecar.waitForEvent('session.status', (data) => data.sessionId === sessionId && data.status.state === 'idle' && data.status.requestCount === 3, { since: followUp });
+    await sidecar.waitForEvent('session.status', (data) => data.sessionId === sessionId && data.status.state === 'idle' && data.status.requestCount === 3, {
+      since: followUp,
+    });
     const deleted = await sidecar.call('sessions.delete', { sessionId });
     assert.deepEqual(deleted, { ok: true });
     assert.equal(fs.existsSync(created.summary.cwd), false, 'the chat scratch folder is removed with the session');
@@ -201,8 +206,11 @@ test('session: a subtask is linked to its card and both tasks finish', async () 
     await sidecar.call('sessions.send', { sessionId, text: 'Delegate a summary.' });
     const approved = new Set();
     for (;;) {
-      const status = await sidecar.waitForEvent('session.status', (data) => data.sessionId === sessionId
-        && (data.status.state === 'completed' || (data.status.askId && !approved.has(data.status.askId))), { since });
+      const status = await sidecar.waitForEvent(
+        'session.status',
+        (data) => data.sessionId === sessionId && (data.status.state === 'completed' || (data.status.askId && !approved.has(data.status.askId))),
+        { since },
+      );
       if (status.status.state === 'completed') break;
       approved.add(status.status.askId);
       await sidecar.call('sessions.respond', { sessionId, askId: status.status.askId, response: 'yes' });
@@ -239,7 +247,9 @@ test('session: the first answer triggers one automatic title', async () => {
     const next = sidecar.frames.length;
     await sidecar.call('sessions.send', { sessionId: summary.id, text: 'Another question' });
     await sidecar.waitForEvent('session.message', answered(summary.id, 'Second answer.'), { since: next });
-    await sidecar.waitForEvent('session.status', (data) => data.sessionId === summary.id && data.status.state === 'idle' && data.status.requestCount === 2, { since: next });
+    await sidecar.waitForEvent('session.status', (data) => data.sessionId === summary.id && data.status.state === 'idle' && data.status.requestCount === 2, {
+      since: next,
+    });
     assert.equal(mock.requests.length, 3, 'the title is generated only once');
   } finally {
     await sidecar.close();
@@ -252,7 +262,8 @@ test('session: a worktree session survives a restart and its changes can still b
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'pcd-session-'));
   const repo = path.join(home, 'repo');
   fs.mkdirSync(repo);
-  const git = (...args) => execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', ...args], { cwd: repo, stdio: 'pipe' });
+  const git = (...args) =>
+    execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', ...args], { cwd: repo, stdio: 'pipe' });
   git('init', '-q');
   fs.writeFileSync(path.join(repo, 'example.txt'), 'before');
   git('add', 'example.txt');
@@ -271,7 +282,11 @@ test('session: a worktree session survives a restart and its changes can still b
         const since = sidecar.frames.length;
         await sidecar.call('sessions.send', { sessionId, text: 'Write after into example.txt' });
         for (;;) {
-          const status = await sidecar.waitForEvent('session.status', (data) => data.sessionId === sessionId && (data.status.state === 'completed' || Boolean(data.status.askId)), { since });
+          const status = await sidecar.waitForEvent(
+            'session.status',
+            (data) => data.sessionId === sessionId && (data.status.state === 'completed' || Boolean(data.status.askId)),
+            { since },
+          );
           if (status.status.state === 'completed') {
             worktreePath = status.status.worktreeCard?.worktreePath;
             break;

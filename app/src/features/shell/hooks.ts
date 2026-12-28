@@ -55,7 +55,9 @@ export function useHashRoute(): void {
 }
 
 function isEditable(target: EventTarget | null): boolean {
-  return target instanceof HTMLElement && (target.isContentEditable || target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT');
+  return (
+    target instanceof HTMLElement && (target.isContentEditable || target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')
+  );
 }
 
 /**
@@ -79,10 +81,11 @@ export function useGlobalShortcuts(): void {
       if (is('mod+b')) return run(() => ui.toggleSidebar());
       if (is('mod+\\')) return run(() => ui.toggleRightPanel());
       if (is('mod+,')) return run(() => (ui.page.name === 'settings' ? ui.closePage() : ui.openSettings()));
-      if (is('mod+l')) return run(() => {
-        if (ui.page.name !== 'workspace') ui.closePage();
-        ui.focusComposer();
-      });
+      if (is('mod+l'))
+        return run(() => {
+          if (ui.page.name !== 'workspace') ui.closePage();
+          ui.focusComposer();
+        });
       for (let i = 0; i < TABS.length; i += 1) {
         if (is(`mod+${i + 1}`)) return run(() => ui.setTab(TABS[i]!));
       }
@@ -158,7 +161,8 @@ export function useFirstReady(shouldOnboard: () => boolean): void {
       }
       const { accounts } = useCatalog.getState();
       const ui = useUi.getState();
-      if (!hasUsableProvider(accounts, settings?.provider, settings?.openai.model) && shouldOnboard() && ui.page.name === 'workspace') ui.setPage({ name: 'onboarding' });
+      if (!hasUsableProvider(accounts, settings?.provider, settings?.openai.model) && shouldOnboard() && ui.page.name === 'workspace')
+        ui.setPage({ name: 'onboarding' });
     };
     run();
     const off = useApp.subscribe(run);
@@ -244,7 +248,12 @@ export function useSessionNotifications(): void {
             const previous = approvalToasts.get(summary.id);
             if (previous !== undefined) useToasts.getState().dismiss(previous);
             approvalToasts.set(summary.id, toast.push({ kind: 'warning', title: shellStrings.t('sessionNeedsApproval', { title }), action, duration: 0 }));
-          } else toast.push({ kind: summary.state === 'error' ? 'error' : 'success', title: shellStrings.t(summary.state === 'error' ? 'sessionFailed' : 'sessionFinished', { title }), action });
+          } else
+            toast.push({
+              kind: summary.state === 'error' ? 'error' : 'success',
+              title: shellStrings.t(summary.state === 'error' ? 'sessionFailed' : 'sessionFinished', { title }),
+              action,
+            });
         });
       }
     });

@@ -7,7 +7,10 @@ test('model discovery does not consume a scripted assistant turn', async (t) => 
   t.after(mock.close);
   const response = await fetch(mock.url + '/models');
   assert.equal(response.status, 200);
-  assert.deepEqual((await response.json()).data.map((m) => m.id), ['fixture']);
+  assert.deepEqual(
+    (await response.json()).data.map((m) => m.id),
+    ['fixture'],
+  );
   assert.equal(mock.requests.length, 0);
 });
 
@@ -34,7 +37,10 @@ for (const stream of [false, true]) {
             assert.equal((await response.json()).choices[0].message.content, turn.text ?? turn, scenario);
           }
         }
-        assert.deepEqual(mock.requests, turns.map(() => body));
+        assert.deepEqual(
+          mock.requests,
+          turns.map(() => body),
+        );
       } finally {
         await mock.close();
       }

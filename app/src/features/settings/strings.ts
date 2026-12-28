@@ -8,8 +8,10 @@ export const settingsStrings: LocalizedStrings = {
     'settings.saved': 'Setting saved',
     'settings.saveFailed': 'Failed to save setting: {error}',
     'settings.unsupported': 'This action is not supported by the current backend or browser environment.',
-    'settings.keychainUnavailable': 'System keychain is unavailable. Unlock your keychain (or enable a Secret Service provider on Linux). You can explicitly opt into local plaintext storage with PCD_SECRET_BACKEND=file.',
-    'settings.keychainUnavailableRemote': 'System keychain is unavailable. Remote core tokens require an unlocked OS keychain (file backend is not permitted for remote credentials).',
+    'settings.keychainUnavailable':
+      'System keychain is unavailable. Unlock your keychain (or enable a Secret Service provider on Linux). You can explicitly opt into local plaintext storage with PCD_SECRET_BACKEND=file.',
+    'settings.keychainUnavailableRemote':
+      'System keychain is unavailable. Remote core tokens require an unlocked OS keychain (file backend is not permitted for remote credentials).',
     'settings.invalidValue': 'Invalid value.',
     'settings.resetSection': 'Reset section',
     'settings.resetConfirmTitle': 'Reset section to defaults?',
@@ -202,9 +204,11 @@ export const settingsStrings: LocalizedStrings = {
     'permissions.desc': 'Configure Full Auto, default permission mode, auto-approve categories, command prefixes, rule layers, and trusted folders.',
     'permissions.fullAutoCard': 'Full Auto Mode',
     'permissions.fullAuto': 'Enable Full Auto',
-    'permissions.fullAutoDesc': 'Run commands, edits, MCP tools, and web fetches without asking. The agent answers its own questions, extends the request limit twice, and installs clean skills (up to 3 per task).',
+    'permissions.fullAutoDesc':
+      'Run commands, edits, MCP tools, and web fetches without asking. The agent answers its own questions, extends the request limit twice, and installs clean skills (up to 3 per task).',
     'permissions.fullAutoRefusalsTitle': 'Hard refusals (always blocked, never asked)',
-    'permissions.fullAutoRefusalsBody': 'Even with Full Auto enabled, the core refuses: permissions.deny and permissions.ask rules, denied command prefixes, sudo, protected agent/MCP/hooks configs, secrets, and edits outside the workspace.',
+    'permissions.fullAutoRefusalsBody':
+      'Even with Full Auto enabled, the core refuses: permissions.deny and permissions.ask rules, denied command prefixes, sudo, protected agent/MCP/hooks configs, secrets, and edits outside the workspace.',
     'permissions.modeCard': 'Default Permission Mode',
     'permissions.defaultMode': 'Permission mode',
     'permissions.defaultModeDesc': 'Claude Code compatible permission policy for new sessions.',
@@ -344,7 +348,8 @@ export const settingsStrings: LocalizedStrings = {
     'hooks.title': 'Hooks',
     'hooks.desc': 'Read-only overview of lifecycle hooks loaded from user and project settings.',
     'hooks.infoTitle': 'How hooks work',
-    'hooks.infoBody': 'Hooks are shell commands triggered on agent events (PreToolUse, PostToolUse, SessionStart, Stop, etc.). They are configured in ~/.claude/settings.json, ~/.perplexicode/settings.json, and project settings (project hooks execute only when the workspace is trusted).',
+    'hooks.infoBody':
+      'Hooks are shell commands triggered on agent events (PreToolUse, PostToolUse, SessionStart, Stop, etc.). They are configured in ~/.claude/settings.json, ~/.perplexicode/settings.json, and project settings (project hooks execute only when the workspace is trusted).',
     'hooks.empty': 'No hooks configured for the current scope.',
     'hooks.event': 'Event',
     'hooks.matcher': 'Matcher',
@@ -458,7 +463,8 @@ export const settingsStrings: LocalizedStrings = {
     'about.installRestart': 'Install & restart',
     'about.updaterUnavailable': 'Auto-updater is available only in signed desktop builds.',
     'about.licensesCard': 'Licences & Attribution',
-    'about.licensesBody': 'PerplexiCode Desktop is open-source software (MIT) by Andrei Rubanov (MRX7999). Powered by the headless core of MRX7999/PerplexiCode-Kilo. Visual language inspired by diilka/PerKilo ("Obsidian & Opal Liquid Glass").',
+    'about.licensesBody':
+      'PerplexiCode Desktop is open-source software (MIT) by Andrei Rubanov (MRX7999). Powered by the headless core of MRX7999/PerplexiCode-Kilo. Visual language inspired by diilka/PerKilo ("Obsidian & Opal Liquid Glass").',
     'about.upstreamRepo': 'Open upstream core repository',
 
     // Validation
@@ -489,8 +495,10 @@ export const settingsStrings: LocalizedStrings = {
     'settings.saved': 'Настройка сохранена',
     'settings.saveFailed': 'Не удалось сохранить настройку: {error}',
     'settings.unsupported': 'Это действие не поддерживается текущим бэкендом или режимом браузера.',
-    'settings.keychainUnavailable': 'Системная связка ключей недоступна. Разблокируйте связку ключей (или включите Secret Service в Linux). Для явного хранения в локальном файле используйте PCD_SECRET_BACKEND=file.',
-    'settings.keychainUnavailableRemote': 'Системная связка ключей недоступна. Токены удалённого ядра требуют разблокированной связки ключей ОС (файловый бэкенд не допускается).',
+    'settings.keychainUnavailable':
+      'Системная связка ключей недоступна. Разблокируйте связку ключей (или включите Secret Service в Linux). Для явного хранения в локальном файле используйте PCD_SECRET_BACKEND=file.',
+    'settings.keychainUnavailableRemote':
+      'Системная связка ключей недоступна. Токены удалённого ядра требуют разблокированной связки ключей ОС (файловый бэкенд не допускается).',
     'settings.invalidValue': 'Некорректное значение.',
     'settings.resetSection': 'Сбросить раздел',
     'settings.resetConfirmTitle': 'Сбросить раздел к значениям по умолчанию?',
@@ -683,9 +691,11 @@ export const settingsStrings: LocalizedStrings = {
     'permissions.desc': 'Full Auto, режим разрешений, матрица автоподтверждения, префиксы команд, правила и доверенные папки.',
     'permissions.fullAutoCard': 'Режим Full Auto',
     'permissions.fullAuto': 'Включить Full Auto',
-    'permissions.fullAutoDesc': 'Выполнять команды, правки, MCP и веб-запросы без ожидания. Агент сам отвечает на вопросы, дважды продлевает лимит запросов и ставит чистые навыки (до 3 за задачу).',
+    'permissions.fullAutoDesc':
+      'Выполнять команды, правки, MCP и веб-запросы без ожидания. Агент сам отвечает на вопросы, дважды продлевает лимит запросов и ставит чистые навыки (до 3 за задачу).',
     'permissions.fullAutoRefusalsTitle': 'Жёсткие запреты (всегда отклоняются)',
-    'permissions.fullAutoRefusalsBody': 'Даже при включённом Full Auto ядро запрещает: правила permissions.deny и permissions.ask, запрещённые префиксы команд, sudo, защищённые конфиги агента/MCP/хуков, секреты и правки вне рабочей папки.',
+    'permissions.fullAutoRefusalsBody':
+      'Даже при включённом Full Auto ядро запрещает: правила permissions.deny и permissions.ask, запрещённые префиксы команд, sudo, защищённые конфиги агента/MCP/хуков, секреты и правки вне рабочей папки.',
     'permissions.modeCard': 'Режим разрешений по умолчанию',
     'permissions.defaultMode': 'Режим разрешений',
     'permissions.defaultModeDesc': 'Политика разрешений, совместимая с Claude Code.',
@@ -825,7 +835,8 @@ export const settingsStrings: LocalizedStrings = {
     'hooks.title': 'Хуки',
     'hooks.desc': 'Список хуков жизненного цикла из пользовательских и проектных настроек (только чтение).',
     'hooks.infoTitle': 'Как работают хуки',
-    'hooks.infoBody': 'Хуки — это команды оболочки, запускаемые при событиях агента (PreToolUse, PostToolUse, SessionStart, Stop и др.). Они задаются в ~/.claude/settings.json, ~/.perplexicode/settings.json и настройках проекта (проектные хуки работают только в доверенных папках).',
+    'hooks.infoBody':
+      'Хуки — это команды оболочки, запускаемые при событиях агента (PreToolUse, PostToolUse, SessionStart, Stop и др.). Они задаются в ~/.claude/settings.json, ~/.perplexicode/settings.json и настройках проекта (проектные хуки работают только в доверенных папках).',
     'hooks.empty': 'Для текущей области хуки не настроены.',
     'hooks.event': 'Событие',
     'hooks.matcher': 'Шаблон',
@@ -851,7 +862,8 @@ export const settingsStrings: LocalizedStrings = {
     'remote.endpointDesc': 'Поддерживается wss://host:port или абсолютный путь к Unix-сокету (например, /tmp/pcode.sock или unix:///tmp/pcode.sock).',
     'remote.endpointPlaceholder': 'wss://host:4190 или /tmp/pcode.sock',
     'remote.token': 'Bearer-токен (необязательно)',
-    'remote.tokenDesc': 'Сохраняется в системную связку ключей для этого адреса и больше не отображается. Оставьте пустым, чтобы использовать сохранённый токен.',
+    'remote.tokenDesc':
+      'Сохраняется в системную связку ключей для этого адреса и больше не отображается. Оставьте пустым, чтобы использовать сохранённый токен.',
     'remote.tokenPlaceholder': 'Введите bearer-токен (только запись)…',
     'remote.connect': 'Подключиться',
     'remote.disconnect': 'Отключиться',
@@ -939,7 +951,8 @@ export const settingsStrings: LocalizedStrings = {
     'about.installRestart': 'Установить и перезапустить',
     'about.updaterUnavailable': 'Автообновление доступно только в подписанных десктопных сборках.',
     'about.licensesCard': 'Лицензии и благодарности',
-    'about.licensesBody': 'PerplexiCode Desktop — ПО с открытым исходным кодом (MIT) от Андрея Рубанова (MRX7999). Работает на headless-ядре MRX7999/PerplexiCode-Kilo. Визуальный язык вдохновлён diilka/PerKilo («Obsidian & Opal Liquid Glass»).',
+    'about.licensesBody':
+      'PerplexiCode Desktop — ПО с открытым исходным кодом (MIT) от Андрея Рубанова (MRX7999). Работает на headless-ядре MRX7999/PerplexiCode-Kilo. Визуальный язык вдохновлён diilka/PerKilo («Obsidian & Opal Liquid Glass»).',
     'about.upstreamRepo': 'Открыть репозиторий ядра',
 
     // Validation
