@@ -4,7 +4,8 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { startMockOpenAI } from '../../../tests/support/mock-openai.mjs';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { finish, startMockOpenAI } from '../../../tests/support/mock-openai.mjs';
 import { hello, startSidecar } from '../../../tests/support/sidecar-client.mjs';
 
 const apiKey = 'sk-session-test-key-5f1c9a7e33';
@@ -224,6 +225,89 @@ test('session: a subtask is linked to its card and both tasks finish', async () 
     const lastSubtasks = sidecar.frames.filter((frame) => frame.event === 'session.subtasks').at(-1);
     assert.equal(lastSubtasks.data.subtasks[0].state, 'completed', 'the final subtasks event reports the child as completed');
     assert.equal(mock.requests.length, 3);
+  } finally {
+    await sidecar.close();
+    await mock.close();
+    fs.rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test('session: new sessions default to Search and preserve an explicit compute mode', async () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'pcd-session-'));
+  const sidecar = await startSidecar({ home, timeout: 30000 });
+  try {
+    await sidecar.call('app.hello', hello);
+    const first = await sidecar.call('sessions.create', { kind: 'chat' });
+    assert.equal(first.summary.selection.computeMode, 'search');
+
+    const explicit = await sidecar.call('sessions.create', {
+      kind: 'chat',
+      selection: { computeMode: 'research' },
+    });
+    assert.equal(explicit.summary.selection.computeMode, 'research');
+  } finally {
+    await sidecar.close();
+    fs.rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test('session: independent orchestrator subtasks run concurrently', async () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'pcd-session-'));
+  const project = path.join(home, 'project');
+  fs.mkdirSync(project);
+  const childCalls = new Map();
+  let activeChildren = 0;
+  let maxActiveChildren = 0;
+  const mock = await startMockOpenAI({
+    scenario: async (body, index) => {
+      if (index === 0) {
+        return [
+          '<new_task><mode>ask</mode><message>ALPHA_CHILD first independent task</message></new_task>',
+          '<new_task><mode>ask</mode><message>BETA_CHILD second independent task</message></new_task>',
+        ].join('\n');
+      }
+      const prompt = String(body.messages[0]?.content ?? '');
+      const isChild = prompt.startsWith('You are PerplexiCode, a knowledgeable technical assistant');
+      const child = prompt.includes('ALPHA_CHILD') ? 'alpha' : prompt.includes('BETA_CHILD') ? 'beta' : undefined;
+      if (isChild && child) {
+        childCalls.set(child, (childCalls.get(child) ?? 0) + 1);
+        activeChildren += 1;
+        maxActiveChildren = Math.max(maxActiveChildren, activeChildren);
+        await sleep(250);
+        activeChildren -= 1;
+        return finish(child === 'alpha' ? 'Alpha finished.' : 'Beta finished.');
+      }
+      return finish('Parent finished.');
+    },
+  });
+  const sidecar = await startSidecar({ home, timeout: 30000 });
+  try {
+    await configureOpenAI(sidecar, mock.url);
+    const { summary } = await sidecar.call('sessions.create', { kind: 'code', cwd: project, mode: 'orchestrator' });
+    assert.equal(summary.selection.computeMode, 'search');
+    const since = sidecar.frames.length;
+    await sidecar.call('sessions.send', { sessionId: summary.id, text: 'Delegate two independent jobs.' });
+    const approved = new Set();
+    for (;;) {
+      const status = await sidecar.waitForEvent(
+        'session.status',
+        (data) => data.sessionId === summary.id && (data.status.state === 'completed' || (data.status.askId && !approved.has(data.status.askId))),
+        { since },
+      );
+      if (status.status.state === 'completed') break;
+      approved.add(status.status.askId);
+      await sidecar.call('sessions.respond', { sessionId: summary.id, askId: status.status.askId, response: 'yes' });
+    }
+
+    const initialPrompt = JSON.stringify(mock.requests[0]?.messages ?? []);
+    assert.match(initialPrompt, /PARALLEL DELEGATION/);
+    assert.deepEqual([...childCalls.keys()].sort(), ['alpha', 'beta'], 'both child agents were called');
+    assert.ok(maxActiveChildren >= 2, `expected overlapping child requests, got max concurrency ${maxActiveChildren}`);
+    assert.equal(mock.requests.length, 4, 'one orchestrator request, two child requests, one final orchestrator request');
+
+    const snapshot = await sidecar.call('sessions.open', { sessionId: summary.id });
+    assert.equal(snapshot.subtasks.length, 2);
+    assert.ok(snapshot.subtasks.every((subtask) => subtask.state === 'completed'));
   } finally {
     await sidecar.close();
     await mock.close();

@@ -1,8 +1,8 @@
-import { Check, Code2, Copy, Download, Eye, FileCode2, Layers, ShieldCheck } from 'lucide-react';
+import { Check, Code2, Copy, Download, ExternalLink, Eye, FileCode2, Layers, ShieldCheck } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useWorkbenchStore } from '@/features/workbench/store';
 import { rpc } from '@/lib/rpc';
-import { saveFile } from '@/lib/shell';
+import { revealInFolder, saveFile } from '@/lib/shell';
 import { listMessages, useSessionSummary, useSessionView } from '@/stores/sessions';
 import { toast } from '@/stores/toasts';
 import { useUi } from '@/stores/ui';
@@ -31,6 +31,13 @@ interface DisplayArtifact {
     sourcePath?: string;
     needsDiskRead?: boolean;
   }>;
+}
+
+function absoluteWorkspacePath(root: string, relative: string): string {
+  const sep = root.includes('\\') ? '\\' : '/';
+  const cleanRoot = root.replace(/[\\/]+$/, '');
+  const cleanRel = relative.replace(/^[\\/]+/, '').replace(/\//g, sep);
+  return cleanRel ? `${cleanRoot}${sep}${cleanRel}` : cleanRoot;
 }
 
 function defaultFilename(item: DisplayArtifact): string {
@@ -215,6 +222,14 @@ export function ArtifactsPanel({ sessionId }: ArtifactsPanelProps) {
     }
   };
 
+  const handleReveal = () => {
+    const cwd = summary?.cwd;
+    const sourcePath = activeVersion?.sourcePath ?? activeItem?.sourcePath;
+    if (cwd && sourcePath) void revealInFolder(absoluteWorkspacePath(cwd, sourcePath));
+  };
+
+  const canReveal = Boolean(summary?.cwd && (activeVersion?.sourcePath ?? activeItem?.sourcePath));
+
   const startResize = (e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
     const startX = e.clientX;
@@ -344,6 +359,18 @@ export function ArtifactsPanel({ sessionId }: ArtifactsPanelProps) {
               >
                 <Download className="h-3.5 w-3.5" />
               </button>
+              {canReveal && (
+                <button
+                  type="button"
+                  onClick={handleReveal}
+                  title={t('revealInFinder')}
+                  aria-label={t('revealInFinder')}
+                  data-testid="artifact-reveal"
+                  className="rounded-chip p-1 text-secondary hover:bg-hover hover:text-primary"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={handleOpenInEditor}

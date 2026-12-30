@@ -3,6 +3,7 @@ import { clsx } from 'clsx';
 import { ChevronRight, Shrink } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Badge, Button, Checkbox, Dialog, Notice, Skeleton, Tooltip } from '@/components/ui';
+import { ContextLegend, ContextUsageBar, ContextUsageRing } from '@/features/context/ContextVisuals';
 import { compactNumber } from '@/features/conversation/format';
 import { rpc } from '@/lib/rpc';
 import { toast } from '@/stores/toasts';
@@ -135,9 +136,6 @@ export function ContextInspector({ sessionId, open, onOpenChange }: { sessionId:
     }
   };
 
-  const ratio = report && report.maxChars > 0 ? Math.min(1, report.usedChars / report.maxChars) : 0;
-  const threshold = report && report.maxChars > 0 ? Math.min(1, report.autoCompactThresholdChars / report.maxChars) : 0;
-
   return (
     <Dialog
       open={open}
@@ -176,35 +174,41 @@ export function ContextInspector({ sessionId, open, onOpenChange }: { sessionId:
       )}
       {report && (
         <div className="flex flex-col gap-3" data-testid="context-inspector">
-          <div>
-            <div className="mb-1 flex items-baseline justify-between text-[12.5px]">
-              <span className="text-primary">{t('contextUsed', { used: compactNumber(report.usedChars), max: compactNumber(report.maxChars) })}</span>
-              <span className="text-muted">{Math.round(ratio * 100)}%</span>
+          <section className="rounded-card border border-matte bg-elevated p-4" aria-label={t('contextUsageSummary')}>
+            <div className="flex items-center gap-4">
+              <ContextUsageRing report={report} label={t('contextUsed', { used: compactNumber(report.usedChars), max: compactNumber(report.maxChars) })} />
+              <div className="min-w-0 flex-1">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">{t('contextUsageSummary')}</div>
+                <div className="mt-0.5 text-[20px] font-semibold leading-tight text-primary">
+                  {t('contextUsed', { used: compactNumber(report.usedChars), max: compactNumber(report.maxChars) })}
+                </div>
+                <div className="mt-1 text-[12px] text-secondary">
+                  {t('autoCompactAt')}: {compactNumber(report.autoCompactThresholdChars)}
+                </div>
+              </div>
             </div>
-            <div
-              className="relative h-2 overflow-hidden rounded-full bg-pill-active"
-              role="meter"
-              aria-valuemin={0}
-              aria-valuemax={report.maxChars}
-              aria-valuenow={report.usedChars}
-              aria-label={t('contextTitle')}
-            >
-              <div className="absolute inset-y-0 left-0 rounded-full bg-accent" style={{ width: `${ratio * 100}%` }} />
-              {threshold > 0 && <div className="absolute inset-y-0 w-0.5 bg-warning" style={{ left: `${threshold * 100}%` }} title={t('autoCompactAt')} />}
+            <div className="mt-4">
+              <ContextUsageBar report={report} label={t('contextTitle')} thresholdLabel={t('autoCompactAt')} />
             </div>
-            <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-[11.5px] text-secondary">
-              <span>{t('autoCompactAtValue', { n: compactNumber(report.autoCompactThresholdChars) })}</span>
+            <ContextLegend report={report} kindLabel={(kind) => t(`ctxKind_${kind}`)} formatChars={compactNumber} className="mt-3" />
+            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-matte pt-3 text-[11.5px] text-secondary">
               {report.compactedCharsSaved > 0 && <span>{t('compactedSaved', { n: compactNumber(report.compactedCharsSaved) })}</span>}
               {report.setup && <span>{t('setupSize', { n: compactNumber(report.setup.chars), m: report.setup.messages })}</span>}
               {report.excludedCount > 0 && <span>{t('excludedCount', { n: report.excludedCount })}</span>}
             </div>
-          </div>
-          <ul className="max-h-[50vh] overflow-auto rounded-control border border-matte bg-card" aria-label={t('contextItems')}>
-            {report.items.map((item) => (
-              <ItemRow key={item.id} item={item} busy={busy} onToggle={(excluded) => void toggle(item, excluded)} />
-            ))}
-            {report.items.length === 0 && <li className="px-3 py-3 text-center text-[12.5px] text-muted">{t('contextEmpty')}</li>}
-          </ul>
+          </section>
+          <section className="overflow-hidden rounded-card border border-matte bg-card" aria-label={t('contextItems')}>
+            <div className="flex items-center justify-between border-b border-matte bg-header px-3 py-2">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-secondary">{t('contextItems')}</span>
+              <span className="font-mono text-[11px] text-muted">{report.items.length}</span>
+            </div>
+            <ul className="max-h-[42vh] overflow-auto" aria-label={t('contextItems')}>
+              {report.items.map((item) => (
+                <ItemRow key={item.id} item={item} busy={busy} onToggle={(excluded) => void toggle(item, excluded)} />
+              ))}
+              {report.items.length === 0 && <li className="px-3 py-3 text-center text-[12.5px] text-muted">{t('contextEmpty')}</li>}
+            </ul>
+          </section>
         </div>
       )}
     </Dialog>

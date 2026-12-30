@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Layers, RefreshCw, Sparkles } from 'lucide-react';
 import type { ContextItem, ContextReport } from '@pcd/protocol';
+import { ContextLegend, ContextUsageBar, ContextUsageRing } from '@/features/context/ContextVisuals';
 import { rpc } from '@/lib/rpc';
 import { useSessionStatus } from '@/stores/sessions';
 import { toast } from '@/stores/toasts';
@@ -154,10 +155,6 @@ export function ContextTab({ sessionId }: ContextTabProps) {
     );
   }
 
-  const usagePct = report ? Math.min(100, Math.max(0, Math.round(report.usageRatio * 100))) : 0;
-  const thresholdPct = report && report.maxChars > 0 ? Math.min(100, Math.max(0, (report.autoCompactThresholdChars / report.maxChars) * 100)) : 0;
-  const barColor = usagePct >= 90 ? 'bg-danger' : usagePct >= 75 ? 'bg-warning' : 'bg-accent';
-
   return (
     <div className="flex h-full flex-col overflow-hidden" data-testid="context-tab">
       <div className="flex items-center justify-between border-b border-matte bg-header px-3 py-2">
@@ -182,39 +179,44 @@ export function ContextTab({ sessionId }: ContextTabProps) {
 
         {report && (
           <>
-            {/* Usage bar card */}
+            {/* Usage summary card */}
             <section className="rounded-card border border-matte bg-elevated p-3" aria-label={t('contextUsage')}>
-              <div className="mb-1.5 flex items-baseline justify-between gap-2">
-                <span className="font-mono text-xs font-medium text-primary">
-                  {t('contextChars', {
+              <div className="flex items-center gap-3">
+                <ContextUsageRing
+                  report={report}
+                  label={t('contextChars', {
                     used: formatChars(report.usedChars),
                     max: formatChars(report.maxChars),
                   })}
-                </span>
-                <span className="font-mono text-xs font-semibold text-secondary">{usagePct}%</span>
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-muted">{t('contextUsage')}</div>
+                  <div className="mt-0.5 font-mono text-sm font-semibold text-primary">
+                    {t('contextChars', {
+                      used: formatChars(report.usedChars),
+                      max: formatChars(report.maxChars),
+                    })}
+                  </div>
+                  {report.autoCompactThresholdChars > 0 && (
+                    <div className="mt-1 text-[11px] text-secondary">
+                      {t('contextAutoCompact', { threshold: formatChars(report.autoCompactThresholdChars) })}
+                    </div>
+                  )}
+                </div>
               </div>
 
-              <div
-                className="relative h-2 w-full overflow-visible rounded-full bg-pill"
-                role="progressbar"
-                aria-label={t('contextUsage')}
-                aria-valuenow={usagePct}
-                aria-valuemin={0}
-                aria-valuemax={100}
-              >
-                <div className={`h-full rounded-full transition-all motion-reduce:transition-none ${barColor}`} style={{ width: `${usagePct}%` }} />
-                {thresholdPct > 0 && thresholdPct < 100 && (
-                  <div
-                    className="pointer-events-none absolute -top-0.5 bottom-[-2px] w-0.5 bg-warning"
-                    style={{ left: `${thresholdPct}%` }}
-                    title={t('contextAutoCompact', { threshold: formatChars(report.autoCompactThresholdChars) })}
-                    data-testid="context-threshold-marker"
-                  />
-                )}
+              <div className="mt-3">
+                <ContextUsageBar
+                  report={report}
+                  label={t('contextUsage')}
+                  thresholdLabel={t('contextAutoCompact', { threshold: formatChars(report.autoCompactThresholdChars) })}
+                  markerTestId="context-threshold-marker"
+                />
               </div>
 
-              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-secondary">
-                {report.autoCompactThresholdChars > 0 && <span>{t('contextAutoCompact', { threshold: formatChars(report.autoCompactThresholdChars) })}</span>}
+              <ContextLegend report={report} kindLabel={kindLabel} formatChars={formatChars} className="mt-3" />
+
+              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-matte pt-2.5 text-[11px] text-secondary">
                 {report.compactedCharsSaved > 0 && (
                   <span className="inline-flex items-center gap-1 text-accent">
                     <Sparkles className="h-3 w-3" aria-hidden="true" />

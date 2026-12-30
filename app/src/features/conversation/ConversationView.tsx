@@ -44,10 +44,6 @@ const Scroller = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement> & { c
   return <div {...props} ref={ref} className="pc-conv-scroller" />;
 });
 
-function ListHeader() {
-  return <div className="h-12" />;
-}
-
 function ListFooter({ context }: { context?: ListContext }) {
   return (
     <div className="mx-auto w-full max-w-[var(--pc-content-max)] px-6 pb-6">
@@ -56,7 +52,7 @@ function ListFooter({ context }: { context?: ListContext }) {
   );
 }
 
-const LIST_COMPONENTS = { Scroller, Header: ListHeader, Footer: ListFooter };
+const LIST_COMPONENTS = { Scroller, Footer: ListFooter };
 
 export async function exportConversation(sessionId: string, format: 'markdown' | 'json'): Promise<void> {
   const t = strings.t;
@@ -167,29 +163,28 @@ export function ConversationView({ sessionId }: ConversationViewProps) {
           <div className="sr-only" aria-live="polite" aria-atomic="true" data-testid="live-status">
             {liveStatusText(t, status, streaming)}
           </div>
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-2 px-4 pt-2">
-            <span className="w-8" />
-            <div className="pointer-events-auto flex min-w-0 justify-center">
+          {/* In-flow header: todo progress and actions never cover scrolled messages. */}
+          <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-matte px-4">
+            <span className="w-8" aria-hidden="true" />
+            <div className="flex min-w-0 flex-1 justify-center">
               <TodoProgress todos={view.todos} />
             </div>
-            <div className="pointer-events-auto">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <IconButton label={t('conversationMenu')} icon={<MoreHorizontal size={16} />} data-testid="conversation-menu" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem icon={<FileText size={14} />} onSelect={() => void exportConversation(sessionId, 'markdown')}>
-                    {t('exportMarkdown')}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem icon={<FileJson size={14} />} onSelect={() => void exportConversation(sessionId, 'json')}>
-                    {t('exportJson')}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem icon={<Download size={14} />} onSelect={() => void copyConversation(sessionId)}>
-                    {t('copyConversation')}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <IconButton label={t('conversationMenu')} icon={<MoreHorizontal size={16} />} data-testid="conversation-menu" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem icon={<FileText size={14} />} onSelect={() => void exportConversation(sessionId, 'markdown')}>
+                  {t('exportMarkdown')}
+                </DropdownMenuItem>
+                <DropdownMenuItem icon={<FileJson size={14} />} onSelect={() => void exportConversation(sessionId, 'json')}>
+                  {t('exportJson')}
+                </DropdownMenuItem>
+                <DropdownMenuItem icon={<Download size={14} />} onSelect={() => void copyConversation(sessionId)}>
+                  {t('copyConversation')}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
 
           <div className="relative flex min-h-0 flex-1 flex-col">

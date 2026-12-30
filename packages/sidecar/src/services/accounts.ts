@@ -52,6 +52,7 @@ export function toAccountSummary(account: AccountSession): AccountSummary {
     enabled: account.status !== 'disabled',
     plan: account.capabilities?.plan,
     email: account.capabilities?.email,
+    displayName: account.capabilities?.displayName,
     color: account.color,
     addedAt: account.addedAt,
     lastUsedAt: account.lastUsedAt,

@@ -39,6 +39,19 @@ const PERSIST_DELAY_MS = 400;
 const PREVIEW_CHARS = 160;
 const MAX_ATTACHMENT_TEXT = 200_000;
 
+/**
+ * The core supports consecutive new_task batches, but its generic tool protocol says "one tool per
+ * message". Orchestrators otherwise tend to wait for each child result and serialize independent
+ * work. Spell out the desktop exception so independent delegations are emitted in one response.
+ */
+const ORCHESTRATOR_PARALLEL_INSTRUCTIONS = [
+  'PARALLEL DELEGATION — this is an explicit exception to any generic one-tool-per-message instruction.',
+  'When 2 or more subtasks are independent, emit ALL their <new_task>...</new_task> calls consecutively in ONE assistant message, before waiting for any result.',
+  'Each call must be complete (<mode>, <message>, optional <todos>); put no prose and no other tool between the calls.',
+  'Do not serialize independent research, review, or file-scoped work: the runtime runs the batch concurrently (bounded by maxParallelSubtasks) and returns all results together.',
+  'Use separate turns only when the next subtask genuinely depends on an earlier subtask result.',
+].join('\n');
+
 interface PendingAsk {
   task: AgentTask;
   kind: string;
@@ -339,6 +352,8 @@ export class SessionManager implements SessionsAccess {
     const mode = params.mode || settings.defaults.modeByKind[params.kind] || DEFAULT_MODE_BY_KIND[params.kind];
     if (!CoreSession.isKnownMode(mode)) throw new RpcFailure('bad_request', `Unknown mode '${mode}'.`);
     const selection: ModelSelection = { ...settings.defaults.selection, ...params.selection };
+    // New sessions start in Search unless the caller/user explicitly picked another compute mode.
+    if (selection.computeMode === undefined) selection.computeMode = 'search';
     if (params.kind === 'chat' && selection.webSearch === undefined) selection.webSearch = true;
     const now = Date.now();
     const summary: StoredSummary = {
@@ -457,7 +472,16 @@ export class SessionManager implements SessionsAccess {
       .map((entry) => entry.trim())
       .filter(Boolean)
       .join('\n\n');
-    return { ...settings.agent, customInstructions: instructions, fullAuto: session.file.summary.fullAuto };
+    const modeInstructions = {
+      ...settings.agent.modeInstructions,
+      orchestrator: [ORCHESTRATOR_PARALLEL_INSTRUCTIONS, settings.agent.modeInstructions.orchestrator?.trim()].filter(Boolean).join('\n\n'),
+    };
+    return {
+      ...settings.agent,
+      customInstructions: instructions,
+      modeInstructions,
+      fullAuto: session.file.summary.fullAuto,
+    };
   }
 
   /** Global/project settings changes reach running sessions (CoreSession reads agentSettings per request). */

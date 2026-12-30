@@ -349,6 +349,8 @@ export interface AccountSummary {
   enabled: boolean;
   plan?: AccountPlan;
   email?: string;
+  /** Profile name fetched from the Perplexity account (capabilities.displayName). */
+  displayName?: string;
   color?: string;
   addedAt: string;
   lastUsedAt?: string;
