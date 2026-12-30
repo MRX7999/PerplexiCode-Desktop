@@ -19,6 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@/components/ui';
 import { rpc } from '@/lib/rpc';
 import { revealInFolder } from '@/lib/shell';
 import { toast } from '@/stores/toasts';
@@ -353,6 +354,16 @@ export function FilesTab({ sessionId, cwd }: FilesTabProps) {
         >
           <RefreshCw className="h-3.5 w-3.5" />
         </button>
+        <button
+          type="button"
+          onClick={() => handleReveal('')}
+          title={t('revealWorkspaceInFinder')}
+          aria-label={t('revealWorkspaceInFinder')}
+          data-testid="files-reveal-workspace"
+          className="rounded-control p-1.5 text-secondary transition-colors hover:bg-hover hover:text-primary"
+        >
+          <ExternalLink className="h-3.5 w-3.5" />
+        </button>
       </div>
 
       {/* Tree or search results */}
@@ -427,54 +438,65 @@ export function FilesTab({ sessionId, cwd }: FilesTabProps) {
               const isActive = !isDir && activeFilePath === entry.path;
 
               return (
-                <div
-                  key={entry.path}
-                  role="treeitem"
-                  aria-expanded={isDir ? isOpen : undefined}
-                  aria-selected={isActive || isFocused}
-                  style={{ paddingLeft: `${depth * 14 + 6}px` }}
-                  className={`group flex items-center gap-1 rounded-chip pr-1.5 py-0.5 text-xs transition-colors ${
-                    isActive ? 'bg-accent-soft text-primary' : isFocused ? 'bg-hover text-primary' : 'text-primary hover:bg-hover'
-                  } ${entry.ignored ? 'opacity-50' : ''}`}
-                >
-                  <button
-                    type="button"
-                    tabIndex={-1}
-                    onClick={() => {
-                      setFocusedIndex(index);
-                      if (isDir) toggleDir(entry.path);
-                      else openFile(entry.path, { root: cwd });
-                    }}
-                    className="flex min-w-0 flex-1 items-center gap-1 py-0.5 text-left"
-                  >
-                    <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center text-muted">
-                      {isDir ? isOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" /> : null}
-                    </span>
-                    <FileTypeIcon entry={entry} expanded={isOpen} />
-                    <span className="min-w-0 flex-1 truncate">{entry.name}</span>
-                    {loadingDirs[entry.path] && <span className="text-[10px] text-muted">…</span>}
-                  </button>
-                  <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-                    <button
-                      type="button"
-                      onClick={() => mentionFile(entry.path, sessionId)}
-                      title={t('mentionInPrompt')}
-                      aria-label={t('mentionInPrompt')}
-                      className="rounded p-1 text-secondary hover:bg-pill-hover hover:text-primary"
+                <ContextMenu key={entry.path}>
+                  <ContextMenuTrigger asChild>
+                    <div
+                      role="treeitem"
+                      aria-expanded={isDir ? isOpen : undefined}
+                      aria-selected={isActive || isFocused}
+                      style={{ paddingLeft: `${depth * 14 + 6}px` }}
+                      className={`group flex items-center gap-1 rounded-chip pr-1.5 py-0.5 text-xs transition-colors ${
+                        isActive ? 'bg-accent-soft text-primary' : isFocused ? 'bg-hover text-primary' : 'text-primary hover:bg-hover'
+                      } ${entry.ignored ? 'opacity-50' : ''}`}
                     >
-                      <AtSign className="h-3 w-3" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleReveal(entry.path)}
-                      title={t('revealInFinder')}
-                      aria-label={t('revealInFinder')}
-                      className="rounded p-1 text-secondary hover:bg-pill-hover hover:text-primary"
-                    >
-                      <ExternalLink className="h-3 w-3" />
-                    </button>
-                  </div>
-                </div>
+                      <button
+                        type="button"
+                        tabIndex={-1}
+                        onClick={() => {
+                          setFocusedIndex(index);
+                          if (isDir) toggleDir(entry.path);
+                          else openFile(entry.path, { root: cwd });
+                        }}
+                        className="flex min-w-0 flex-1 items-center gap-1 py-0.5 text-left"
+                      >
+                        <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center text-muted">
+                          {isDir ? isOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" /> : null}
+                        </span>
+                        <FileTypeIcon entry={entry} expanded={isOpen} />
+                        <span className="min-w-0 flex-1 truncate">{entry.name}</span>
+                        {loadingDirs[entry.path] && <span className="text-[10px] text-muted">…</span>}
+                      </button>
+                      <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                        <button
+                          type="button"
+                          onClick={() => mentionFile(entry.path, sessionId)}
+                          title={t('mentionInPrompt')}
+                          aria-label={t('mentionInPrompt')}
+                          className="rounded p-1 text-secondary hover:bg-pill-hover hover:text-primary"
+                        >
+                          <AtSign className="h-3 w-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleReveal(entry.path)}
+                          title={t('revealInFinder')}
+                          aria-label={t('revealInFinder')}
+                          className="rounded p-1 text-secondary hover:bg-pill-hover hover:text-primary"
+                        >
+                          <ExternalLink className="h-3 w-3" />
+                        </button>
+                      </div>
+                    </div>
+                  </ContextMenuTrigger>
+                  <ContextMenuContent>
+                    <ContextMenuItem icon={<ExternalLink size={14} />} onSelect={() => handleReveal(entry.path)}>
+                      {t('revealInFinder')}
+                    </ContextMenuItem>
+                    <ContextMenuItem icon={<AtSign size={14} />} onSelect={() => mentionFile(entry.path, sessionId)}>
+                      {t('mentionInPrompt')}
+                    </ContextMenuItem>
+                  </ContextMenuContent>
+                </ContextMenu>
               );
             })}
           </div>

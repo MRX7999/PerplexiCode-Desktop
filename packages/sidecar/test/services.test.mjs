@@ -26,6 +26,7 @@ function loadServices() {
         "export {registerSpace} from './services/space';",
         "export {registerSkills} from './services/skills';",
         "export {registerContext} from './services/context';",
+        "export {toAccountSummary} from './services/accounts';",
         "export {registerMcp} from './services/mcp';",
         "export {startRemoteCoreServer} from '@core/core/remoteCore';",
       ].join('\n'),
@@ -262,6 +263,18 @@ test('catalog and HTTP/SSE credentials use only the keychain; no echo in events,
   await call('mcp.oauthLogout', { name: 'github' });
   await call('mcp.remove', { name: 'github', scope: 'user' });
   assert.ok(![...vault.values()].some((value) => value.includes(secret)));
+});
+
+test('account summaries expose the Perplexity profile name', () => {
+  const summary = services.toAccountSummary({
+    id: 'account-1',
+    alias: 'Work alias',
+    status: 'active',
+    capabilities: { plan: 'pro', email: 'ada@example.com', displayName: 'Ada Lovelace' },
+    addedAt: new Date(0).toISOString(),
+  });
+  assert.equal(summary.displayName, 'Ada Lovelace');
+  assert.equal(summary.email, 'ada@example.com');
 });
 
 test('library installs, reads, creates and removes agents, skills and tasks in both scopes', async (t) => {

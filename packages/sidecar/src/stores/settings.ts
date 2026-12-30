@@ -83,7 +83,7 @@ export function defaultDesktopSettings(): DesktopSettings {
     },
     agent: defaultAgentSettings(),
     defaults: {
-      selection: { baseModelId: 'turbo', thinking: false },
+      selection: { baseModelId: 'turbo', thinking: false, computeMode: 'search' },
       permissionMode: 'default',
       modeByKind: { ...DEFAULT_MODE_BY_KIND },
     },
@@ -242,7 +242,10 @@ export function normalizeSettings(raw: DesktopSettings): DesktopSettings {
         baseModelId: selection.baseModelId || d.defaults.selection.baseModelId,
         thinking: Boolean(selection.thinking),
         webSearch: typeof selection.webSearch === 'boolean' ? selection.webSearch : undefined,
-        computeMode: selection.computeMode && isValidComputeModeInput(selection.computeMode) ? normalizeComputeMode(selection.computeMode) : undefined,
+        computeMode:
+          selection.computeMode && isValidComputeModeInput(selection.computeMode)
+            ? normalizeComputeMode(selection.computeMode)
+            : d.defaults.selection.computeMode,
       },
       permissionMode: oneOf<PermissionMode>(raw.defaults.permissionMode, PERMISSION_MODES, 'default'),
       modeByKind,

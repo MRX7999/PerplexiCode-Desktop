@@ -300,7 +300,12 @@ export function AccountsSection({ settings, accounts, t, onPatch, onAccountsChan
                           </ActionButton>
                         </div>
                       ) : (
-                        <span className="truncate text-sm font-medium text-[var(--pc-text-primary)]">{acc.alias}</span>
+                        <div className="flex min-w-0 flex-col">
+                          <span className="truncate text-sm font-medium text-[var(--pc-text-primary)]">{acc.displayName || acc.alias}</span>
+                          {acc.displayName && acc.displayName !== acc.alias && (
+                            <span className="truncate text-xs text-[var(--pc-text-muted)]">{acc.alias}</span>
+                          )}
+                        </div>
                       )}
                       {acc.plan && <StatusBadge tone="accent">{acc.plan.toUpperCase()}</StatusBadge>}
                       <StatusBadge tone={statusTone(acc.status)}>{statusLabel(acc.status)}</StatusBadge>

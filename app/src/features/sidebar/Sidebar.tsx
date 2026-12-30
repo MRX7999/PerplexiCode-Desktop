@@ -13,6 +13,7 @@ function FooterButton({
   onClick,
   testId,
   end,
+  title,
 }: {
   icon: React.ReactNode;
   label: string;
@@ -20,10 +21,12 @@ function FooterButton({
   onClick(): void;
   testId: string;
   end?: React.ReactNode;
+  title?: string;
 }) {
   return (
     <button
       type="button"
+      title={title}
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
       data-testid={testId}
@@ -43,13 +46,16 @@ function AccountLine() {
   const openSettings = useUi((s) => s.openSettings);
   const setPage = useUi((s) => s.setPage);
   const enabled = accounts.filter((a) => a.enabled);
-  const label = provider === 'openai' ? t('openaiEndpoint') : enabled.length ? (enabled[0]?.alias ?? '') : t('noAccount');
+  const account = enabled[0];
+  const label = provider === 'openai' ? t('openaiEndpoint') : account ? account.displayName || account.email || account.alias : t('noAccount');
+  const title = account ? [account.displayName, account.email, account.alias].filter(Boolean).join(' · ') : undefined;
   const hasProblem = provider !== 'openai' && enabled.length > 0 && enabled.every((a) => a.status !== 'active');
   return (
     <FooterButton
       testId="sidebar-account"
       icon={<UserRound size={15} />}
       label={label}
+      title={title}
       onClick={() => (provider !== 'openai' && enabled.length === 0 ? setPage({ name: 'onboarding' }) : openSettings('accounts'))}
       end={
         provider !== 'openai' && enabled.length > 1 ? (
